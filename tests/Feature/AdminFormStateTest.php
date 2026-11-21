@@ -58,4 +58,40 @@ class AdminFormStateTest extends TestCase
         $editDescription = substr($html, strpos($html, 'id="edit-field-description"'));
         $this->assertStringContainsString('وصف تم إدخاله في نافذة التعديل', strstr($editDescription, '>', true));
     }
+
+    public function test_failed_user_creation_reopens_create_modal(): void
+    {
+        $page = $this->actingAs($this->admin)
+            ->from(route('admin.users.index'))
+            ->followingRedirects()
+            ->post(route('admin.users.store'), [
+                '_bag' => 'create',
+                'name' => 'مشرف جديد',
+                'email' => $this->admin->email, // duplicate
+                'role' => 'manager',
+                'password' => 'password123',
+            ]);
+
+        $page->assertOk()
+            ->assertSee("name: 'create-user', openOnLoad: true", false)
+            ->assertSee('id="create-field-email-error"', false)
+            ->assertSee('هذا البريد الإلكتروني مسجل مسبقاً لمستخدم آخر');
+    }
+
+    public function test_admin_can_save_own_account_from_edit_modal(): void
+    {
+        // The modal disables role/active for your own account and posts a hidden role=admin instead.
+        $this->actingAs($this->admin)->put(route('admin.users.update', $this->admin), [
+            '_bag' => 'edit',
+            '_edit_id' => $this->admin->id,
+            'name' => 'اسم جديد للمدير',
+            'email' => $this->admin->email,
+            'role' => 'admin',
+        ])->assertSessionHasNoErrors()->assertRedirect(route('admin.users.index'));
+
+        $this->admin->refresh();
+        $this->assertSame('اسم جديد للمدير', $this->admin->name);
+        $this->assertTrue($this->admin->is_active);
+        $this->assertSame('admin', $this->admin->role);
+    }
 }

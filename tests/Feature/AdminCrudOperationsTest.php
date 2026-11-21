@@ -272,7 +272,7 @@ class AdminCrudOperationsTest extends TestCase
 
         // Admin cannot delete their own logged-in account
         $selfDeleteResponse = $this->actingAs($this->admin)->delete(route('admin.users.destroy', $this->admin));
-        $selfDeleteResponse->assertSessionHasErrors('error');
+        $selfDeleteResponse->assertSessionHas('error');
         $this->assertDatabaseHas('users', ['id' => $this->admin->id]);
 
         // Admin can delete other user

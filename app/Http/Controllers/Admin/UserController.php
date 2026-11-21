@@ -21,7 +21,7 @@ class UserController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        $validated = $request->validateWithBag('create', [
             'name' => 'required|string|max:100',
             'email' => 'required|email|max:190|unique:users,email',
             'password' => 'required|string|min:8',
@@ -50,13 +50,18 @@ class UserController extends Controller
 
     public function update(Request $request, User $user): RedirectResponse
     {
-        $validated = $request->validate([
+        $validated = $request->validateWithBag('edit', [
             'name' => 'required|string|max:100',
             'email' => ['required', 'email', 'max:190', Rule::unique('users')->ignore($user->id)],
             'password' => 'nullable|string|min:8',
             'role' => 'required|in:admin,manager',
             'phone' => 'nullable|string|max:20',
             'is_active' => 'nullable|boolean',
+        ], [
+            'name.required' => 'اسم المستخدم مطلوب',
+            'email.required' => 'البريد الإلكتروني مطلوب',
+            'email.unique' => 'هذا البريد الإلكتروني مسجل مسبقاً لمستخدم آخر',
+            'password.min' => 'يجب أن لا تقل كلمة المرور عن 8 خانات',
         ]);
 
         $user->name = $validated['name'];
@@ -84,11 +89,11 @@ class UserController extends Controller
     public function destroy(User $user): RedirectResponse
     {
         if ($user->id === auth()->id()) {
-            return back()->withErrors(['error' => 'لا يمكنك حذف حسابك الحالي أثناء تسجيل الدخول به.']);
+            return back()->with('error', 'لا يمكنك حذف حسابك الحالي أثناء تسجيل الدخول به.');
         }
 
         if ($user->role === 'admin' && User::where('role', 'admin')->count() <= 1) {
-            return back()->withErrors(['error' => 'لا يمكن حذف المدير الأخير للنظام.']);
+            return back()->with('error', 'لا يمكن حذف المدير الأخير للنظام.');
         }
 
         $user->delete();
