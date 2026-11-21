@@ -16,17 +16,6 @@
             </a>
         </div>
 
-        @if($errors->any())
-            <div class="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs">
-                <span class="font-bold block mb-1">يرجى تصحيح الأخطاء التالية:</span>
-                <ul class="list-disc list-inside space-y-0.5">
-                    @foreach($errors->all() as $err)
-                        <li>{{ $err }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
         <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl">
             <form action="{{ route('admin.services.store') }}" method="POST" class="space-y-6">
                 @csrf
