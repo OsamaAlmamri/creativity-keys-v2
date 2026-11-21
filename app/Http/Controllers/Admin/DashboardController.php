@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\Article;
 use App\Models\ContactMessage;
 use App\Models\GalleryItem;
@@ -57,8 +58,11 @@ class DashboardController extends Controller
         $latestMessages = ContactMessage::latest()->take(6)->get();
         $topArticles = Article::published()->orderByDesc('views_count')->take(5)->get(['id', 'title', 'slug', 'views_count']);
         $messagesPerDay = $this->messagesPerDay();
+        $recentActivity = auth()->user()->isAdmin()
+            ? ActivityLog::with('user:id,name')->latest('id')->take(8)->get()
+            : collect();
 
-        return view('admin.dashboard', compact('stats', 'latestMessages', 'topArticles', 'messagesPerDay'));
+        return view('admin.dashboard', compact('stats', 'latestMessages', 'topArticles', 'messagesPerDay', 'recentActivity'));
     }
 
     /**

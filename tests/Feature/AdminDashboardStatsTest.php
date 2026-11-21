@@ -44,4 +44,15 @@ class AdminDashboardStatsTest extends TestCase
         $response->assertViewHas('messagesPerDay', fn ($days) => $days->count() === 30 && $days->sum('count') === 2);
         $response->assertSee('الأكثر قراءة')->assertSee('عرض البيانات كجدول');
     }
+
+    public function test_recent_activity_is_shown_to_admins_only(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $manager = User::factory()->create(['role' => 'manager', 'is_active' => true]);
+        $this->actingAs($admin);
+        Article::factory()->create(['title' => 'مقال في السجل']);
+
+        $this->get(route('admin.dashboard'))->assertSee('آخر النشاطات')->assertSee('مقال في السجل');
+        $this->actingAs($manager)->get(route('admin.dashboard'))->assertDontSee('آخر النشاطات');
+    }
 }

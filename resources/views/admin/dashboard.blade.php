@@ -195,6 +195,30 @@
             @endif
         </x-admin.card>
 
+        @if($recentActivity->isNotEmpty())
+            <x-admin.card title="آخر النشاطات" description="آخر التعديلات وعمليات الدخول في لوحة التحكم" :padding="false">
+                <x-slot:actions>
+                    <a href="{{ route('admin.activity.index') }}" class="text-xs font-bold text-amber-400 hover:underline">عرض السجل الكامل</a>
+                </x-slot:actions>
+
+                <ul class="divide-y divide-slate-800">
+                    @foreach($recentActivity as $log)
+                        <li class="px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span class="text-slate-300">
+                                <strong class="text-white">{{ $log->user?->name ?? 'النظام / زائر' }}</strong>
+                                <span class="text-slate-400">{{ $log->actionLabel() }}</span>
+                                @if($log->subjectTypeLabel())
+                                    <span class="text-slate-400">{{ $log->subjectTypeLabel() }}:</span>
+                                @endif
+                                {{ \Illuminate\Support\Str::limit($log->subject_label ?? '', 60) }}
+                            </span>
+                            <time class="text-slate-400" datetime="{{ $log->created_at->toIso8601String() }}">{{ $log->created_at->diffForHumans() }}</time>
+                        </li>
+                    @endforeach
+                </ul>
+            </x-admin.card>
+        @endif
+
     </div>
 
 @endsection
