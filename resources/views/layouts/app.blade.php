@@ -72,13 +72,8 @@
                 <a href="{{ route('home') }}"
                     class="flex items-center gap-3 transition-opacity hover:opacity-85 shrink-0 group">
                     @if(!empty($settings['site_logo']))
-                        <picture>
-                            <source srcset="{{ asset('images/logo.webp') }}" type="image/webp">
-                            <img src="{{ $settings['site_logo'] }}"
-                                alt="{{ $settings['site_name'] ?? 'مفتاح الإبداع' }}"
-                                width="44" height="44"
-                                class="h-11 w-11 rounded-xl object-contain bg-slate-900 border border-slate-800 p-0.5 shadow-sm">
-                        </picture>
+                        <x-site-logo :src="$settings['site_logo']" :alt="$settings['site_name'] ?? 'مفتاح الإبداع'" :size="44"
+                            class="h-11 w-11 rounded-xl object-contain bg-slate-900 border border-slate-800 p-0.5 shadow-sm" />
                     @endif
                     <div class="flex flex-col items-start">
                         <span
@@ -247,13 +242,8 @@
                         @if(!empty($settings['site_logo']))
                             <div
                                 class="h-11 w-11 flex items-center justify-center p-1.5 rounded-2xl bg-slate-900 border border-slate-800 shadow-md">
-                                <picture>
-                                    <source srcset="{{ asset('images/logo.webp') }}" type="image/webp">
-                                    <img src="{{ $settings['site_logo'] }}"
-                                        alt="{{ $settings['site_name'] ?? 'مفتاح الإبداع' }}"
-                                        width="38" height="38"
-                                        class="h-8 w-auto max-w-[140px] object-contain">
-                                </picture>
+                                <x-site-logo :src="$settings['site_logo']" :alt="$settings['site_name'] ?? 'مفتاح الإبداع'" :size="32"
+                                    class="h-8 w-8 object-contain" loading="lazy" />
                             </div>
                         @else
                             <div

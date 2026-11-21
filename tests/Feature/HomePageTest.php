@@ -47,6 +47,23 @@ class HomePageTest extends TestCase
         $response->assertSee('id="contact"', false);
     }
 
+    public function test_uploaded_logo_is_used_instead_of_the_default_webp(): void
+    {
+        Setting::set('site_logo', '/storage/settings/custom-logo.png');
+
+        $response = $this->get(route('home'));
+
+        $response->assertSee('src="/storage/settings/custom-logo.png"', false);
+        $response->assertDontSee('images/logo.webp', false);
+    }
+
+    public function test_default_logo_is_served_as_webp_when_available(): void
+    {
+        Setting::set('site_logo', '/images/logo.png');
+
+        $this->get(route('home'))->assertSee('srcset="/images/logo.webp"', false);
+    }
+
     public function test_coverage_section_is_hidden_from_home_page(): void
     {
         Setting::set('coverage_areas', 'الروضة • السلامة • الزهراء • المروة • الصفا • أبحر');
