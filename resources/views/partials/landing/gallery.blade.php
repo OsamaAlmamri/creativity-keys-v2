@@ -246,11 +246,8 @@
                     touchEndX = e.changedTouches[0].screenX;
                     const diff = touchEndX - touchStartX;
                     if (Math.abs(diff) > 50) {
-                        if (diff > 0) {
-                            showImage(currentIndex - 1);
-                        } else {
-                            showImage(currentIndex + 1);
-                        }
+                        // RTL: swiping right brings in the next image, like the ArrowLeft key.
+                        showImage(diff > 0 ? currentIndex + 1 : currentIndex - 1);
                     }
                 }
             }, { passive: true });

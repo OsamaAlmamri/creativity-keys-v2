@@ -239,12 +239,13 @@ html {
     transform: translateY(-50%) scale(1.08);
 }
 
+/* RTL: previous sits on the right (start), next on the left (end). */
 .gallery-lightbox-prev {
-    inset-inline-end: 1.25rem;
+    inset-inline-start: 1.25rem;
 }
 
 .gallery-lightbox-next {
-    inset-inline-start: 1.25rem;
+    inset-inline-end: 1.25rem;
 }
 
 @media (max-width: 640px) {
@@ -261,11 +262,11 @@ html {
     }
 
     .gallery-lightbox-prev {
-        inset-inline-end: 0.5rem;
+        inset-inline-start: 0.5rem;
     }
 
     .gallery-lightbox-next {
-        inset-inline-start: 0.5rem;
+        inset-inline-end: 0.5rem;
     }
 }
 
