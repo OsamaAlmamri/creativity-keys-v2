@@ -38,6 +38,14 @@ class Setting extends Model
         Cache::forget(static::cacheKey($key));
 
         $setting = static::where('key', $key)->first();
+        $old = $setting?->value;
+
+        if ((string) $old !== (string) $value) {
+            ActivityLog::record('settings.updated', null, $label ?? $setting?->label ?? $key, [
+                $key => ['old' => $old, 'new' => is_scalar($value) || $value === null ? $value : json_encode($value)],
+            ]);
+        }
+
         if ($setting) {
             $setting->update(['value' => $value]);
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsActivity;
 use App\Models\Concerns\RecordsSlugRedirects;
 use App\Models\Concerns\Searchable;
 use Database\Factories\ArticleFactory;
@@ -15,6 +16,7 @@ class Article extends Model
     /** @use HasFactory<ArticleFactory> */
     use HasFactory;
 
+    use LogsActivity;
     use RecordsSlugRedirects, Searchable;
 
     /** @var list<string> */

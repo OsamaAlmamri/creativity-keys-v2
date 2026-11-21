@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsActivity;
 use App\Models\Concerns\Searchable;
 use Database\Factories\ContactMessageFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,6 +11,11 @@ use Illuminate\Support\Facades\Cache;
 
 class ContactMessage extends Model
 {
+    use LogsActivity;
+
+    /** Only deletions are worth auditing; read/unread toggles would be noise. */
+    protected array $loggedEvents = ['deleted'];
+
     /** @use HasFactory<ContactMessageFactory> */
     use HasFactory;
 

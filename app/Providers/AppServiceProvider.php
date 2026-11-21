@@ -2,11 +2,17 @@
 
 namespace App\Providers;
 
+use App\Models\ActivityLog;
 use App\Models\Review;
 use App\Models\User;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -31,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
         Carbon::setLocale('ar');
 
         $this->configureAuthorization();
+        $this->logAuthenticationEvents();
 
         // Password reset emails link to the admin reset page.
         ResetPassword::createUrlUsing(fn (User $user, string $token) => route('admin.password.reset', [
@@ -71,5 +78,16 @@ class AppServiceProvider extends ServiceProvider
 
         // Deleting content in bulk.
         Gate::define('delete-content', fn (User $user) => false);
+    }
+
+    /**
+     * Sign-ins, sign-outs, failed attempts and password resets go to the activity log.
+     */
+    private function logAuthenticationEvents(): void
+    {
+        Event::listen(Login::class, fn (Login $event) => ActivityLog::record('auth.login', $event->user, $event->user->name, userId: $event->user->getAuthIdentifier()));
+        Event::listen(Logout::class, fn (Logout $event) => $event->user ? ActivityLog::record('auth.logout', $event->user, $event->user->name, userId: $event->user->getAuthIdentifier()) : null);
+        Event::listen(Failed::class, fn (Failed $event) => ActivityLog::record('auth.failed', null, (string) ($event->credentials['email'] ?? '')));
+        Event::listen(PasswordReset::class, fn (PasswordReset $event) => ActivityLog::record('auth.password_reset', $event->user, $event->user->name, userId: $event->user->getAuthIdentifier()));
     }
 }
