@@ -128,4 +128,21 @@ class AdminSecurityHardeningTest extends TestCase
 
         $this->post(route('contact.store'), $payload)->assertTooManyRequests();
     }
+
+    public function test_svg_favicon_upload_is_rejected(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+        $svg = UploadedFile::fake()->createWithContent(
+            'evil.svg',
+            '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'
+        );
+
+        $this->actingAs($admin)->post(route('admin.settings.update-tab', ['tab' => 'branding']), [
+            'site_name' => 'مفتاح الإبداع',
+            'city_name' => 'جدة',
+            'site_favicon_file' => $svg,
+        ])->assertSessionHasErrors('site_favicon_file');
+    }
 }

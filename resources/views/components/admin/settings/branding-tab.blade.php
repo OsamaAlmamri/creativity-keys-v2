@@ -63,7 +63,7 @@
                         </div>
                         <div class="flex-1 space-y-1">
                             <div class="text-xs font-bold text-white">معاينة الشعار الحالية</div>
-                            <p class="text-[11px] text-slate-400">يفضل صورة شفافة PNG أو SVG أو WebP بدقة 250×70 بكسل.
+                            <p class="text-[11px] text-slate-400">يفضل صورة شفافة PNG أو WebP بدقة 250×70 بكسل.
                             </p>
                             <button type="button" onclick="clearSiteLogo()" id="remove-logo-btn"
                                 class="inline-flex items-center gap-1 text-[11px] text-red-400 hover:text-red-300 font-bold transition-colors {{ empty(\App\Models\Setting::get('site_logo')) ? 'hidden' : '' }}">
@@ -82,7 +82,7 @@
                         <label for="site_logo_file" class="block text-xs font-medium text-slate-300">رفع ملف شعار من
                             جهازك</label>
                         <input type="file" id="site_logo_file" name="site_logo_file"
-                            accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                            accept="image/png,image/jpeg,image/gif,image/webp"
                             onchange="previewUploadedImage(this, 'site-logo-preview-img', 'site-logo-fallback', 'remove-logo-btn', 'remove_site_logo')"
                             class="w-full text-xs text-slate-400 file:mr-0 file:ml-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-500/20 file:text-amber-400 hover:file:bg-amber-500/30 cursor-pointer bg-slate-900 border border-slate-800 rounded-xl p-1.5">
                     </div>
@@ -138,7 +138,7 @@
                         </div>
                         <div class="flex-1 space-y-1">
                             <div class="text-xs font-bold text-white">أيقونة التبويب الحالية</div>
-                            <p class="text-[11px] text-slate-400">يفضل ملف ICO أو PNG أو SVG بدقة 32×32 أو 64×64 بكسل.
+                            <p class="text-[11px] text-slate-400">يفضل ملف ICO أو PNG بدقة 32×32 أو 64×64 بكسل.
                             </p>
                             <button type="button" onclick="clearSiteFavicon()" id="remove-favicon-btn"
                                 class="inline-flex items-center gap-1 text-[11px] text-red-400 hover:text-red-300 font-bold transition-colors {{ empty(\App\Models\Setting::get('site_favicon')) ? 'hidden' : '' }}">
@@ -157,7 +157,7 @@
                         <label for="site_favicon_file" class="block text-xs font-medium text-slate-300">رفع أيقونة من
                             جهازك</label>
                         <input type="file" id="site_favicon_file" name="site_favicon_file"
-                            accept=".ico,image/png,image/svg+xml"
+                            accept=".ico,image/png,image/jpeg,image/webp"
                             onchange="previewUploadedImage(this, 'site-favicon-preview-img', 'site-favicon-fallback', 'remove-favicon-btn', 'remove_site_favicon')"
                             class="w-full text-xs text-slate-400 file:mr-0 file:ml-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-500/20 file:text-amber-400 hover:file:bg-amber-500/30 cursor-pointer bg-slate-900 border border-slate-800 rounded-xl p-1.5">
                     </div>

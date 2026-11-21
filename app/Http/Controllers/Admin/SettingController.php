@@ -125,8 +125,8 @@ class SettingController extends Controller
     protected function updateBrandingTab(Request $request): RedirectResponse
     {
         $request->validate([
-            'site_logo_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:3072',
-            'site_favicon_file' => 'nullable|mimes:ico,png,svg,jpg,jpeg,webp|max:1024',
+            'site_logo_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:3072',
+            'site_favicon_file' => 'nullable|mimes:ico,png,jpg,jpeg,webp|max:1024',
             'site_name' => 'required|string|max:100',
             'city_name' => 'required|string|max:50',
             'site_tagline' => 'nullable|string|max:255',
@@ -136,6 +136,8 @@ class SettingController extends Controller
             'site_logo_file.image' => 'يجب أن يكون ملف الشعار صورة صالحة.',
             'site_logo_file.max' => 'يجب ألا يتجاوز حجم ملف الشعار 3 ميجابايت.',
             'site_favicon_file.max' => 'يجب ألا يتجاوز حجم ملف الأيقونة 1 ميجابايت.',
+            'site_favicon_file.mimes' => 'يجب أن تكون الأيقونة بصيغة ICO أو PNG أو JPG أو WEBP.',
+            'site_logo_file.mimes' => 'يجب أن يكون الشعار بصيغة PNG أو JPG أو GIF أو WEBP.',
             'site_name.required' => 'اسم المحل / المركز مطلوب.',
             'city_name.required' => 'المدينة الرئيسية مطلوبة.',
         ]);
