@@ -58,6 +58,8 @@ class ArticleController extends Controller
             'excerpt' => $validated['excerpt'],
             'content' => $validated['content'],
             'read_time' => $validated['read_time'] ?? '3 دقائق قراءة',
+            'meta_title' => $validated['meta_title'] ?? null,
+            'meta_description' => $validated['meta_description'] ?? null,
             'is_published' => $isPublished,
             'published_at' => $isPublished ? now() : null,
         ]);
@@ -93,6 +95,8 @@ class ArticleController extends Controller
         $article->excerpt = $validated['excerpt'];
         $article->content = $validated['content'];
         $article->read_time = $validated['read_time'] ?? $article->read_time;
+        $article->meta_title = $validated['meta_title'] ?? null;
+        $article->meta_description = $validated['meta_description'] ?? null;
 
         if ($isPublished && ! $article->is_published) {
             $article->published_at = now();

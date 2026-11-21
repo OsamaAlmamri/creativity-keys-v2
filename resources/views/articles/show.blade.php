@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', $article->title . ' | ' . ($settings['site_name'] ?? 'مفتاح الإبداع'))
-@section('meta_description', $article->excerpt ?? \Illuminate\Support\Str::limit(strip_tags($article->content), 160))
+@section('title', ($article->meta_title ?: $article->title) . ' | ' . ($settings['site_name'] ?? 'مفتاح الإبداع'))
+@section('meta_description', $article->meta_description ?: ($article->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($article->content), 160)))
 @section('og_type', 'article')
 @section('og_image', $article->image_url)
 

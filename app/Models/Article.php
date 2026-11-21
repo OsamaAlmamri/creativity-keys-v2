@@ -24,6 +24,8 @@ class Article extends Model
         'category',
         'image_url',
         'excerpt',
+        'meta_title',
+        'meta_description',
         'content',
         'read_time',
         'views_count',

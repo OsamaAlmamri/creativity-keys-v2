@@ -20,6 +20,8 @@ class ArticleRequest extends AdminFormRequest
             'image_file' => 'nullable|image|max:5120',
             'image_url' => self::imageUrlRules(),
             'read_time' => 'nullable|string|max:50',
+            'meta_title' => 'nullable|string|max:190',
+            'meta_description' => 'nullable|string|max:500',
             'is_published' => 'nullable|boolean',
         ];
     }

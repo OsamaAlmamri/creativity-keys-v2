@@ -45,6 +45,15 @@
         </div>
     </fieldset>
 
+    <!-- SEO -->
+    <fieldset class="p-4 sm:p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
+        <legend class="px-2 text-xs font-bold text-slate-300">إعدادات محركات البحث (اختياري)</legend>
+        <x-admin.form.input name="meta_title" label="عنوان الصفحة في نتائج البحث (Meta Title)" :value="$article->meta_title" :counter="60"
+            hint="إن تُرك فارغاً يُستخدم عنوان المقال." />
+        <x-admin.form.textarea name="meta_description" label="وصف الصفحة في نتائج البحث (Meta Description)" rows="2"
+            :value="$article->meta_description" :counter="160" hint="إن تُرك فارغاً يُستخدم الملخص المختصر." />
+    </fieldset>
+
     <x-modern-switch name="is_published" id="is_published" :checked="(bool) old('is_published', $article->is_published ?? true)"
         label="حالة النشر: متاح للزوار" subtitle="نشر المقال فوراً في قسم المقالات والمدونة في الموقع الرئيسي" color="emerald"
         activeBadge="منشور" inactiveBadge="مسودة" />
