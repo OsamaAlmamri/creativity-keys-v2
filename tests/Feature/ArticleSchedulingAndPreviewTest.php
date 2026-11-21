@@ -41,8 +41,8 @@ class ArticleSchedulingAndPreviewTest extends TestCase
             'published_at' => '2030-01-01T10:00',
         ])->assertSessionHasNoErrors();
 
-        // 10:00 in Riyadh (UTC+3) is stored as 07:00 UTC.
-        $this->assertSame('2030-01-01 07:00', $article->fresh()->published_at->format('Y-m-d H:i'));
+        // The field is Riyadh time: 10:00 there is 07:00 UTC.
+        $this->assertTrue($article->fresh()->published_at->equalTo(\Illuminate\Support\Carbon::parse('2030-01-01 07:00', 'UTC')));
     }
 
     public function test_drafts_can_be_previewed_only_through_a_signed_link(): void

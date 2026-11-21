@@ -71,7 +71,10 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // The business operates in Saudi Arabia (UTC+3, no daylight saving). Hardcoded
+    // on purpose: existing data was shifted from UTC by the
+    // 2026_11_22_000000_convert_timestamps_to_riyadh_time migration.
+    'timezone' => 'Asia/Riyadh',
 
     /*
     | Timezone the admins think in. Date/time inputs in the admin panel (e.g.
