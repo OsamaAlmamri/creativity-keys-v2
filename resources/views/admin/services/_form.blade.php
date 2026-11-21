@@ -565,6 +565,22 @@
         }
     }
 
+    // عند فشل التحقق من حقل مطلوب داخل تبويب مخفي، ننتقل لذلك التبويب ونركّز على الحقل
+    // (المتصفح لا يستطيع إظهار رسالة الخطأ لحقل مخفي فيفشل الإرسال بصمت).
+    let handlingInvalidField = false;
+    document.addEventListener('invalid', (event) => {
+        // نتعامل مع أول حقل غير صالح فقط في كل محاولة إرسال
+        if (handlingInvalidField) return;
+        handlingInvalidField = true;
+        setTimeout(() => { handlingInvalidField = false; }, 0);
+
+        const pane = event.target.closest('.service-tab-pane');
+        if (!pane || !pane.classList.contains('hidden')) return;
+
+        switchServiceTab(pane.id.replace('service-tab-', ''));
+        requestAnimationFrame(() => event.target.reportValidity());
+    }, true);
+
     function addSubFeatureRow() {
         const hint = document.getElementById('no-sub-features-hint');
         if (hint) hint.remove();
