@@ -6,7 +6,7 @@
             <div class="lg:col-span-5 order-2 lg:order-1">
                 <div class="relative mx-auto max-w-md lg:max-w-none">
                     <div
-                        class="relative rounded-[2.5rem] overflow-hidden border-2 border-line bg-surface-raised shadow-2xl group">
+                        class="relative rounded-card overflow-hidden border-2 border-line bg-surface-raised shadow-2xl group">
                         <img src="/images/store/800_6abfe0ca2391c.jpg"
                             alt="معرض ريموتات ومفاتيح السيارات الحديثة داخل محل مفتاح الإبداع في {{ $cityName }}"
                             loading="lazy"

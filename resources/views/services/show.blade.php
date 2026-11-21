@@ -57,11 +57,11 @@
 
                 <!-- Visual Badge / Image -->
                 <div class="lg:col-span-4 flex justify-center">
-                    <div class="relative w-full max-w-sm rounded-[2rem] overflow-hidden glass-panel p-2 shadow-lg">
+                    <div class="relative w-full max-w-sm rounded-card overflow-hidden glass-panel p-2 shadow-lg">
                         <img
                             src="{{ $service->image_url }}"
                             alt="{{ $service->title }}"
-                            class="w-full h-64 object-cover rounded-[1.6rem]"
+                            class="w-full h-64 object-cover rounded-tile"
                         >
                         <div class="absolute bottom-4 right-4 left-4 p-3 rounded-xl bg-surface/90 backdrop-blur-md border border-line flex items-center justify-between text-xs">
                             <span class="font-bold text-ink">السرعة المعتمدة:</span>
@@ -82,7 +82,7 @@
             <div class="lg:col-span-8 space-y-12 min-w-0">
 
                 <!-- 1. Detailed Overview & Value Narrative -->
-                <article class="glass-panel rounded-[2.2rem] p-6 sm:p-9 shadow-sm space-y-6">
+                <article class="glass-panel rounded-card p-6 sm:p-9 shadow-sm space-y-6">
                     <h2 class="text-2xl sm:text-3xl font-bold text-ink">
                         {{ $service->overview_title ?? 'تفاصيل ونظرة عامة على الخدمة' }}
                     </h2>
@@ -119,7 +119,7 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             @foreach($service->featuresList as $feat)
-                                <div class="glass-panel rounded-[2rem] p-6 flex flex-col justify-between transition-all duration-300 hover-brand-card">
+                                <div class="glass-panel rounded-card p-6 flex flex-col justify-between transition-all duration-300 hover-brand-card">
                                     <div>
                                         <div class="flex items-center justify-between gap-3 mb-4">
                                             <div class="w-12 h-12 rounded-full bg-amber-500/10 text-accent border border-amber-500/20 flex items-center justify-center">
@@ -168,7 +168,7 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             @foreach($service->steps as $step)
-                                <div class="glass-panel rounded-[2rem] p-6 relative">
+                                <div class="glass-panel rounded-card p-6 relative">
                                     <div class="flex items-center gap-3 mb-3">
                                         <span class="w-8 h-8 rounded-full bg-brand-primary text-on-brand flex items-center justify-center font-black text-sm shrink-0 shadow-brand">
                                             {{ $step['step'] ?? $loop->iteration }}
@@ -195,7 +195,7 @@
                             </h2>
                         </div>
 
-                        <div class="glass-panel rounded-[2.2rem] overflow-hidden p-6 sm:p-8">
+                        <div class="glass-panel rounded-card overflow-hidden p-6 sm:p-8">
                             <div class="overflow-x-auto">
                                 <table class="w-full text-right border-collapse">
                                     <thead>
@@ -240,7 +240,7 @@
 
                         <div class="space-y-4">
                             @foreach($service->faqs as $faq)
-                                <details class="group glass-panel rounded-[1.8rem] p-6 [&_summary::-webkit-details-marker]:hidden transition-all duration-300">
+                                <details class="group glass-panel rounded-tile p-6 [&_summary::-webkit-details-marker]:hidden transition-all duration-300">
                                     <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-base sm:text-lg text-ink select-none">
                                         <span>{{ $faq->question }}</span>
                                         <span class="w-8 h-8 rounded-full bg-amber-500/10 text-accent border border-amber-500/20 flex items-center justify-center shrink-0 group-open:rotate-180 transition-transform duration-300">
@@ -263,7 +263,7 @@
 
                 <!-- Quick Emergency / Contact Card (matching competitor screenshot) -->
                 @if($service->is_emergency)
-                    <div class="rounded-[2.2rem] bg-gradient-to-br from-red-600 to-rose-700 text-white p-7 shadow-xl space-y-4">
+                    <div class="rounded-card bg-gradient-to-br from-red-600 to-rose-700 text-white p-7 shadow-xl space-y-4">
                         <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-white">
                             <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                         </div>
@@ -280,7 +280,7 @@
                         </a>
                     </div>
                 @else
-                    <div class="glass-panel rounded-[2.2rem] p-7 space-y-4 shadow-sm">
+                    <div class="glass-panel rounded-card p-7 space-y-4 shadow-sm">
                         <h3 class="text-lg font-bold text-ink">طلب وحجز موعد للخدمة</h3>
                         <p class="text-sm text-ink-muted leading-relaxed">
                             تفضل بزيارة معرضنا في {{ $cityName }} أو اطلب سيارة الخدمة المتنقلة لتصلك عند بيتك أو عملك.
@@ -296,7 +296,7 @@
                 @endif
 
                 <!-- Coverage Areas Widget Matching Competitor Design -->
-                <div class="glass-panel rounded-[2.2rem] p-6 space-y-4 shadow-sm">
+                <div class="glass-panel rounded-card p-6 space-y-4 shadow-sm">
                     <h3 class="text-base font-bold text-ink flex items-center gap-2">
                         <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         <span>تغطية الخدمة في {{ $cityName }}</span>
@@ -320,7 +320,7 @@
 
                 @if($relatedServices->isNotEmpty())
                 <!-- Related Services Links -->
-                <div class="glass-panel rounded-[2.2rem] p-6 space-y-4 shadow-sm">
+                <div class="glass-panel rounded-card p-6 space-y-4 shadow-sm">
                     <h3 class="text-base font-bold text-ink">
                         خدمات أخرى قد تهمك
                     </h3>

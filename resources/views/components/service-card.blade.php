@@ -6,10 +6,10 @@
     $whatsappUrl = $site->whatsappUrl('مرحباً، أود الاستفسار وطلب خدمة: ' . $service->title);
 @endphp
 
-<article {{ $attributes->merge(['class' => 'group relative glass-panel rounded-[2rem] p-5 flex flex-col justify-between hover-brand-card min-w-0']) }}>
+<article {{ $attributes->merge(['class' => 'group relative glass-panel rounded-card p-5 flex flex-col justify-between hover-brand-card min-w-0']) }}>
     <div>
         <!-- Top Image Card -->
-        <a href="{{ route('services.show', $service->slug) }}" class="block mb-5 overflow-hidden rounded-[1.6rem] bg-surface-raised aspect-[4/3] relative">
+        <a href="{{ route('services.show', $service->slug) }}" class="block mb-5 overflow-hidden rounded-tile bg-surface-raised aspect-[4/3] relative">
             <img
                 src="{{ $service->image_url }}"
                 alt="{{ $service->title }}"

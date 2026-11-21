@@ -8,9 +8,9 @@
         <div class="mt-12 grid gap-6 lg:grid-cols-12 items-stretch">
 
             <!-- Map Container (Right in RTL, 8 of 12 cols) -->
-            <div class="lg:col-span-8 glass-panel overflow-hidden rounded-[2.2rem] p-2 min-h-[420px] lg:min-h-[520px]">
+            <div class="lg:col-span-8 glass-panel overflow-hidden rounded-card p-2 min-h-[420px] lg:min-h-[520px]">
                 <iframe title="موقع محل مفتاح الإبداع على خرائط جوجل" src="{{ $mapEmbedUrl }}"
-                    class="h-[420px] w-full rounded-[1.8rem] border-0 lg:h-full lg:min-h-[500px]" allowfullscreen=""
+                    class="h-[420px] w-full rounded-tile border-0 lg:h-full lg:min-h-[500px]" allowfullscreen=""
                     loading="lazy" referrerpolicy="no-referrer-when-downgrade">
                 </iframe>
             </div>
@@ -19,7 +19,7 @@
             <div class="lg:col-span-4 grid content-start gap-4">
 
                 <!-- Directions Card -->
-                <div class="glass-panel flex flex-col rounded-[2rem] p-6 justify-between">
+                <div class="glass-panel flex flex-col rounded-card p-6 justify-between">
                     <div>
                         <span
                             class="flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/10 text-accent border border-amber-500/20">
@@ -48,7 +48,7 @@
                 </div>
 
                 <!-- Working Hours Card -->
-                <div class="glass-panel flex items-start gap-4 rounded-[2rem] p-6">
+                <div class="glass-panel flex items-start gap-4 rounded-card p-6">
                     <span
                         class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-accent border border-amber-500/20">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -66,7 +66,7 @@
                 </div>
 
                 <!-- 24/7 Mobile Service Card -->
-                <div class="glass-panel flex items-start gap-4 rounded-[2rem] p-6">
+                <div class="glass-panel flex items-start gap-4 rounded-card p-6">
                     <span
                         class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-accent border border-amber-500/20">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

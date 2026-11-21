@@ -2,7 +2,7 @@
     'review',
 ])
 
-<article {{ $attributes->merge(['class' => 'glass-panel flex flex-col justify-between rounded-[2rem] p-6 min-w-0 transition-all duration-300 hover-brand-card']) }}>
+<article {{ $attributes->merge(['class' => 'glass-panel flex flex-col justify-between rounded-card p-6 min-w-0 transition-all duration-300 hover-brand-card']) }}>
     <div>
         <!-- Top Row: Avatar Initial, Client Name, Date, Google Icon -->
         <div class="flex items-center gap-4">

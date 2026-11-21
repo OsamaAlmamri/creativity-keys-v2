@@ -8,7 +8,7 @@
         <div class="mt-12 grid gap-6 lg:grid-cols-12 items-stretch w-full">
             
             <!-- Google Rating Highlight Card (Right in RTL, 4 of 12 cols) -->
-            <div class="lg:col-span-4 w-full glass-panel flex flex-col items-center justify-center rounded-[2.2rem] p-8 text-center min-w-0">
+            <div class="lg:col-span-4 w-full glass-panel flex flex-col items-center justify-center rounded-card p-8 text-center min-w-0">
                 <!-- Google Icon with Dynamic Brand Accent -->
                 <div class="w-14 h-14 rounded-full bg-amber-500/10 text-accent border border-amber-500/20 flex items-center justify-center text-3xl font-bold">
                     <svg class="w-8 h-8 fill-current" viewBox="0 0 24 24">

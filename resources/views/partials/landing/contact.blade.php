@@ -67,7 +67,7 @@
         </div>
 
         <!-- Left Column in RTL: Contact Form in Rounded Glass Panel -->
-        <div class="glass-panel rounded-[2.2rem] p-6 sm:p-8 shadow-md">
+        <div class="glass-panel rounded-card p-6 sm:p-8 shadow-md">
 
             @if($errors->any())
                 <div class="mb-6 p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-sm">

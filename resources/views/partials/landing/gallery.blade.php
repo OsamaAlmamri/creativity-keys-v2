@@ -31,7 +31,7 @@
                     $cardImgSrc = $hasThumbJpg ? asset($thumbJpg) : $item->image_url;
                 @endphp
                 <figure
-                    class="gallery-item glass-panel group relative overflow-hidden rounded-[1.8rem] p-2.5 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl focus-within:ring-2 focus-within:ring-amber-500/70"
+                    class="gallery-item glass-panel group relative overflow-hidden rounded-tile p-2.5 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl focus-within:ring-2 focus-within:ring-amber-500/70"
                     data-gallery-src="{{ $item->image_url }}"
                     data-gallery-title="{{ $item->title }}"
                     data-gallery-desc="{{ $item->description ?? '' }}"
@@ -39,7 +39,7 @@
                     data-category="{{ $item->category }}">
                     
                     <!-- Clean, crystal-clear image container with subtle hover overlay -->
-                    <div class="relative overflow-hidden rounded-[1.4rem] aspect-[4/3] bg-surface-hover">
+                    <div class="relative overflow-hidden rounded-tile aspect-[4/3] bg-surface-hover">
                         <picture>
                             @if($hasThumbWebp)
                                 <source srcset="{{ asset($thumbWebp) }}" type="image/webp">
@@ -79,7 +79,7 @@
                     </figcaption>
 
                     <!-- The whole card opens the lightbox -->
-                    <button type="button" data-gallery-open class="absolute inset-0 z-10 cursor-pointer rounded-[1.8rem] focus:outline-none"
+                    <button type="button" data-gallery-open class="absolute inset-0 z-10 cursor-pointer rounded-tile focus:outline-none"
                         aria-label="عرض الصورة: {{ $item->title }}"></button>
                 </figure>
             @empty
