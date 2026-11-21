@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Service;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -27,5 +28,18 @@ class PublicNavigationTest extends TestCase
         $html = $this->get(route('articles.index'))->getContent();
 
         $this->assertMatchesRegularExpression('#href="'.preg_quote(route('articles.index'), '#').'"\s+aria-current="page"#', $html);
+    }
+
+    public function test_footer_lists_active_services_from_the_database(): void
+    {
+        $active = Service::factory()->create(['title' => 'خدمة نشطة جديدة', 'slug' => 'new-active-service', 'is_active' => true]);
+        Service::factory()->create(['title' => 'خدمة موقوفة', 'is_active' => false]);
+
+        $html = $this->get(route('home'))->getContent();
+        $footer = substr($html, strpos($html, '<footer'));
+
+        $this->assertStringContainsString(route('services.show', $active->slug), $footer);
+        $this->assertStringNotContainsString('خدمة موقوفة', $footer);
+        $this->assertStringContainsString('aria-labelledby="footer-services-title"', $footer);
     }
 }

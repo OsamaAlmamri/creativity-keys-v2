@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\ActivityLog;
 use App\Models\Review;
+use App\Models\Service;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\SiteInfo;
@@ -53,6 +54,11 @@ class AppServiceProvider extends ServiceProvider
             if (! array_key_exists('settings', $view->getData())) {
                 $view->with('settings', Setting::allCached());
             }
+        });
+
+        View::composer('partials.site.footer', function ($view) {
+            $view->with('footerServices', Service::where('is_active', true)
+                ->orderBy('sort_order')->orderBy('id')->take(6)->get(['title', 'slug']));
         });
 
         View::composer('partials.seo', function ($view) {
