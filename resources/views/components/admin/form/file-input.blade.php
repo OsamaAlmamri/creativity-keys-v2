@@ -6,12 +6,14 @@
     'id' => null,
     'hint' => null,
     'required' => false,
+    'bag' => 'default', // error bag; forms using a non-default bag post a hidden _bag field
 ])
 
 @php
     $key = trim(str_replace(['[]', '[', ']'], ['', '.', ''], $name), '.');
-    $id ??= 'field-'.str_replace(['.', '_'], '-', $key);
-    $error = $errors->first($key);
+    $id ??= ($bag === 'default' ? '' : $bag.'-').'field-'.str_replace(['.', '_'], '-', $key);
+    $error = $errors->getBag($bag)->first($key);
+    $useOld = old('_bag', 'default') === $bag;
     $describedBy = $error ? "{$id}-error" : ($hint ? "{$id}-hint" : null);
 @endphp
 

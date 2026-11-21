@@ -5,14 +5,16 @@
     'id' => null,
     'hint' => null,
     'required' => false,
+    'bag' => 'default', // error bag; forms using a non-default bag post a hidden _bag field
     'counter' => null,
     'rows' => 4,
 ])
 
 @php
     $key = trim(str_replace(['[]', '[', ']'], ['', '.', ''], $name), '.');
-    $id ??= 'field-'.str_replace(['.', '_'], '-', $key);
-    $error = $errors->first($key);
+    $id ??= ($bag === 'default' ? '' : $bag.'-').'field-'.str_replace(['.', '_'], '-', $key);
+    $error = $errors->getBag($bag)->first($key);
+    $useOld = old('_bag', 'default') === $bag;
     $describedBy = $error ? "{$id}-error" : ($hint ? "{$id}-hint" : null);
 @endphp
 
@@ -25,5 +27,5 @@
             'w-full bg-slate-950 border rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 leading-relaxed focus:outline-none focus:ring-1 transition-colors',
             'border-red-500/60 focus:border-red-400 focus:ring-red-400' => $error,
             'border-slate-800 focus:border-amber-400 focus:ring-amber-400' => ! $error,
-        ]) }}>{{ old($key, $value) }}</textarea>
+        ]) }}>{{ $useOld ? old($key, $value) : $value }}</textarea>
 </x-admin.form.field>
