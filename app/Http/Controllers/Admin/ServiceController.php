@@ -10,6 +10,7 @@ use App\Models\ServiceFaq;
 use App\Models\ServiceFeature;
 use App\Models\ServicePricingTier;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -89,6 +90,17 @@ class ServiceController extends Controller
         });
 
         return redirect()->route('admin.services.index')->with('success', 'تم تحديث بيانات الخدمة بنجاح.');
+    }
+
+    public function toggle(Service $service): JsonResponse|RedirectResponse
+    {
+        $service->is_active = ! $service->is_active;
+        $service->save();
+
+        return $this->toggleResponse(
+            $service->is_active,
+            $service->is_active ? 'تم تفعيل الخدمة وإظهارها في الموقع.' : 'تم إيقاف الخدمة وإخفاؤها من الموقع.'
+        );
     }
 
     public function destroy(Service $service): RedirectResponse

@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\ArticleRequest;
 use App\Models\Article;
 use App\Services\ImageUploadService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -102,7 +103,7 @@ class ArticleController extends Controller
         return redirect()->route('admin.articles.index')->with('success', 'تم تحديث المقال بنجاح.');
     }
 
-    public function toggle(Article $article): RedirectResponse
+    public function toggle(Article $article): JsonResponse|RedirectResponse
     {
         $article->is_published = ! $article->is_published;
         if ($article->is_published && empty($article->published_at)) {
@@ -112,7 +113,7 @@ class ArticleController extends Controller
 
         $msg = $article->is_published ? 'تم نشر المقال في الموقع للزوار.' : 'تم تحويل المقال إلى مسودة مخفية.';
 
-        return back()->with('success', $msg);
+        return $this->toggleResponse($article->is_published, $msg);
     }
 
     public function destroy(Article $article): RedirectResponse

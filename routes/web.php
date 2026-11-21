@@ -88,6 +88,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // إدارة الخدمات وأصنافها
         Route::resource('service-categories', ServiceCategoryController::class)->except(['show'])->names('service-categories');
         Route::resource('services', AdminServiceController::class)->except(['show'])->names('services');
+        Route::patch('services/{service}/toggle', [AdminServiceController::class, 'toggle'])->name('services.toggle');
 
         // إدارة المقالات والنصائح
         Route::resource('articles', AdminArticleController::class)->except(['show'])->names('articles');
@@ -97,6 +98,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
         Route::post('/gallery', [GalleryController::class, 'store'])->name('gallery.store');
         Route::put('/gallery/{gallery}', [GalleryController::class, 'update'])->name('gallery.update');
+        Route::patch('/gallery/{gallery}/toggle', [GalleryController::class, 'toggle'])->name('gallery.toggle');
         Route::delete('/gallery/{gallery}', [GalleryController::class, 'destroy'])->name('gallery.destroy');
 
         // إدارة التقييمات

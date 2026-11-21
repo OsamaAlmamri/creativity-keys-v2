@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ReviewRequest;
 use App\Models\Review;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -50,14 +51,14 @@ class ReviewController extends Controller
         return redirect()->route('admin.reviews.index')->with('success', 'تم تعديل بيانات التقييم بنجاح.');
     }
 
-    public function toggleApproval(Review $review): RedirectResponse
+    public function toggleApproval(Review $review): JsonResponse|RedirectResponse
     {
         $review->is_approved = ! $review->is_approved;
         $review->save();
 
         $status = $review->is_approved ? 'تم اعتماد التقييم وظهوره في الموقع.' : 'تم إخفاء التقييم عن الزوار.';
 
-        return back()->with('success', $status);
+        return $this->toggleResponse($review->is_approved, $status);
     }
 
     public function destroy(Review $review): RedirectResponse

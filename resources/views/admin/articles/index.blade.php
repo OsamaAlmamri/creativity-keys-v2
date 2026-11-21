@@ -76,15 +76,8 @@
                                 </td>
                                 <td data-label="المشاهدات" class="px-6 py-4 whitespace-nowrap md:text-center font-mono text-slate-300">{{ number_format($art->views_count) }}</td>
                                 <td data-label="الحالة" class="px-6 py-4 whitespace-nowrap">
-                                    <form action="{{ route('admin.articles.toggle', $art) }}" method="POST">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit"
-                                            class="px-2.5 py-1 rounded-full text-xs font-bold transition-colors {{ $art->is_published ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20' : 'bg-slate-800 text-slate-400 hover:bg-slate-700' }}"
-                                            aria-label="{{ $art->is_published ? 'منشور، اضغط لإخفاء المقال' : 'مسودة، اضغط لنشر المقال' }}">
-                                            {{ $art->is_published ? 'منشور' : 'مسودة' }}
-                                        </button>
-                                    </form>
+                                    <x-admin.status-toggle :action="route('admin.articles.toggle', $art)" :active="$art->is_published"
+                                    on="منشور" off="مسودة" on-hint="اضغط لإخفاء المقال" off-hint="اضغط لنشر المقال" />
                                 </td>
                                 <td data-label="تاريخ النشر" class="px-6 py-4 whitespace-nowrap font-mono text-slate-400">
                                     {{ $art->published_at ? $art->published_at->format('Y-m-d') : 'لم ينشر' }}

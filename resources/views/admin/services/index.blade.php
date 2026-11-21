@@ -44,9 +44,8 @@
                                     @if($service->is_emergency)
                                         <x-badge variant="red" size="xs">طوارئ</x-badge>
                                     @endif
-                                    <x-badge :variant="$service->is_active ? 'emerald' : 'slate'" size="xs">
-                                        {{ $service->is_active ? 'نشطة' : 'معطلة' }}
-                                    </x-badge>
+                                    <x-admin.status-toggle :action="route('admin.services.toggle', $service)" :active="$service->is_active"
+                                        on="نشطة" off="معطلة" on-hint="اضغط لإيقاف الخدمة" off-hint="اضغط لتفعيل الخدمة" />
                                 </div>
                             </div>
 

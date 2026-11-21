@@ -106,15 +106,8 @@
                             <tr class="hover:bg-slate-800/40 transition-colors" data-sort-id="{{ $rev->id }}" x-sort:item="{{ $rev->id }}">
                                     <td data-label="تحديد" class="ps-6 py-4"><div class="flex items-center gap-1"><x-admin.sort-handle label="اسحب لإعادة ترتيب التقييم" /><x-admin.bulk-checkbox :value="$rev->id" label="تحديد تقييم {{ $rev->client_name }}" /></div></td>
                                 <td data-label="الحالة" class="px-6 py-4 whitespace-nowrap">
-                                    <form action="{{ route('admin.reviews.toggle', $rev) }}" method="POST">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit"
-                                            class="px-2.5 py-1 rounded-full text-xs font-bold transition-colors {{ $rev->is_approved ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20' : 'bg-slate-800 text-slate-400 hover:bg-slate-700' }}"
-                                            aria-label="{{ $rev->is_approved ? 'معتمد ومنشور، اضغط لإخفائه' : 'مخفي، اضغط لاعتماده ونشره' }}">
-                                            {{ $rev->is_approved ? 'معتمد ومنشور' : 'مخفي' }}
-                                        </button>
-                                    </form>
+                                    <x-admin.status-toggle :action="route('admin.reviews.toggle', $rev)" :active="$rev->is_approved"
+                                    on="معتمد ومنشور" off="مخفي" on-hint="اضغط لإخفائه" off-hint="اضغط لاعتماده ونشره" />
                                 </td>
                                 <td data-label="العميل" class="px-6 py-4 whitespace-nowrap font-bold text-white">
                                     {{ $rev->client_name }}

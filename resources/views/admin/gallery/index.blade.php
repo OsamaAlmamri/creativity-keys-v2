@@ -108,13 +108,10 @@
                             :class="selected.includes('{{ $item->id }}') && 'ring-2 ring-amber-400'">
                             <div class="relative h-48 overflow-hidden bg-slate-950">
                                 <img src="{{ $item->image_url }}" alt="{{ $item->title }}" loading="lazy"
-                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 {{ $item->is_active ? '' : 'opacity-50 grayscale' }}">
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 <span class="absolute top-3 end-3 p-1.5 rounded-lg bg-slate-950/80 backdrop-blur-sm">
                                     <x-admin.bulk-checkbox :value="$item->id" label="تحديد {{ $item->title }}" class="block" />
                                 </span>
-                                @unless($item->is_active)
-                                    <x-badge variant="slate" size="xs" class="absolute top-3 start-3">مخفية</x-badge>
-                                @endunless
                             </div>
 
                             <div class="p-4 space-y-1 flex-1">
@@ -128,6 +125,8 @@
                             <div class="p-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
                                 <span class="flex items-center gap-1 text-xs text-slate-400"><x-admin.sort-handle label="اسحب لإعادة ترتيب الصورة" /> الترتيب: {{ $item->sort_order }}</span>
                                 <div class="flex items-center gap-2">
+                                    <x-admin.status-toggle :action="route('admin.gallery.toggle', $item)" :active="$item->is_active"
+                                        on="ظاهرة" off="مخفية" on-hint="اضغط لإخفاء الصورة" off-hint="اضغط لإظهار الصورة" />
                                     <x-admin.icon-button icon="eye" label="معاينة الصورة بالحجم الكامل" :href="$item->image_url" target="_blank" rel="noopener" />
                                     <x-admin.icon-button icon="edit" label="تعديل {{ $item->title }}"
                                         x-on:click="$dispatch('open-modal', { name: 'edit-gallery', payload: {{ \Illuminate\Support\Js::from($editPayload($item)) }} })" />

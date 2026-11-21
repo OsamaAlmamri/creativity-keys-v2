@@ -391,6 +391,37 @@ Alpine.data('sortableList', (url) => ({
 }));
 
 /* ------------------------------------------------------------------ */
+/* Inline on/off toggle (x-admin.status-toggle): saves with fetch and  */
+/* falls back to a normal form submit if the request fails.            */
+/* ------------------------------------------------------------------ */
+Alpine.data('inlineToggle', (active) => ({
+    active,
+    busy: false,
+
+    async toggle(form) {
+        if (this.busy) return;
+        this.busy = true;
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: { Accept: 'application/json' },
+                body: new FormData(form),
+            });
+            if (!response.ok) throw new Error();
+
+            const data = await response.json();
+            this.active = Boolean(data.active);
+            window.adminToast(data.message);
+        } catch {
+            form.submit();
+        } finally {
+            this.busy = false;
+        }
+    },
+}));
+
+/* ------------------------------------------------------------------ */
 /* Settings page tabs with shareable URLs (/admin/settings/{tab}) and   */
 /* browser back/forward support.                                       */
 /* ------------------------------------------------------------------ */

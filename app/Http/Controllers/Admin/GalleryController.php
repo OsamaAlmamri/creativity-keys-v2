@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\GalleryItemRequest;
 use App\Models\GalleryItem;
 use App\Services\ImageUploadService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -72,6 +73,17 @@ class GalleryController extends Controller
         $gallery->save();
 
         return redirect()->route('admin.gallery.index')->with('success', 'تم تحديث عنصر معرض الأعمال بنجاح.');
+    }
+
+    public function toggle(GalleryItem $gallery): JsonResponse|RedirectResponse
+    {
+        $gallery->is_active = ! $gallery->is_active;
+        $gallery->save();
+
+        return $this->toggleResponse(
+            $gallery->is_active,
+            $gallery->is_active ? 'تم إظهار الصورة في معرض الأعمال.' : 'تم إخفاء الصورة من معرض الأعمال.'
+        );
     }
 
     public function destroy(GalleryItem $gallery): RedirectResponse
