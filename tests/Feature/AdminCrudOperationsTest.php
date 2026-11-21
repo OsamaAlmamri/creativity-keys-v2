@@ -260,6 +260,7 @@ class AdminCrudOperationsTest extends TestCase
             'name' => 'مشرف جديد',
             'email' => 'newsupervisor@keyshop.com',
             'password' => 'password123',
+            'password_confirmation' => 'password123',
             'role' => 'manager',
             'phone' => '0500000001',
             'is_active' => 1,

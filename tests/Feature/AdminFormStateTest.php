@@ -70,6 +70,7 @@ class AdminFormStateTest extends TestCase
                 'email' => $this->admin->email, // duplicate
                 'role' => 'manager',
                 'password' => 'password123',
+                'password_confirmation' => 'password123',
             ]);
 
         $page->assertOk()
@@ -93,5 +94,19 @@ class AdminFormStateTest extends TestCase
         $this->assertSame('اسم جديد للمدير', $this->admin->name);
         $this->assertTrue($this->admin->is_active);
         $this->assertSame('admin', $this->admin->role);
+    }
+
+    public function test_user_creation_requires_matching_password_confirmation(): void
+    {
+        $this->actingAs($this->admin)->post(route('admin.users.store'), [
+            '_bag' => 'create',
+            'name' => 'مشرف',
+            'email' => 'new-manager@example.com',
+            'role' => 'manager',
+            'password' => 'password123',
+            'password_confirmation' => 'different123',
+        ])->assertSessionHasErrorsIn('create', 'password');
+
+        $this->assertDatabaseMissing('users', ['email' => 'new-manager@example.com']);
     }
 }

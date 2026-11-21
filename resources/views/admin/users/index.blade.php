@@ -122,6 +122,8 @@
             <x-admin.form.select bag="create" name="role" label="مستوى الصلاحية" required :options="$roleOptions" value="manager" />
             <x-admin.form.input bag="create" type="password" name="password" label="كلمة المرور المؤقتة" required minlength="8"
                 dir="ltr" autocomplete="new-password" hint="8 خانات على الأقل. اطلب من المستخدم تغييرها بعد أول دخول." />
+            <x-admin.form.input bag="create" type="password" name="password_confirmation" label="تأكيد كلمة المرور" required minlength="8"
+                dir="ltr" autocomplete="new-password" />
             <x-admin.form.checkbox bag="create" name="is_active" label="حساب نشط ومفعل فوراً" :checked="true" />
 
             <div class="pt-4 flex justify-end gap-3 border-t border-slate-800">
@@ -145,6 +147,8 @@
             <x-admin.form.select bag="edit" name="role" label="مستوى الصلاحية" required :options="$roleOptions" x-model="payload.role" x-bind:disabled="payload.is_self" />
             <x-admin.form.input bag="edit" type="password" name="password" label="تغيير كلمة المرور" minlength="8" dir="ltr"
                 autocomplete="new-password" hint="اتركه فارغاً إذا كنت لا تريد تغيير كلمة المرور." />
+            <x-admin.form.input bag="edit" type="password" name="password_confirmation" label="تأكيد كلمة المرور الجديدة" minlength="8"
+                dir="ltr" autocomplete="new-password" />
             <x-admin.form.checkbox bag="edit" name="is_active" label="حساب نشط" x-model="payload.is_active" x-bind:disabled="payload.is_self" />
 
             {{-- Disabled fields are not submitted; the server keeps your own account an active admin anyway. --}}

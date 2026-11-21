@@ -24,7 +24,7 @@ class UserController extends Controller
         $validated = $request->validateWithBag('create', [
             'name' => 'required|string|max:100',
             'email' => 'required|email|max:190|unique:users,email',
-            'password' => 'required|string|min:8',
+            'password' => 'required|string|min:8|confirmed',
             'role' => 'required|in:admin,manager',
             'phone' => 'nullable|string|max:20',
             'is_active' => 'nullable|boolean',
@@ -34,6 +34,7 @@ class UserController extends Controller
             'email.unique' => 'هذا البريد الإلكتروني مسجل مسبقاً لمستخدم آخر',
             'password.required' => 'كلمة المرور مطلوبة',
             'password.min' => 'يجب أن لا تقل كلمة المرور عن 8 خانات',
+            'password.confirmed' => 'تأكيد كلمة المرور غير مطابق',
         ]);
 
         User::create([
@@ -53,7 +54,7 @@ class UserController extends Controller
         $validated = $request->validateWithBag('edit', [
             'name' => 'required|string|max:100',
             'email' => ['required', 'email', 'max:190', Rule::unique('users')->ignore($user->id)],
-            'password' => 'nullable|string|min:8',
+            'password' => 'nullable|string|min:8|confirmed',
             'role' => 'required|in:admin,manager',
             'phone' => 'nullable|string|max:20',
             'is_active' => 'nullable|boolean',
@@ -62,6 +63,7 @@ class UserController extends Controller
             'email.required' => 'البريد الإلكتروني مطلوب',
             'email.unique' => 'هذا البريد الإلكتروني مسجل مسبقاً لمستخدم آخر',
             'password.min' => 'يجب أن لا تقل كلمة المرور عن 8 خانات',
+            'password.confirmed' => 'تأكيد كلمة المرور غير مطابق',
         ]);
 
         $user->name = $validated['name'];
@@ -92,7 +94,7 @@ class UserController extends Controller
             return back()->with('error', 'لا يمكنك حذف حسابك الحالي أثناء تسجيل الدخول به.');
         }
 
-        if ($user->role === 'admin' && User::where('role', 'admin')->count() <= 1) {
+        if ($user->role === 'admin' && $user->is_active && User::where('role', 'admin')->where('is_active', true)->count() <= 1) {
             return back()->with('error', 'لا يمكن حذف المدير الأخير للنظام.');
         }
 
