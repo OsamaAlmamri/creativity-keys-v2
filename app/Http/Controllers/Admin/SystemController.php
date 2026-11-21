@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Artisan;
@@ -49,6 +50,12 @@ class SystemController extends Controller
             'parameters' => [],
             'label' => 'تجهيز الواجهات مسبقاً',
             'description' => 'ترجمة جميع قوالب Blade مسبقاً لتسريع عرض الصفحات.',
+        ],
+        'prune-activity' => [
+            'command' => 'model:prune',
+            'parameters' => ['--model' => [ActivityLog::class]],
+            'label' => 'تنظيف سجل النشاطات القديم',
+            'description' => 'حذف سجلات النشاطات الأقدم من 180 يوماً (يعمل تلقائياً يومياً إذا كان الـ Cron مفعلاً).',
         ],
         'storage-link' => [
             'command' => 'storage:link',

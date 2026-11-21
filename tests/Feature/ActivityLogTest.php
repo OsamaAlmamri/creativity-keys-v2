@@ -118,4 +118,9 @@ class ActivityLogTest extends TestCase
         $manager = User::factory()->create(['role' => 'manager', 'is_active' => true]);
         $this->actingAs($manager)->get(route('admin.activity.index'))->assertForbidden();
     }
+
+    public function test_pruning_is_scheduled_daily(): void
+    {
+        $this->artisan('schedule:list')->expectsOutputToContain('model:prune')->assertSuccessful();
+    }
 }
