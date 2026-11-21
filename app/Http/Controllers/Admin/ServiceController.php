@@ -92,6 +92,33 @@ class ServiceController extends Controller
         return redirect()->route('admin.services.index')->with('success', 'تم تحديث بيانات الخدمة بنجاح.');
     }
 
+    /**
+     * نسخ خدمة مع بطاقاتها وأسعارها وأسئلتها كمسودة معطلة لتعديلها.
+     */
+    public function duplicate(Service $service): RedirectResponse
+    {
+        $copy = DB::transaction(function () use ($service) {
+            $service->load(['featuresList', 'pricingTiers', 'faqs']);
+
+            $copy = $service->replicate(['slug']);
+            $copy->title = $service->title.' (نسخة)';
+            $copy->slug = Str::limit($service->slug, 170, '').'-copy-'.Str::lower(Str::random(5));
+            $copy->is_active = false;
+            $copy->save();
+
+            foreach (['featuresList', 'pricingTiers', 'faqs'] as $relation) {
+                foreach ($service->{$relation} as $child) {
+                    $copy->{$relation}()->save($child->replicate(['service_id']));
+                }
+            }
+
+            return $copy;
+        });
+
+        return redirect()->route('admin.services.edit', $copy)
+            ->with('success', 'تم نسخ الخدمة كمسودة معطلة. عدّل البيانات ثم فعّلها عند الجاهزية.');
+    }
+
     public function toggle(Service $service): JsonResponse|RedirectResponse
     {
         $service->is_active = ! $service->is_active;

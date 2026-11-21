@@ -89,6 +89,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('service-categories', ServiceCategoryController::class)->except(['show'])->names('service-categories');
         Route::resource('services', AdminServiceController::class)->except(['show'])->names('services');
         Route::patch('services/{service}/toggle', [AdminServiceController::class, 'toggle'])->name('services.toggle');
+        Route::post('services/{service}/duplicate', [AdminServiceController::class, 'duplicate'])->name('services.duplicate');
 
         // إدارة المقالات والنصائح
         Route::resource('articles', AdminArticleController::class)->except(['show'])->names('articles');

@@ -70,6 +70,10 @@
                                 <x-admin.icon-button icon="external" variant="primary" label="معاينة صفحة الخدمة في الموقع"
                                     :href="route('services.show', $service->slug)" target="_blank" rel="noopener" />
                                 <x-admin.icon-button icon="edit" label="تعديل الخدمة" :href="route('admin.services.edit', $service)" />
+                                <form action="{{ route('admin.services.duplicate', $service) }}" method="POST">
+                                    @csrf
+                                    <x-admin.icon-button type="submit" icon="document" label="نسخ الخدمة كمسودة جديدة" />
+                                </form>
                                 <form action="{{ route('admin.services.destroy', $service) }}" method="POST"
                                     data-confirm-title="تأكيد حذف الخدمة الفنية" data-item-name="{{ $service->title }}"
                                     data-confirm-message="هل أنت متأكد من رغبتك في حذف هذه الخدمة؟ سيتم إزالتها نهائياً من الموقع.">
