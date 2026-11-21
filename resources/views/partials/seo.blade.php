@@ -1,41 +1,58 @@
 @php
-    $siteName = $settings['site_name'] ?? 'مفتاح الإبداع';
+    $siteName = $site->name();
     $siteTagline = $settings['site_tagline'] ?? 'قص وبرمجة المفاتيح الذكية';
     $cityName = $site->city();
     $defaultDesc = $settings['meta_description'] ?? ("أفضل خدمات قص وبرمجة مفاتيح وبصمات السيارات وفتح الأقفال المغلقة للطوارئ بدون كسر على مدار 24 ساعة في {$cityName}.");
 
-    $title = View::hasSection('title') ? View::getSection('title') : "{$siteName} | {$siteTagline} في {$cityName}";
-    $description = View::hasSection('meta_description') ? View::getSection('meta_description') : $defaultDesc;
-    $canonicalUrl = View::hasSection('canonical') ? View::getSection('canonical') : url()->current();
-    $ogType = View::hasSection('og_type') ? View::getSection('og_type') : 'website';
+    // @section('x', $value) already HTML-escapes $value; decode once so {{ }} below escapes exactly once.
+    $section = fn (string $name, ?string $default = null) => View::hasSection($name)
+        ? html_entity_decode((string) View::getSection($name), ENT_QUOTES | ENT_HTML5, 'UTF-8')
+        : $default;
 
-    // OG Image
-    $defaultOgImage = !empty($settings['og_image']) ? $settings['og_image'] : 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&h=630&q=80';
-    $ogImage = View::hasSection('og_image') ? View::getSection('og_image') : $defaultOgImage;
+    $title = $section('title', "{$siteName} | {$siteTagline} في {$cityName}");
+    // Pages append the site name, and some saved meta titles already end with it: keep each part once.
+    $title = implode(' | ', array_values(array_unique(array_filter(array_map('trim', explode('|', $title))))));
+    $description = $section('meta_description', $defaultDesc);
+    $ogType = $section('og_type', 'website');
+
+    // Canonical: the page URL without tracking/filter parameters, but keep pagination.
+    $page = (int) request()->query('page', 1);
+    $canonicalUrl = $section('canonical', url()->current().($page > 1 ? '?page='.$page : ''));
+
+    // OG image (absolute URL); the local branded image unless one is configured.
+    $defaultOgImage = ! empty($settings['og_image']) ? $settings['og_image'] : asset('images/og-image.jpg');
+    $ogImage = $section('og_image', $defaultOgImage);
+    $ogImageUrl = Str::startsWith($ogImage, ['http://', 'https://']) ? $ogImage : url($ogImage);
 
     // Keywords
-    $defaultKeywords = !empty($settings['meta_keywords'])
+    $defaultKeywords = ! empty($settings['meta_keywords'])
         ? $settings['meta_keywords']
         : "قص مفاتيح {$cityName}, برمجة مفاتيح سيارات {$cityName}, فتح ابواب منازل طوارئ, فتح سيارات مقفلة, صب مفاتيح, اقفال ذكية {$cityName}, مفاتيح سيارات مشفرة, ريموت بصمة, نجار فتح اقفال 24 ساعة";
-    $keywords = View::hasSection('keywords') ? View::getSection('keywords') : $defaultKeywords;
+    $keywords = $section('keywords', $defaultKeywords);
 
     // Robots Directive
-    $configuredRobots = View::hasSection('robots') ? View::getSection('robots') : ($settings['seo_robots'] ?? 'index, follow');
+    $configuredRobots = $section('robots', $settings['seo_robots'] ?? 'index, follow');
     $robotsDirective = $configuredRobots;
-    if (str_starts_with(trim($configuredRobots), 'index') && !str_contains($configuredRobots, 'max-image-preview')) {
+    if (str_starts_with(trim($configuredRobots), 'index') && ! str_contains($configuredRobots, 'max-image-preview')) {
         $robotsDirective .= ', max-image-preview:large, max-snippet:-1, max-video-preview:-1';
     }
 
-    $phone = $site->phone();
-    $address = $settings['address'] ?? "طريق الملك عبد العزيز - حي الشاطئ، {$cityName}";
+    $address = trim((string) ($settings['address'] ?? ''));
     $lat = $settings['map_latitude'] ?? '21.543333';
     $lng = $settings['map_longitude'] ?? '39.172778';
-    $geoRegion = $cityName === 'جدة' ? 'SA-02' : 'SA-01';
+    // ISO 3166-2 region for the configured city (omitted when unknown rather than guessed).
+    $geoRegion = match (true) {
+        in_array($cityName, ['الرياض', 'الخرج'], true) => 'SA-01',
+        in_array($cityName, ['جدة', 'مكة', 'مكة المكرمة', 'الطائف', 'رابغ'], true) => 'SA-02',
+        in_array($cityName, ['المدينة', 'المدينة المنورة', 'ينبع'], true) => 'SA-03',
+        in_array($cityName, ['الدمام', 'الخبر', 'الظهران', 'الأحساء', 'الجبيل', 'القطيف'], true) => 'SA-04',
+        default => null,
+    };
 
     // Favicon & Logo & Alternate name
-    $faviconUrl = !empty($settings['site_favicon']) ? $settings['site_favicon'] : null;
-    $siteLogo = !empty($settings['site_logo']) ? $settings['site_logo'] : null;
-    $alternateName = !empty($settings['seo_alternate_name']) ? $settings['seo_alternate_name'] : "محل  {$siteName} لقص وبرمجة المفاتيح وفتح الأقفال";
+    $faviconUrl = ! empty($settings['site_favicon']) ? $settings['site_favicon'] : null;
+    $siteLogo = ! empty($settings['site_logo']) ? url($settings['site_logo']) : null;
+    $alternateName = ! empty($settings['seo_alternate_name']) ? $settings['seo_alternate_name'] : "محل {$siteName} لقص وبرمجة المفاتيح وفتح الأقفال";
 
     // Social accounts for schema sameAs
     $socials = array_values(array_filter([
@@ -48,6 +65,45 @@
         $settings['social_youtube'] ?? null,
         $settings['social_linkedin'] ?? null,
     ]));
+
+    $localBusiness = array_filter([
+        '@context' => 'https://schema.org',
+        '@type' => 'Locksmith',
+        '@id' => route('home').'#localbusiness',
+        'name' => $siteName,
+        'alternateName' => $alternateName,
+        'description' => $defaultDesc,
+        'url' => route('home'),
+        'telephone' => $site->phoneE164(),
+        'priceRange' => '$$',
+        'image' => $ogImageUrl,
+        'logo' => $siteLogo,
+        'sameAs' => $socials ?: null,
+        'address' => array_filter([
+            '@type' => 'PostalAddress',
+            'streetAddress' => $address !== '' ? $address : null,
+            'addressLocality' => $cityName,
+            'addressCountry' => 'SA',
+        ]),
+        'geo' => ['@type' => 'GeoCoordinates', 'latitude' => (float) $lat, 'longitude' => (float) $lng],
+        'openingHoursSpecification' => [[
+            '@type' => 'OpeningHoursSpecification',
+            'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+            'opens' => '00:00',
+            'closes' => '23:59',
+        ]],
+        'areaServed' => ['@type' => 'City', 'name' => $cityName],
+        'currenciesAccepted' => 'SAR',
+        'paymentAccepted' => 'Cash, Credit Card, Mada, Apple Pay',
+        // Only real, approved reviews (see the composer in AppServiceProvider).
+        'aggregateRating' => ($reviewCount ?? 0) > 0 ? [
+            '@type' => 'AggregateRating',
+            'ratingValue' => number_format((float) $averageRating, 1),
+            'reviewCount' => (string) $reviewCount,
+            'bestRating' => '5',
+            'worstRating' => '1',
+        ] : null,
+    ], fn ($value) => $value !== null);
 @endphp
 
 <!-- Basic Meta & Title -->
@@ -76,14 +132,12 @@
 <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
 
 <!-- Local & Geo SEO for Saudi Arabia / City -->
-<meta name="geo.region" content="{{ $geoRegion }}">
+@if($geoRegion)
+    <meta name="geo.region" content="{{ $geoRegion }}">
+@endif
 <meta name="geo.placename" content="{{ $cityName }}، المملكة العربية السعودية">
 <meta name="geo.position" content="{{ $lat }};{{ $lng }}">
 <meta name="ICBM" content="{{ $lat }}, {{ $lng }}">
-
-@php
-    $ogImageUrl = Str::startsWith($ogImage, ['http://', 'https://']) ? $ogImage : url($ogImage);
-@endphp
 
 <!-- Open Graph / Facebook / WhatsApp / LinkedIn -->
 <meta property="og:site_name" content="{{ $siteName }}">
@@ -115,69 +169,6 @@
 @endif
 
 <!-- Schema.org: LocalBusiness & Locksmith Rich Snippet (JSON-LD) -->
-<script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "Locksmith",
-    "@@id": "{{ route('home') }}#localbusiness",
-    "name": "{{ $siteName }}",
-    "alternateName": {!! json_encode($alternateName, JSON_UNESCAPED_UNICODE) !!},
-    "description": {!! json_encode($defaultDesc, JSON_UNESCAPED_UNICODE) !!},
-    "url": "{{ route('home') }}",
-    "telephone": "{{ $phone }}",
-    "priceRange": "$$",
-    "image": "{{ $ogImage }}",
-    @if(!empty($siteLogo))
-        "logo": "{{ $siteLogo }}",
-    @endif
-    @if(!empty($socials))
-        "sameAs": {!! json_encode($socials, JSON_UNESCAPED_SLASHES) !!},
-    @endif
-    "address": {
-        "@@type": "PostalAddress",
-        "streetAddress": {!! json_encode($address, JSON_UNESCAPED_UNICODE) !!},
-        "addressLocality": {!! json_encode($cityName, JSON_UNESCAPED_UNICODE) !!},
-        "addressRegion": {!! json_encode($cityName, JSON_UNESCAPED_UNICODE) !!},
-        "addressCountry": "SA"
-    },
-    "geo": {
-        "@@type": "GeoCoordinates",
-        "latitude": {{ (float) $lat }},
-        "longitude": {{ (float) $lng }}
-    },
-    "openingHoursSpecification": [
-        {
-            "@@type": "OpeningHoursSpecification",
-            "dayOfWeek": [
-                "Monday",
-                "Tuesday",
-                "Wednesday",
-                "Thursday",
-                "Friday",
-                "Saturday",
-                "Sunday"
-            ],
-            "opens": "00:00",
-            "closes": "23:59"
-        }
-    ],
-    "areaServed": {
-        "@@type": "City",
-        "name": {!! json_encode($cityName, JSON_UNESCAPED_UNICODE) !!}
-    },
-    "currenciesAccepted": "SAR",
-    "paymentAccepted": "Cash, Credit Card, Mada, Apple Pay"
-    @if(isset($averageRating) && $averageRating > 0 && isset($reviewCount) && $reviewCount > 0)
-        ,
-        "aggregateRating": {
-            "@@type": "AggregateRating",
-            "ratingValue": "{{ number_format($averageRating, 1) }}",
-            "reviewCount": "{{ $reviewCount }}",
-            "bestRating": "5",
-            "worstRating": "1"
-        }
-    @endif
-}
-</script>
+<script type="application/ld+json">{!! json_encode($localBusiness, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 
 @yield('schema')

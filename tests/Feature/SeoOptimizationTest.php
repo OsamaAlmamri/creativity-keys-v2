@@ -39,7 +39,7 @@ class SeoOptimizationTest extends TestCase
         // Basic SEO & Meta
         $response->assertSee('<meta name="robots" content="index, follow', false);
         $response->assertSee('<link rel="canonical" href="'.route('home').'">', false);
-        $response->assertSee('مفتاح الابداع ');
+        $response->assertSee('مفتاح الابداع');
         $response->assertSee('أفضل خدمات قص وبرمجة المفاتيح والأقفال في جدة', false);
 
         // Geo & Local SEO Tags
@@ -49,19 +49,19 @@ class SeoOptimizationTest extends TestCase
         $response->assertSee('name="ICBM"', false);
 
         // Open Graph & Twitter Cards
-        $response->assertSee('<meta property="og:site_name" content="مفتاح الابداع ">', false);
+        $response->assertSee('<meta property="og:site_name" content="مفتاح الابداع">', false);
         $response->assertSee('<meta property="og:locale" content="ar_SA">', false);
         $response->assertSee('<meta property="og:type" content="website">', false);
         $response->assertSee('<meta name="twitter:card" content="summary_large_image">', false);
 
         // JSON-LD Schema.org LocalBusiness / Locksmith
-        $response->assertSee('"@type": "Locksmith"', false);
-        $response->assertSee('"name": "مفتاح الابداع "', false);
-        $response->assertSee('"telephone": "0559998877"', false);
-        $response->assertSee('"@type": "PostalAddress"', false);
-        $response->assertSee('"addressLocality": "جدة"', false);
-        $response->assertSee('"addressCountry": "SA"', false);
-        $response->assertSee('"@type": "OpeningHoursSpecification"', false);
+        $response->assertSee('"@type":"Locksmith"', false);
+        $response->assertSee('"name":"مفتاح الابداع"', false);
+        $response->assertSee('"telephone":"+966559998877"', false);
+        $response->assertSee('"@type":"PostalAddress"', false);
+        $response->assertSee('"addressLocality":"جدة"', false);
+        $response->assertSee('"addressCountry":"SA"', false);
+        $response->assertSee('"@type":"OpeningHoursSpecification"', false);
 
         // OfferCatalog Schema for Services
         $response->assertSee('"@type": "OfferCatalog"', false);
@@ -87,7 +87,7 @@ class SeoOptimizationTest extends TestCase
         $response->assertStatus(200);
 
         // Title and description match article
-        $response->assertSee('<title>دليل برمجة مفاتيح سيارات تويوتا الذكية | مفتاح الابداع </title>', false);
+        $response->assertSee('<title>دليل برمجة مفاتيح سيارات تويوتا الذكية | مفتاح الابداع</title>', false);
         $response->assertSee('content="كل ما تود معرفته عن برمجة بصمات ومفاتيح تويوتا المشفرة', false);
 
         // Open Graph
@@ -174,7 +174,7 @@ class SeoOptimizationTest extends TestCase
 
         // Logo in Header & Schema
         $response->assertSee('https://example.com/brand-logo.png');
-        $response->assertSee('"logo": "https://example.com/brand-logo.png"', false);
+        $response->assertSee('"logo":"https://example.com/brand-logo.png"', false);
 
         // Favicon
         $response->assertSee('<link rel="icon" href="https://example.com/custom-favicon.png">', false);
@@ -195,7 +195,36 @@ class SeoOptimizationTest extends TestCase
         $response->assertSee("gtag('config', 'G-TEST123456');", false);
 
         // Schema Alternate Name & sameAs
-        $response->assertSee('"alternateName": "محل مفتاح الابداع  لقص وبرمجة الأقفال"', false);
-        $response->assertSee('"sameAs": ["https://x.com/baba_keys","https://instagram.com/baba_keys"]', false);
+        $response->assertSee('"alternateName":"محل مفتاح الابداع  لقص وبرمجة الأقفال"', false);
+        $response->assertSee('"sameAs":["https://x.com/baba_keys","https://instagram.com/baba_keys"]', false);
+    }
+
+    public function test_no_rating_is_claimed_without_approved_reviews(): void
+    {
+        $this->get(route('home'))->assertDontSee('AggregateRating', false);
+
+        Review::factory()->create(['rating' => 4, 'is_approved' => true]);
+
+        $this->get(route('home'))->assertSee('"ratingValue":"4.0","reviewCount":"1"', false);
+    }
+
+    public function test_titles_and_schema_are_escaped_exactly_once(): void
+    {
+        Setting::set('site_name', 'مفاتيح & أقفال');
+
+        $html = $this->get(route('home'))->getContent();
+
+        $this->assertStringNotContainsString('&amp;amp;', $html);
+        $this->assertStringContainsString('"name":"مفاتيح & أقفال"', $html);
+        $this->assertStringContainsString('<meta property="og:site_name" content="مفاتيح &amp; أقفال">', $html);
+    }
+
+    public function test_canonical_keeps_pagination_and_region_is_not_guessed(): void
+    {
+        $this->get(route('articles.index', ['page' => 2, 'utm_source' => 'x']))
+            ->assertSee('<link rel="canonical" href="'.route('articles.index').'?page=2">', false);
+
+        Setting::set('city_name', 'أبها');
+        $this->get(route('home'))->assertDontSee('name="geo.region"', false);
     }
 }

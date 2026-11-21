@@ -61,23 +61,18 @@ class AppServiceProvider extends ServiceProvider
                 ->orderBy('sort_order')->orderBy('id')->take(6)->get(['title', 'slug']));
         });
 
+        // Rating for the LocalBusiness schema: real approved reviews only (no made-up fallback).
         View::composer('partials.seo', function ($view) {
-            if (! isset($view->averageRating) || ! isset($view->reviewCount)) {
-                try {
-                    $stats = Review::where('is_approved', true)
-                        ->selectRaw('COUNT(*) as total, AVG(rating) as avg_rating')
-                        ->first();
-
-                    $count = (int) ($stats->total ?? 0);
-                    $avg = (float) ($stats->avg_rating ?? 0);
-
-                    $view->with('reviewCount', $count > 0 ? $count : 18);
-                    $view->with('averageRating', $avg > 0 ? $avg : 4.9);
-                } catch (\Throwable) {
-                    $view->with('reviewCount', 18);
-                    $view->with('averageRating', 4.9);
-                }
+            if (isset($view->averageRating, $view->reviewCount)) {
+                return;
             }
+
+            $stats = rescue(fn () => Review::where('is_approved', true)
+                ->selectRaw('COUNT(*) as total, AVG(rating) as avg_rating')
+                ->first(), null, false);
+
+            $view->with('reviewCount', (int) ($stats->total ?? 0));
+            $view->with('averageRating', (float) ($stats->avg_rating ?? 0));
         });
     }
 
