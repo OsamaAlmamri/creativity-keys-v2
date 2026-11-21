@@ -134,4 +134,15 @@ class AdminBugFixesTest extends TestCase
 
         $this->assertSame('محفوظة', Setting::get('missing_key', 'ثانية'));
     }
+
+    public function test_dashboard_counts_only_active_services(): void
+    {
+        Service::factory()->count(2)->create(['is_active' => true]);
+        Service::factory()->create(['is_active' => false]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertViewHas('stats', fn (array $stats) => $stats['services_count'] === 2);
+    }
 }
