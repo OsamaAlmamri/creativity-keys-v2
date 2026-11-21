@@ -145,7 +145,7 @@
             <input type="hidden" name="_edit_id" :value="payload.id">
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <x-admin.form.input bag="edit" name="client_name" label="اسم العميل" required x-model="payload.client_name" />
+                <x-admin.form.input bag="edit" name="client_name" label="اسم العميل" required autofocus x-model="payload.client_name" />
                 <x-admin.form.input bag="edit" name="client_title" label="المدينة أو الحي" x-model="payload.client_title" />
             </div>
 

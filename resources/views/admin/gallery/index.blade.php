@@ -141,7 +141,7 @@
                 <p class="text-xs text-slate-400">الصورة الحالية. ارفع ملفاً أو ضع رابطاً جديداً لاستبدالها.</p>
             </div>
 
-            <x-admin.form.input bag="edit" name="title" label="عنوان الصورة / العمل" required x-model="payload.title" />
+            <x-admin.form.input bag="edit" name="title" label="عنوان الصورة / العمل" required autofocus x-model="payload.title" />
             <x-admin.form.input bag="edit" name="category" label="التصنيف" required list="gallery-categories" x-model="payload.category" />
             <x-admin.form.input bag="edit" inputmode="url" name="image_url" label="رابط الصورة (URL)" dir="ltr" x-model="payload.image_url" />
             <x-admin.form.file-input bag="edit" name="image_file" label="أو استبدال برفع ملف صورة جديد" />

@@ -142,7 +142,7 @@
             <input type="hidden" name="_bag" value="edit">
             <input type="hidden" name="_edit_id" :value="payload.id">
 
-            <x-admin.form.input bag="edit" name="name" label="اسم صنف الخدمة" required x-model="payload.name" />
+            <x-admin.form.input bag="edit" name="name" label="اسم صنف الخدمة" required autofocus x-model="payload.name" />
             <x-admin.form.input bag="edit" name="slug" label="الرابط اللطيف (Slug)" dir="ltr" class="font-mono" x-model="payload.slug" />
 
             <div class="grid grid-cols-2 gap-4">
