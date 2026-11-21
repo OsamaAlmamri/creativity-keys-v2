@@ -17,16 +17,25 @@ class Setting extends Model
 
     public static function get(string $key, mixed $default = null): mixed
     {
-        return Cache::rememberForever("setting_{$key}", function () use ($key, $default) {
+        // نخزّن حالة وجود المفتاح مع قيمته، ولا نخزّن القيمة الافتراضية أبداً؛
+        // وإلا فإن أول قيمة افتراضية تُطلب تُثبَّت للأبد لكل المستدعين اللاحقين.
+        $cached = Cache::rememberForever(static::cacheKey($key), function () use ($key) {
             $setting = static::where('key', $key)->first();
 
-            return $setting ? $setting->value : $default;
+            return ['exists' => $setting !== null, 'value' => $setting?->value];
         });
+
+        return $cached['exists'] ? $cached['value'] : $default;
+    }
+
+    public static function cacheKey(string $key): string
+    {
+        return "setting:v2:{$key}";
     }
 
     public static function set(string $key, mixed $value, string $group = 'general', ?string $label = null, string $type = 'text'): self
     {
-        Cache::forget("setting_{$key}");
+        Cache::forget(static::cacheKey($key));
 
         $setting = static::where('key', $key)->first();
         if ($setting) {

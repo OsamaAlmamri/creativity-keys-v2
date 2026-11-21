@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Setting;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Cache;
 
 class SettingSeeder extends Seeder
 {
@@ -98,6 +99,8 @@ class SettingSeeder extends Seeder
                 ['key' => $setting['key']],
                 $setting
             );
+
+            Cache::forget(Setting::cacheKey($setting['key']));
         }
     }
 }

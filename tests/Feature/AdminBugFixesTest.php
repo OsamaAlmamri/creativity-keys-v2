@@ -124,4 +124,14 @@ class AdminBugFixesTest extends TestCase
             ->assertOk()
             ->assertSee('تقييم: أبو فهد العتيبي', false);
     }
+
+    public function test_setting_default_value_is_not_cached(): void
+    {
+        $this->assertSame('أولى', Setting::get('missing_key', 'أولى'));
+        $this->assertSame('ثانية', Setting::get('missing_key', 'ثانية'));
+
+        Setting::set('missing_key', 'محفوظة');
+
+        $this->assertSame('محفوظة', Setting::get('missing_key', 'ثانية'));
+    }
 }
