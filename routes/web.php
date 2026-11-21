@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\BulkActionController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\GalleryController;
+use App\Http\Controllers\Admin\ReorderController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\ServiceCategoryController;
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
@@ -78,6 +79,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/bulk/{resource}', BulkActionController::class)
             ->whereIn('resource', array_keys(BulkActionController::RESOURCES))
             ->name('bulk');
+
+        // حفظ الترتيب بعد السحب والإفلات
+        Route::post('/reorder/{resource}', ReorderController::class)
+            ->whereIn('resource', array_keys(ReorderController::RESOURCES))
+            ->name('reorder');
 
         // إدارة الخدمات وأصنافها
         Route::resource('service-categories', ServiceCategoryController::class)->except(['show'])->names('service-categories');

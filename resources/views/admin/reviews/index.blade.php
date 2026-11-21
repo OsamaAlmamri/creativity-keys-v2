@@ -91,7 +91,7 @@
                     <x-admin.empty-state icon="star" title="لا توجد تقييمات مسجلة بعد"
                         description="أضف آراء عملائك لتظهر في قسم آراء العملاء بالصفحة الرئيسية." />
                 @else
-                    <x-admin.table>
+                    <x-admin.table :sort-url="route('admin.reorder', 'reviews')">
                         <x-slot:head>
                             <th scope="col" class="ps-6 py-4 w-10"><x-admin.bulk-checkbox /></th>
                             <th scope="col" class="px-6 py-4">الحالة</th>
@@ -103,8 +103,8 @@
                         </x-slot:head>
     
                         @foreach($reviews as $rev)
-                            <tr class="hover:bg-slate-800/40 transition-colors">
-                                    <td data-label="تحديد" class="ps-6 py-4"><x-admin.bulk-checkbox :value="$rev->id" label="تحديد تقييم {{ $rev->client_name }}" /></td>
+                            <tr class="hover:bg-slate-800/40 transition-colors" data-sort-id="{{ $rev->id }}" x-sort:item="{{ $rev->id }}">
+                                    <td data-label="تحديد" class="ps-6 py-4"><div class="flex items-center gap-1"><x-admin.sort-handle label="اسحب لإعادة ترتيب التقييم" /><x-admin.bulk-checkbox :value="$rev->id" label="تحديد تقييم {{ $rev->client_name }}" /></div></td>
                                 <td data-label="الحالة" class="px-6 py-4 whitespace-nowrap">
                                     <form action="{{ route('admin.reviews.toggle', $rev) }}" method="POST">
                                         @csrf

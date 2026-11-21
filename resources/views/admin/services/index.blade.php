@@ -31,15 +31,16 @@
                 </x-admin.empty-state>
             </x-admin.card>
         @else
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" x-data="sortableList(@js(route('admin.reorder', 'services')))" x-sort="persist()">
                 @foreach($services as $service)
-                    <article class="bg-slate-900 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between shadow-lg">
+                    <article class="bg-slate-900 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between shadow-lg" data-sort-id="{{ $service->id }}" x-sort:item="{{ $service->id }}">
                         <div class="space-y-4">
                             <div class="flex items-start justify-between">
                                 <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
                                     <x-admin.icon name="key" class="w-6 h-6" />
                                 </div>
                                 <div class="flex items-center gap-2">
+                                    <x-admin.sort-handle label="اسحب لإعادة ترتيب الخدمة" />
                                     @if($service->is_emergency)
                                         <x-badge variant="red" size="xs">طوارئ</x-badge>
                                     @endif

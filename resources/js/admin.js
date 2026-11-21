@@ -356,6 +356,41 @@ Alpine.data('bulkSelect', (ids = []) => ({
 }));
 
 /* ------------------------------------------------------------------ */
+/* Drag-to-reorder server-rendered lists.                              */
+/* <tbody x-data="sortableList(url)" x-sort="persist()"> with rows that */
+/* have x-sort:item and data-sort-id, plus an x-sort:handle button.    */
+/* ------------------------------------------------------------------ */
+Alpine.data('sortableList', (url) => ({
+    saving: false,
+
+    async persist() {
+        // SortableJS has already moved the rows; the DOM order is the new order.
+        await this.$nextTick();
+        const ids = [...this.$el.querySelectorAll('[data-sort-id]')].map((row) => Number(row.dataset.sortId));
+
+        this.saving = true;
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
+                },
+                body: JSON.stringify({ ids }),
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.message);
+            window.adminToast(data.message ?? 'تم حفظ الترتيب الجديد.');
+        } catch {
+            window.adminToast('تعذر حفظ الترتيب. يرجى تحديث الصفحة والمحاولة مجدداً.', 'error');
+        } finally {
+            this.saving = false;
+        }
+    },
+}));
+
+/* ------------------------------------------------------------------ */
 /* Settings page tabs with shareable URLs (/admin/settings/{tab}) and   */
 /* browser back/forward support.                                       */
 /* ------------------------------------------------------------------ */

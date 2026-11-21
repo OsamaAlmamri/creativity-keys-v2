@@ -102,9 +102,9 @@
                     <x-admin.bulk-checkbox />
                     تحديد كل الصور في هذه الصفحة
                 </label>
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" x-data="sortableList(@js(route('admin.reorder', 'gallery')))" x-sort="persist()">
                     @foreach($items as $item)
-                        <article class="relative bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-lg group flex flex-col"
+                        <article class="relative bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-lg group flex flex-col" data-sort-id="{{ $item->id }}" x-sort:item="{{ $item->id }}"
                             :class="selected.includes('{{ $item->id }}') && 'ring-2 ring-amber-400'">
                             <div class="relative h-48 overflow-hidden bg-slate-950">
                                 <img src="{{ $item->image_url }}" alt="{{ $item->title }}" loading="lazy"
@@ -126,7 +126,7 @@
                             </div>
 
                             <div class="p-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
-                                <span class="text-xs text-slate-400">الترتيب: {{ $item->sort_order }}</span>
+                                <span class="flex items-center gap-1 text-xs text-slate-400"><x-admin.sort-handle label="اسحب لإعادة ترتيب الصورة" /> الترتيب: {{ $item->sort_order }}</span>
                                 <div class="flex items-center gap-2">
                                     <x-admin.icon-button icon="eye" label="معاينة الصورة بالحجم الكامل" :href="$item->image_url" target="_blank" rel="noopener" />
                                     <x-admin.icon-button icon="edit" label="تعديل {{ $item->title }}"

@@ -79,8 +79,9 @@
                 <x-admin.empty-state icon="folder" title="لا توجد أصناف مضافة حتى الآن"
                     description="أضف صنفاً لتنظيم الخدمات وتسهيل تصفحها للزوار." />
             @else
-                <x-admin.table>
+                <x-admin.table :sort-url="route('admin.reorder', 'categories')">
                     <x-slot:head>
+                        <th scope="col" class="ps-6 py-4 w-10"><span class="sr-only">ترتيب</span></th>
                         <th scope="col" class="px-6 py-4">اسم الصنف</th>
                         <th scope="col" class="px-6 py-4">الرمز التعريفي (Slug)</th>
                         <th scope="col" class="px-6 py-4">الوصف</th>
@@ -91,7 +92,8 @@
                     </x-slot:head>
 
                     @foreach($categories as $cat)
-                        <tr class="hover:bg-slate-800/40 transition-colors">
+                        <tr class="hover:bg-slate-800/40 transition-colors" data-sort-id="{{ $cat->id }}" x-sort:item="{{ $cat->id }}">
+                            <td data-label="ترتيب" class="ps-6 py-4"><x-admin.sort-handle label="اسحب لإعادة ترتيب الصنف" /></td>
                             <td data-label="اسم الصنف" class="px-6 py-4 font-bold text-white whitespace-nowrap">
                                 <div class="flex items-center gap-2.5">
                                     <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center">
