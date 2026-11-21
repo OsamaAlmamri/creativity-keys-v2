@@ -145,4 +145,12 @@ class AdminSecurityHardeningTest extends TestCase
             'site_favicon_file' => $svg,
         ])->assertSessionHasErrors('site_favicon_file');
     }
+
+    public function test_unvalidated_settings_catch_all_route_is_removed(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+        $this->actingAs($admin)->post('/admin/settings', ['theme_primary' => 'x'])
+            ->assertStatus(405);
+    }
 }

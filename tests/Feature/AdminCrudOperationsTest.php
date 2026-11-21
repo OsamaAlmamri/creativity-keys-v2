@@ -186,13 +186,18 @@ class AdminCrudOperationsTest extends TestCase
 
     public function test_admin_can_update_settings(): void
     {
-        $response = $this->actingAs($this->admin)->post(route('admin.settings.update'), [
+        $response = $this->actingAs($this->admin)->post(route('admin.settings.update-tab', ['tab' => 'contact']), [
             'phone' => '0558887766',
             'emergency_phone' => '0551110099',
-            'site_name' => 'مفتاح الابداع  - الفرع الرئيسي',
         ]);
+        $response->assertRedirect(route('admin.settings.index', ['tab' => 'contact']));
 
-        $response->assertRedirect(route('admin.settings.index'));
+        $response = $this->actingAs($this->admin)->post(route('admin.settings.update-tab', ['tab' => 'branding']), [
+            'site_name' => 'مفتاح الابداع  - الفرع الرئيسي',
+            'city_name' => 'جدة',
+        ]);
+        $response->assertRedirect(route('admin.settings.index', ['tab' => 'branding']));
+
         $this->assertEquals('0558887766', Setting::get('phone'));
         $this->assertEquals('مفتاح الابداع  - الفرع الرئيسي', Setting::get('site_name'));
     }
@@ -201,24 +206,27 @@ class AdminCrudOperationsTest extends TestCase
     {
         Storage::fake('public');
 
-        $logoFile = UploadedFile::fake()->image('custom-logo.png', 200, 60);
-        $faviconFile = UploadedFile::fake()->create('custom-favicon.ico', 10, 'image/x-icon');
-        $ogImageFile = UploadedFile::fake()->image('custom-og.jpg', 1200, 630);
+        $this->actingAs($this->admin)->post(route('admin.settings.update-tab', ['tab' => 'branding']), [
+            'site_name' => 'مفتاح الإبداع',
+            'city_name' => 'جدة',
+            'site_logo_file' => UploadedFile::fake()->image('custom-logo.png', 200, 60),
+            'site_favicon_file' => UploadedFile::fake()->create('custom-favicon.ico', 10, 'image/x-icon'),
+        ])->assertSessionHasNoErrors();
 
-        $response = $this->actingAs($this->admin)->post(route('admin.settings.update'), [
-            'site_logo_file' => $logoFile,
-            'site_favicon_file' => $faviconFile,
-            'og_image_file' => $ogImageFile,
+        $this->actingAs($this->admin)->post(route('admin.settings.update-tab', ['tab' => 'seo']), [
+            'og_image_file' => UploadedFile::fake()->image('custom-og.jpg', 1200, 630),
             'meta_keywords' => 'مفاتيح جدة, قص مفاتيح, فتح ابواب',
             'seo_robots' => 'index, follow',
             'seo_alternate_name' => 'محل مفتاح الابداع  المعتمد',
             'google_site_verification' => 'google-verify-code-12345',
             'google_analytics_id' => 'G-ABC123XYZ',
+        ])->assertSessionHasNoErrors();
+
+        $this->actingAs($this->admin)->post(route('admin.settings.update-tab', ['tab' => 'social']), [
             'social_twitter' => 'https://x.com/baba_albustan',
             'social_instagram' => 'https://instagram.com/baba_albustan',
-        ]);
+        ])->assertSessionHasNoErrors();
 
-        $response->assertRedirect(route('admin.settings.index'));
         $this->assertNotEmpty(Setting::get('site_logo'));
         $this->assertNotEmpty(Setting::get('site_favicon'));
         $this->assertNotEmpty(Setting::get('og_image'));
@@ -233,12 +241,14 @@ class AdminCrudOperationsTest extends TestCase
         Setting::set('site_logo', 'https://example.com/old-logo.png');
         Setting::set('site_favicon', 'https://example.com/old-favicon.ico');
 
-        $response = $this->actingAs($this->admin)->post(route('admin.settings.update'), [
+        $response = $this->actingAs($this->admin)->post(route('admin.settings.update-tab', ['tab' => 'branding']), [
+            'site_name' => 'مفتاح الإبداع',
+            'city_name' => 'جدة',
             'remove_site_logo' => '1',
             'remove_site_favicon' => '1',
         ]);
 
-        $response->assertRedirect(route('admin.settings.index'));
+        $response->assertRedirect(route('admin.settings.index', ['tab' => 'branding']));
         $this->assertEquals('', Setting::get('site_logo'));
         $this->assertEquals('', Setting::get('site_favicon'));
     }

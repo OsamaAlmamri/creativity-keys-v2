@@ -108,7 +108,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/settings/{tab}', [SettingController::class, 'updateTab'])
             ->whereIn('tab', ['branding', 'seo', 'social', 'contact', 'coverage', 'location', 'stats'])
             ->name('settings.update-tab');
-        Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');
 
         // إدارة المظهر والثيم والهوية البصرية
         Route::get('/theme', [ThemeController::class, 'index'])->name('theme.index');
