@@ -9,11 +9,11 @@
 <div class="overflow-x-auto">
     <table {{ $attributes->merge(['class' => 'admin-table w-full text-start text-xs']) }}>
         @isset($head)
-            <thead class="bg-slate-950/60 text-slate-400 font-bold border-b border-slate-800">
+            <thead class="bg-surface-raised text-ink-muted font-bold border-b border-line">
                 <tr>{{ $head }}</tr>
             </thead>
         @endisset
-        <tbody class="divide-y divide-slate-800"
+        <tbody class="divide-y divide-line"
             @if($sortUrl) x-data="sortableList(@js($sortUrl))" x-sort="persist()" :aria-busy="saving.toString()" @endif>
             {{ $slot }}
         </tbody>

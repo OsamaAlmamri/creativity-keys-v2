@@ -9,19 +9,19 @@
 
 @php
     $variantClasses = match($variant) {
-        'secondary' => 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-700',
-        'danger' => 'bg-red-500/10 hover:bg-red-500 text-red-400 hover:text-white border border-red-500/30',
-        'success' => 'bg-emerald-600 hover:bg-emerald-500 text-white',
-        'ghost' => 'text-slate-300 hover:text-white hover:bg-slate-800',
-        default => 'bg-amber-500 hover:bg-amber-400 text-white shadow-md shadow-amber-500/20',
+        'secondary' => 'bg-surface text-ink border border-line-strong hover:bg-surface-hover shadow-sm',
+        'danger' => 'bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white border border-red-500/30',
+        'success' => 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm',
+        'ghost' => 'text-ink-muted hover:text-ink hover:bg-surface-hover',
+        default => 'bg-amber-500 hover:bg-amber-600 text-white shadow-sm shadow-amber-500/25',
     };
 
     $sizeClasses = match($size) {
-        'sm' => 'px-3 py-1.5 text-xs rounded-lg',
-        default => 'px-4 py-2.5 text-xs sm:text-sm rounded-xl',
+        'sm' => 'h-8 px-3 text-xs rounded-lg',
+        default => 'h-10 px-4 text-sm rounded-xl',
     };
 
-    $classes = "inline-flex items-center justify-center gap-2 font-bold transition-colors disabled:opacity-60 disabled:cursor-not-allowed {$sizeClasses} {$variantClasses}";
+    $classes = "inline-flex items-center justify-center gap-2 font-bold whitespace-nowrap transition-colors disabled:opacity-60 disabled:cursor-not-allowed {$sizeClasses} {$variantClasses}";
 @endphp
 
 @if($href)

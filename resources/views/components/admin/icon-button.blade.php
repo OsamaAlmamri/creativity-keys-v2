@@ -8,13 +8,13 @@
 
 @php
     $variantClasses = match($variant) {
-        'danger' => 'bg-red-500/10 hover:bg-red-500 text-red-400 hover:text-white',
-        'success' => 'bg-emerald-500/10 hover:bg-emerald-500 text-emerald-400 hover:text-white',
-        'primary' => 'bg-amber-500/10 hover:bg-amber-500 text-amber-400 hover:text-white',
-        default => 'bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white',
+        'danger' => 'text-red-500 hover:bg-red-500 hover:text-white',
+        'success' => 'text-emerald-500 hover:bg-emerald-500 hover:text-white',
+        'primary' => 'text-amber-500 hover:bg-amber-500 hover:text-white',
+        default => 'text-ink-muted hover:bg-surface-hover hover:text-ink',
     };
 
-    $classes = "inline-flex items-center justify-center p-2 rounded-lg transition-colors {$variantClasses}";
+    $classes = "inline-flex items-center justify-center w-8 h-8 rounded-lg border border-line transition-colors {$variantClasses}";
 @endphp
 
 @if($href)

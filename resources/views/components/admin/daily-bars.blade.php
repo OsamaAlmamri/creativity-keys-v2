@@ -39,15 +39,15 @@
 
 <figure {{ $attributes->merge(['class' => 'space-y-3']) }} x-data="{ active: null }">
     <figcaption class="flex flex-wrap items-baseline justify-between gap-2">
-        <span class="text-sm font-bold text-white">{{ $title }}</span>
-        <span class="text-xs text-slate-400">الإجمالي: <strong class="text-white font-mono">{{ $total }}</strong> {{ $unit }}</span>
+        <span class="text-sm font-bold text-ink">{{ $title }}</span>
+        <span class="text-xs text-ink-muted">الإجمالي: <strong class="text-ink font-mono">{{ $total }}</strong> {{ $unit }}</span>
     </figcaption>
 
     <div class="relative" x-on:mouseleave="active = null">
-        <span class="absolute top-0 end-0 text-xs text-slate-400 font-mono" aria-hidden="true">{{ $max }}</span>
+        <span class="absolute top-0 end-0 text-xs text-ink-muted font-mono" aria-hidden="true">{{ $max }}</span>
 
         <svg viewBox="0 0 {{ $width }} {{ $height }}" preserveAspectRatio="none" class="w-full h-32 overflow-visible" aria-hidden="true" focusable="false">
-            <line x1="0" y1="{{ $top }}" x2="{{ $width }}" y2="{{ $top }}" class="stroke-slate-800" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke" />
+            <line x1="0" y1="{{ $top }}" x2="{{ $width }}" y2="{{ $top }}" class="stroke-line" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke" />
             @foreach($bars as $index => $bar)
                 @if($bar['path'])
                     <path d="{{ $bar['path'] }}" class="fill-amber-500 transition-opacity"
@@ -56,37 +56,37 @@
                 <rect x="{{ $bar['hitX'] }}" y="0" width="{{ $slot }}" height="{{ $height }}" fill="transparent"
                     x-on:mouseenter="active = {{ $index }}" />
             @endforeach
-            <line x1="0" y1="{{ $height }}" x2="{{ $width }}" y2="{{ $height }}" class="stroke-slate-700" stroke-width="1" vector-effect="non-scaling-stroke" />
+            <line x1="0" y1="{{ $height }}" x2="{{ $width }}" y2="{{ $height }}" class="stroke-line-strong" stroke-width="1" vector-effect="non-scaling-stroke" />
         </svg>
 
         @foreach($bars as $index => $bar)
             <div x-show="active === {{ $index }}" x-cloak
                 @class([
-                    'pointer-events-none absolute -top-2 -translate-y-full z-10 whitespace-nowrap rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs shadow-xl',
+                    'pointer-events-none absolute -top-2 -translate-y-full z-10 whitespace-nowrap rounded-lg bg-surface-raised border border-line-strong px-2.5 py-1.5 text-xs shadow-xl',
                     // Keep edge tooltips inside the chart instead of centring them on the bar.
                     'translate-x-0' => $bar['center'] < 12,
                     '-translate-x-full' => $bar['center'] > 88,
                     '-translate-x-1/2' => $bar['center'] >= 12 && $bar['center'] <= 88,
                 ])
                 style="left: {{ number_format($bar['center'], 3, '.', '') }}%">
-                <span class="block text-slate-400">{{ $bar['label'] }}</span>
-                <span class="block font-bold text-white"><span class="font-mono">{{ $bar['count'] }}</span> {{ $unit }}</span>
+                <span class="block text-ink-muted">{{ $bar['label'] }}</span>
+                <span class="block font-bold text-ink"><span class="font-mono">{{ $bar['count'] }}</span> {{ $unit }}</span>
             </div>
         @endforeach
     </div>
 
-    <div class="flex justify-between text-xs text-slate-400" aria-hidden="true">
+    <div class="flex justify-between text-xs text-ink-muted" aria-hidden="true">
         <span>{{ $days->first()['label'] ?? '' }}</span>
         <span>{{ $days->last()['label'] ?? '' }}</span>
     </div>
 
-    <details class="text-xs text-slate-400">
-        <summary class="cursor-pointer hover:text-white">عرض البيانات كجدول</summary>
+    <details class="text-xs text-ink-muted">
+        <summary class="cursor-pointer hover:text-ink">عرض البيانات كجدول</summary>
         <table class="mt-2 w-full max-w-xs text-start">
             <thead><tr><th scope="col" class="py-1 text-start">اليوم</th><th scope="col" class="py-1 text-start">العدد</th></tr></thead>
             <tbody>
                 @foreach($days->reverse() as $day)
-                    <tr class="border-t border-slate-800"><td class="py-1">{{ $day['label'] }}</td><td class="py-1 font-mono text-white">{{ $day['count'] }}</td></tr>
+                    <tr class="border-t border-line"><td class="py-1">{{ $day['label'] }}</td><td class="py-1 font-mono text-ink">{{ $day['count'] }}</td></tr>
                 @endforeach
             </tbody>
         </table>

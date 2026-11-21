@@ -27,31 +27,31 @@
 
 {{-- Rich text editor (Tiptap). The hidden textarea carries the HTML; without JS it stays a plain textarea. --}}
 <div class="space-y-1.5" x-data="richEditor({{ \Illuminate\Support\Js::from($html) }})">
-    <span id="field-{{ $name }}-label" x-ref="label" class="block text-xs font-bold text-slate-300">
+    <span id="field-{{ $name }}-label" x-ref="label" class="block text-xs font-bold text-ink/85">
         {{ $label }}
         @if($required)<span class="text-red-400" aria-hidden="true">*</span>@endif
     </span>
 
-    <div x-show="ready" x-cloak class="rounded-xl border bg-slate-950 {{ $error ? 'border-red-500/60' : 'border-slate-800 focus-within:border-amber-400' }}">
-        <div role="toolbar" aria-label="أدوات تنسيق النص" class="flex flex-wrap items-center gap-1 p-2 border-b border-slate-800">
+    <div x-show="ready" x-cloak class="rounded-xl border bg-surface-raised {{ $error ? 'border-red-500/60' : 'border-line focus-within:border-amber-400' }}">
+        <div role="toolbar" aria-label="أدوات تنسيق النص" class="flex flex-wrap items-center gap-1 p-2 border-b border-line">
             @foreach($buttons as [$action, $state, $title, $text])
                 <button type="button" x-on:click="{{ $action }}" :aria-pressed="({{ $state }}).toString()" aria-label="{{ $title }}" title="{{ $title }}"
                     class="min-w-8 h-8 px-2 rounded-lg text-xs font-black transition-colors"
-                    :class="{{ $state }} ? 'bg-amber-500 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'">{{ $text }}</button>
+                    :class="{{ $state }} ? 'bg-amber-500 text-white' : 'text-ink/85 hover:bg-surface-hover hover:text-ink'">{{ $text }}</button>
             @endforeach
         </div>
-        <div x-ref="editor" class="text-slate-200 text-sm"></div>
+        <div x-ref="editor" class="text-ink text-sm"></div>
     </div>
 
     <textarea name="{{ $name }}" id="field-{{ $name }}" x-ref="input" rows="12" x-show="! ready" aria-labelledby="field-{{ $name }}-label"
         @if($error) aria-invalid="true" aria-describedby="field-{{ $name }}-error" @endif
-        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white text-sm leading-relaxed focus:outline-none focus:border-amber-400">{{ $html }}</textarea>
+        class="w-full bg-surface-raised border border-line rounded-xl px-4 py-2.5 text-ink text-sm leading-relaxed focus:outline-none focus:border-amber-400">{{ $html }}</textarea>
 
     <p x-show="failed" x-cloak class="text-xs text-amber-400">تعذر تحميل المحرر المتقدم، يمكنك الكتابة في الحقل النصي.</p>
 
     @if($error)
         <p id="field-{{ $name }}-error" class="text-xs font-bold text-red-400">{{ $error }}</p>
     @elseif($hint)
-        <p class="text-xs text-slate-400">{{ $hint }}</p>
+        <p class="text-xs text-ink-muted">{{ $hint }}</p>
     @endif
 </div>

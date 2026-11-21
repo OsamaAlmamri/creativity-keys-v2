@@ -5,15 +5,15 @@
 ])
 
 {{-- Standard admin surface. Use :padding="false" for full-bleed tables. --}}
-<section {{ $attributes->merge(['class' => 'bg-slate-900 border border-slate-800 rounded-3xl shadow-xl overflow-hidden']) }}>
+<section {{ $attributes->merge(['class' => 'admin-surface rounded-3xl overflow-hidden']) }}>
     @if($title || isset($actions))
-        <header class="flex flex-wrap items-center justify-between gap-3 {{ $padding ? 'px-6 sm:px-8 pt-6 sm:pt-8' : 'p-6 border-b border-slate-800' }}">
+        <header class="flex flex-wrap items-center justify-between gap-3 {{ $padding ? 'px-6 sm:px-7 pt-6' : 'px-6 py-5 border-b border-line' }}">
             <div class="min-w-0">
                 @if($title)
-                    <h3 class="text-base font-bold text-white">{{ $title }}</h3>
+                    <h3 class="text-[15px] font-bold text-ink">{{ $title }}</h3>
                 @endif
                 @if($description)
-                    <p class="text-xs text-slate-400 mt-0.5">{{ $description }}</p>
+                    <p class="text-xs text-ink-muted mt-1">{{ $description }}</p>
                 @endif
             </div>
             @isset($actions)
@@ -22,7 +22,7 @@
         </header>
     @endif
 
-    <div @class(['p-6 sm:p-8 space-y-6' => $padding, 'pt-4 sm:pt-5' => $padding && $title])>
+    <div @class(['p-6 sm:p-7 space-y-6' => $padding, 'pt-4' => $padding && $title])>
         {{ $slot }}
     </div>
 </section>

@@ -16,7 +16,7 @@
     {{ $attributes->class([
         'px-3.5 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap',
         $activeClasses => $active,
-        'bg-slate-800 text-slate-300 hover:bg-slate-750' => ! $active,
+        'bg-surface text-ink-muted border border-line hover:bg-surface-hover hover:text-ink' => ! $active,
     ]) }}>
     {{ $slot }}
 </a>

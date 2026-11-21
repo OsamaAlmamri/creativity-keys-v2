@@ -4,11 +4,11 @@
 ])
 
 {{-- Page title row with optional actions slot (buttons, filters). --}}
-<div {{ $attributes->merge(['class' => 'flex flex-col sm:flex-row sm:items-center justify-between gap-4']) }}>
+<div {{ $attributes->merge(['class' => 'flex flex-col sm:flex-row sm:items-end justify-between gap-4']) }}>
     <div class="min-w-0">
-        <h2 class="text-xl font-black text-white">{{ $title }}</h2>
+        <h2 class="text-2xl font-black tracking-tight text-ink">{{ $title }}</h2>
         @if($subtitle)
-            <p class="text-xs text-slate-400 mt-1">{{ $subtitle }}</p>
+            <p class="text-sm text-ink-muted mt-1.5 max-w-3xl leading-relaxed">{{ $subtitle }}</p>
         @endif
     </div>
 

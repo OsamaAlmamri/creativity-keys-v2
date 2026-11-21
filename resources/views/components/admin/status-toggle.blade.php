@@ -14,7 +14,7 @@
     <button type="submit" :disabled="busy" :aria-pressed="active.toString()" aria-pressed="{{ $active ? 'true' : 'false' }}"
         :aria-label="active ? @js($on.($onHint ? '، '.$onHint : '')) : @js($off.($offHint ? '، '.$offHint : ''))"
         class="px-2.5 py-1 rounded-full text-xs font-bold transition-colors border disabled:opacity-60"
-        :class="active ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20' : 'bg-slate-800 text-slate-400 border-transparent hover:bg-slate-700'">
+        :class="active ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/25 hover:bg-emerald-500/20' : 'bg-surface-hover text-ink-muted border-line hover:text-ink'">
         <span x-text="active ? @js($on) : @js($off)">{{ $active ? $on : $off }}</span>
     </button>
 </form>

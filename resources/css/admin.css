@@ -3,6 +3,54 @@
  * Utility classes still come from app.css (Tailwind).
  */
 
+/* ------------------------------------------------------------------ */
+/* Design tokens (consumed via Tailwind: bg-surface, text-ink, ...)     */
+/* Light values match the html.theme-light overrides in theme-styles so  */
+/* token-based components and older slate-* markup look the same.       */
+/* ------------------------------------------------------------------ */
+:root {
+    --admin-canvas: #020617;
+    --admin-surface: #0f172a;
+    --admin-surface-raised: #020617;
+    --admin-surface-hover: #1e293b;
+    --admin-line: rgb(148 163 184 / 0.14);
+    --admin-line-strong: rgb(148 163 184 / 0.26);
+    --admin-ink: #f8fafc;
+    --admin-ink-muted: #94a3b8;
+    --admin-ink-subtle: #64748b;
+    --admin-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
+    --admin-shadow-pop: 0 20px 50px -12px rgb(0 0 0 / 0.6);
+    --admin-highlight: inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+
+html.theme-light {
+    --admin-canvas: #f8fafc;
+    --admin-surface: #ffffff;
+    --admin-surface-raised: #f8fafc;
+    --admin-surface-hover: #f1f5f9;
+    --admin-line: #e2e8f0;
+    --admin-line-strong: #cbd5e1;
+    --admin-ink: #0f172a;
+    --admin-ink-muted: #475569;
+    --admin-ink-subtle: #64748b;
+    --admin-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -16px rgb(15 23 42 / 0.12);
+    --admin-shadow-pop: 0 20px 50px -12px rgb(15 23 42 / 0.25);
+    --admin-highlight: none;
+}
+
+/* Page canvas: a faint brand glow at the top instead of a flat fill. */
+.admin-shell {
+    background-color: var(--admin-canvas);
+    background-image: radial-gradient(1200px 400px at 50% -120px, rgba(var(--brand-rgb, 245, 158, 11), 0.07), transparent 70%);
+    background-attachment: fixed;
+}
+
+.admin-surface {
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-line);
+    box-shadow: var(--admin-shadow), var(--admin-highlight);
+}
+
 [x-cloak] {
     display: none !important;
 }

@@ -20,7 +20,7 @@
         </div>
 
         <div x-data="mapTools({{ \Illuminate\Support\Js::from($map) }})" class="space-y-6">
-            <div class="p-5 rounded-2xl bg-slate-950 border border-blue-500/20 space-y-4">
+            <div class="p-5 rounded-2xl bg-surface-raised border border-blue-500/20 space-y-4">
                 <h4 class="text-xs font-bold text-blue-300">إعدادات زر الملاحة والاتجاهات (Google Maps Directions)</h4>
 
                 <x-admin.form.input type="url" name="map_directions_url" label="رابط الملاحة المباشر لخرائط Google (اختياري)" dir="ltr"
@@ -34,7 +34,7 @@
                         x-model="longitude" placeholder="مثال: 39.172778" />
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
+                <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-line">
                     <x-admin.button type="button" size="sm" variant="secondary" icon="search" x-on:click="extractFromEmbed()">
                         استخراج الإحداثيات من رابط التضمين
                     </x-admin.button>

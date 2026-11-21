@@ -39,17 +39,17 @@
                 box-class="w-28 h-16" preview-class="w-full h-full object-cover" hint="المقاس الموصى به: 1200×630 بكسل."
                 remove-label="إعادة تعيين الصورة الافتراضية" x-effect="shareImage = preview" />
 
-            <figure class="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden shadow-xl" aria-label="معاينة بطاقة المشاركة">
-                <div class="relative h-40 bg-slate-950">
+            <figure class="rounded-2xl border border-line bg-surface overflow-hidden shadow-xl" aria-label="معاينة بطاقة المشاركة">
+                <div class="relative h-40 bg-surface-raised">
                     <img :src="shareImage" alt="" class="w-full h-full object-cover">
-                    <span class="absolute top-2 start-2 px-2 py-0.5 rounded-md bg-slate-950/80 text-xs font-bold text-emerald-400 border border-emerald-500/30">
+                    <span class="absolute top-2 start-2 px-2 py-0.5 rounded-md bg-surface-raised/80 text-xs font-bold text-emerald-400 border border-emerald-500/30">
                         معاينة المشاركة في WhatsApp و X
                     </span>
                 </div>
-                <figcaption class="p-3 space-y-1 border-t border-slate-800">
+                <figcaption class="p-3 space-y-1 border-t border-line">
                     <div class="text-xs font-mono text-emerald-400" dir="ltr">{{ url('/') }}</div>
-                    <div class="text-xs font-bold text-white truncate">{{ $s('site_name', 'مفتاح الإبداع') }} | خدمات المفاتيح</div>
-                    <div class="text-xs text-slate-400 line-clamp-1">{{ $s('meta_description') }}</div>
+                    <div class="text-xs font-bold text-ink truncate">{{ $s('site_name', 'مفتاح الإبداع') }} | خدمات المفاتيح</div>
+                    <div class="text-xs text-ink-muted line-clamp-1">{{ $s('meta_description') }}</div>
                 </figcaption>
             </figure>
         </div>

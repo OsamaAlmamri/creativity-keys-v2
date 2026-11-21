@@ -18,7 +18,7 @@
         <x-admin.alert variant="info">
             <strong class="font-bold">قاعدة العرض التلقائي:</strong>
             المنصات التي تكتب رابطها أدناه تظهر تلقائياً كأيقونة في فوتر الموقع وتُربط بملف السكيما (Schema sameAs).
-            <strong class="font-bold text-white">أي منصة يُترك حقلها فارغاً لن تظهر في الموقع.</strong>
+            <strong class="font-bold text-ink">أي منصة يُترك حقلها فارغاً لن تظهر في الموقع.</strong>
         </x-admin.alert>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

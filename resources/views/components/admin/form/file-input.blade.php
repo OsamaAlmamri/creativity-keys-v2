@@ -20,12 +20,12 @@
 <x-admin.form.field :id="$id" :label="$label" :required="$required" :error="$error" :hint="$hint"
     x-data="imagePreview({{ \Illuminate\Support\Js::from($current ?? '') }})">
     <div class="flex items-center gap-4">
-        <div class="w-20 h-20 rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden flex items-center justify-center shrink-0">
+        <div class="w-20 h-20 rounded-2xl bg-surface-raised border border-line-strong overflow-hidden flex items-center justify-center shrink-0">
             <template x-if="preview">
                 <img :src="preview" alt="معاينة الصورة" class="w-full h-full object-cover">
             </template>
             <template x-if="!preview">
-                <x-admin.icon name="image" class="w-7 h-7 text-slate-500" />
+                <x-admin.icon name="image" class="w-7 h-7 text-ink-subtle" />
             </template>
         </div>
 
@@ -35,7 +35,7 @@
                 @if($error) aria-invalid="true" @endif
                 @if($describedBy) aria-describedby="{{ $describedBy }}" @endif
                 {{ $attributes->class([
-                    'block w-full text-xs text-slate-400 file:me-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-white hover:file:bg-slate-700 file:cursor-pointer cursor-pointer',
+                    'block w-full text-xs text-ink-muted file:me-3 file:py-2 file:px-4 file:rounded-xl file:border file:border-line-strong file:text-xs file:font-bold file:bg-surface file:text-ink hover:file:bg-surface-hover file:cursor-pointer cursor-pointer',
                 ]) }}>
             <p x-show="fileName" x-cloak class="text-xs text-emerald-400 truncate" x-text="'تم اختيار: ' + fileName"></p>
         </div>

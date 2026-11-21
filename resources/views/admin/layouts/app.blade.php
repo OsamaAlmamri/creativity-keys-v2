@@ -40,7 +40,7 @@
 </head>
 
 <body
-    class="admin-shell bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex selection:bg-amber-500 selection:text-white"
+    class="admin-shell text-ink font-sans antialiased min-h-screen flex selection:bg-amber-500 selection:text-white"
     x-data :class="{ 'overflow-hidden lg:overflow-auto': $store.sidebar.mobileOpen }">
 
     <a href="#admin-main"

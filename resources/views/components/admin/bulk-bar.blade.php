@@ -6,11 +6,11 @@
 
 {{-- Appears when rows are selected (inside an x-data="bulkSelect(...)" scope). --}}
 <div x-show="selected.length > 0" x-cloak x-transition.opacity
-    class="sticky top-20 z-20 flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-slate-900/95 border border-amber-500/40 shadow-xl backdrop-blur-md"
+    class="sticky top-20 z-20 flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-surface/95 border border-amber-500/40 shadow-(--admin-shadow-pop) backdrop-blur-md"
     role="region" aria-label="إجراءات العناصر المحددة">
-    <div class="flex items-center gap-3 text-xs font-bold text-white">
+    <div class="flex items-center gap-3 text-xs font-bold text-ink">
         <span aria-live="polite"><span x-text="selected.length"></span> {{ $noun }} محدد</span>
-        <button type="button" x-on:click="clear()" class="text-slate-400 hover:text-white underline-offset-4 hover:underline">إلغاء التحديد</button>
+        <button type="button" x-on:click="clear()" class="text-ink-muted hover:text-ink underline-offset-4 hover:underline">إلغاء التحديد</button>
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
