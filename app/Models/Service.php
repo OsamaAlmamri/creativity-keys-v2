@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsSlugRedirects;
 use App\Models\Concerns\Searchable;
 use Database\Factories\ServiceFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,10 +16,15 @@ class Service extends Model
     /** @use HasFactory<ServiceFactory> */
     use HasFactory;
 
-    use Searchable;
+    use RecordsSlugRedirects, Searchable;
 
     /** @var list<string> */
     protected array $searchable = ['title', 'short_description', 'slug'];
+
+    public static function slugRedirectType(): string
+    {
+        return 'service';
+    }
 
     protected $fillable = [
         'category_id',

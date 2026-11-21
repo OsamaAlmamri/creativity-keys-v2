@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Service;
 use App\Models\Setting;
+use App\Models\SlugRedirect;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
@@ -14,12 +15,19 @@ class ServiceController extends Controller
         return redirect('/#services');
     }
 
-    public function show(string $slug): View
+    public function show(string $slug): View|RedirectResponse
     {
         $service = Service::where('slug', $slug)
             ->where('is_active', true)
             ->with(['category', 'featuresList', 'faqs', 'pricingTiers'])
-            ->firstOrFail();
+            ->first();
+
+        if (! $service) {
+            $renamed = Service::where('is_active', true)->find(SlugRedirect::targetId('service', $slug));
+            abort_unless($renamed, 404);
+
+            return redirect()->route('services.show', $renamed->slug, 301);
+        }
 
         $relatedServices = Service::where('is_active', true)
             ->where('id', '!=', $service->id)

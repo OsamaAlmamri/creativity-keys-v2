@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsSlugRedirects;
 use App\Models\Concerns\Searchable;
 use Database\Factories\ArticleFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,10 +15,15 @@ class Article extends Model
     /** @use HasFactory<ArticleFactory> */
     use HasFactory;
 
-    use Searchable;
+    use RecordsSlugRedirects, Searchable;
 
     /** @var list<string> */
     protected array $searchable = ['title', 'excerpt', 'slug'];
+
+    public static function slugRedirectType(): string
+    {
+        return 'article';
+    }
 
     protected $fillable = [
         'title',

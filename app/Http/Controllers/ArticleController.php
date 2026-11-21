@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Models\Setting;
+use App\Models\SlugRedirect;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class ArticleController extends Controller
@@ -35,9 +37,16 @@ class ArticleController extends Controller
         return view('articles.index', compact('articles', 'categories', 'settings'));
     }
 
-    public function show(string $slug): View
+    public function show(string $slug): View|RedirectResponse
     {
-        $article = Article::published()->where('slug', $slug)->firstOrFail();
+        $article = Article::published()->where('slug', $slug)->first();
+
+        if (! $article) {
+            $renamed = Article::published()->find(SlugRedirect::targetId('article', $slug));
+            abort_unless($renamed, 404);
+
+            return redirect()->route('articles.show', $renamed->slug, 301);
+        }
 
         // Increment views
         $article->increment('views_count');
