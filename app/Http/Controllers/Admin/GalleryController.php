@@ -4,13 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\GalleryItem;
+use App\Services\ImageUploadService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class GalleryController extends Controller
 {
+    public function __construct(private readonly ImageUploadService $images) {}
+
     public function index(): View
     {
         $items = GalleryItem::orderBy('sort_order')->orderBy('id', 'desc')->paginate(12);
@@ -37,8 +39,7 @@ class GalleryController extends Controller
         $imageUrl = $validated['image_url'] ?? null;
 
         if ($request->hasFile('image_file')) {
-            $path = $request->file('image_file')->store('gallery', 'public');
-            $imageUrl = Storage::url($path);
+            $imageUrl = $this->images->store($request->file('image_file'), 'gallery');
         }
 
         if (empty($imageUrl)) {
@@ -74,9 +75,9 @@ class GalleryController extends Controller
         ]);
 
         if ($request->hasFile('image_file')) {
-            $path = $request->file('image_file')->store('gallery', 'public');
-            $gallery->image_url = Storage::url($path);
-        } elseif (! empty($validated['image_url'])) {
+            $gallery->image_url = $this->images->replace($gallery->image_url, $request->file('image_file'), 'gallery');
+        } elseif (! empty($validated['image_url']) && $validated['image_url'] !== $gallery->image_url) {
+            $this->images->delete($gallery->image_url);
             $gallery->image_url = $validated['image_url'];
         }
 
@@ -93,6 +94,7 @@ class GalleryController extends Controller
     public function destroy(GalleryItem $gallery): RedirectResponse
     {
         $gallery->delete();
+        $this->images->delete($gallery->image_url);
 
         return redirect()->route('admin.gallery.index')->with('success', 'تم حذف الصورة من المعرض.');
     }

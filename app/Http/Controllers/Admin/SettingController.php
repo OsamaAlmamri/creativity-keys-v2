@@ -4,14 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Services\ImageUploadService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class SettingController extends Controller
 {
+    public function __construct(private readonly ImageUploadService $images) {}
+
     /**
      * تعريف التابات المدعومة وبياناتها الوصفية
      */
@@ -142,25 +144,8 @@ class SettingController extends Controller
             'city_name.required' => 'المدينة الرئيسية مطلوبة.',
         ]);
 
-        // الشعار الرئيسي
-        if ($request->boolean('remove_site_logo')) {
-            Setting::set('site_logo', '', 'branding', 'شعار الموقع الرئيسي');
-        } elseif ($request->hasFile('site_logo_file')) {
-            $path = $request->file('site_logo_file')->store('branding', 'public');
-            Setting::set('site_logo', Storage::url($path), 'branding', 'شعار الموقع الرئيسي');
-        } elseif ($request->has('site_logo')) {
-            Setting::set('site_logo', $request->input('site_logo') ?? '', 'branding', 'شعار الموقع الرئيسي');
-        }
-
-        // أيقونة التبويب Favicon
-        if ($request->boolean('remove_site_favicon')) {
-            Setting::set('site_favicon', '', 'branding', 'أيقونة الموقع (Favicon)');
-        } elseif ($request->hasFile('site_favicon_file')) {
-            $path = $request->file('site_favicon_file')->store('branding', 'public');
-            Setting::set('site_favicon', Storage::url($path), 'branding', 'أيقونة الموقع (Favicon)');
-        } elseif ($request->has('site_favicon')) {
-            Setting::set('site_favicon', $request->input('site_favicon') ?? '', 'branding', 'أيقونة الموقع (Favicon)');
-        }
+        $this->saveImageSetting($request, 'site_logo', 'branding', 'شعار الموقع الرئيسي', 'branding', maxWidth: 800);
+        $this->saveImageSetting($request, 'site_favicon', 'branding', 'أيقونة الموقع (Favicon)', 'branding', convert: false);
 
         Setting::set('site_name', $request->input('site_name', 'مفتاح الإبداع'), 'branding', 'اسم المحل / المركز');
         Setting::set('city_name', $request->input('city_name', 'جدة'), 'branding', 'المدينة الرئيسية');
@@ -189,14 +174,8 @@ class SettingController extends Controller
             'og_image_file.max' => 'يجب ألا يتجاوز حجم صورة المشاركة 4 ميجابايت.',
         ]);
 
-        if ($request->boolean('remove_og_image')) {
-            Setting::set('og_image', '', 'seo', 'صورة المشاركة الافتراضية');
-        } elseif ($request->hasFile('og_image_file')) {
-            $path = $request->file('og_image_file')->store('seo', 'public');
-            Setting::set('og_image', Storage::url($path), 'seo', 'صورة المشاركة الافتراضية');
-        } elseif ($request->has('og_image')) {
-            Setting::set('og_image', $request->input('og_image') ?? '', 'seo', 'صورة المشاركة الافتراضية');
-        }
+        // صورة المشاركة تبقى بصيغتها الأصلية لتوافق أوسع مع معاينات الروابط في التطبيقات
+        $this->saveImageSetting($request, 'og_image', 'seo', 'صورة المشاركة الافتراضية', 'seo', convert: false);
 
         Setting::set('meta_description', $request->input('meta_description') ?? '', 'seo', 'وصف الموقع لمحركات البحث');
         Setting::set('meta_keywords', $request->input('meta_keywords') ?? '', 'seo', 'الكلمات المفتاحية لموقع الويب');
@@ -352,5 +331,38 @@ class SettingController extends Controller
 
         return redirect()->route('admin.settings.index', ['tab' => 'stats'])
             ->with('success', 'تم حفظ إحصائيات وأرقام الثقة وإعدادات التقييمات بنجاح.');
+    }
+
+    /**
+     * حفظ إعداد صورة (رفع ملف، أو رابط، أو إزالة) مع حذف الملف السابق المرفوع على الخادم.
+     * يعتمد على الحقول: {key}_file و remove_{key} و {key}.
+     */
+    private function saveImageSetting(Request $request, string $key, string $group, string $label, string $directory, int $maxWidth = 1600, bool $convert = true): void
+    {
+        $current = Setting::get($key);
+
+        if ($request->boolean("remove_{$key}")) {
+            $this->images->delete($current);
+            Setting::set($key, '', $group, $label);
+
+            return;
+        }
+
+        if ($request->hasFile("{$key}_file")) {
+            $url = $this->images->replace($current, $request->file("{$key}_file"), $directory, $maxWidth, $convert);
+            Setting::set($key, $url, $group, $label);
+
+            return;
+        }
+
+        if ($request->has($key)) {
+            $url = (string) ($request->input($key) ?? '');
+
+            if ($url !== (string) $current) {
+                $this->images->delete($current);
+            }
+
+            Setting::set($key, $url, $group, $label);
+        }
     }
 }

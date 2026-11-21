@@ -4,14 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Article;
+use App\Services\ImageUploadService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ArticleController extends Controller
 {
+    public function __construct(private readonly ImageUploadService $images) {}
+
     public function index(Request $request): View
     {
         $query = Article::orderBy('created_at', 'desc');
@@ -62,8 +64,7 @@ class ArticleController extends Controller
 
         $imageUrl = $validated['image_url'] ?? null;
         if ($request->hasFile('image_file')) {
-            $path = $request->file('image_file')->store('articles', 'public');
-            $imageUrl = Storage::url($path);
+            $imageUrl = $this->images->store($request->file('image_file'), 'articles');
         }
 
         $isPublished = $request->boolean('is_published', true);
@@ -110,9 +111,9 @@ class ArticleController extends Controller
         ]);
 
         if ($request->hasFile('image_file')) {
-            $path = $request->file('image_file')->store('articles', 'public');
-            $article->image_url = Storage::url($path);
-        } elseif (! empty($validated['image_url'])) {
+            $article->image_url = $this->images->replace($article->image_url, $request->file('image_file'), 'articles');
+        } elseif (! empty($validated['image_url']) && $validated['image_url'] !== $article->image_url) {
+            $this->images->delete($article->image_url);
             $article->image_url = $validated['image_url'];
         }
 
@@ -152,6 +153,7 @@ class ArticleController extends Controller
     public function destroy(Article $article): RedirectResponse
     {
         $article->delete();
+        $this->images->delete($article->image_url);
 
         return redirect()->route('admin.articles.index')->with('success', 'تم حذف المقال بنجاح.');
     }
