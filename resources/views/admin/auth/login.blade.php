@@ -24,11 +24,11 @@
 
     @include('partials.theme-styles')
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/css/admin.css', 'resources/js/admin.js'])
 </head>
 
 <body
-    class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex items-center justify-center p-4 selection:bg-amber-500 selection:text-white">
+    class="admin-shell bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex items-center justify-center p-4 selection:bg-amber-500 selection:text-white">
 
     <div class="w-full max-w-md">
         <!-- Logo & Title -->
@@ -55,53 +55,46 @@
         <div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6">
 
             @if(session('info'))
-                <div
-                    class="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-bold text-center">
-                    {{ session('info') }}
-                </div>
-            @endif
-
-            @if($errors->any())
-                <div class="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-bold space-y-1">
-                    @foreach($errors->all() as $err)
-                        <div>• {{ $err }}</div>
-                    @endforeach
-                </div>
+                <x-admin.alert variant="info" class="text-xs font-bold">{{ session('info') }}</x-admin.alert>
             @endif
 
             <form action="{{ route('admin.login.submit') }}" method="POST" class="space-y-4">
                 @csrf
 
-                <!-- Email -->
-                <div class="space-y-1.5">
-                    <label for="email" class="block text-xs font-bold text-slate-300">البريد الإلكتروني</label>
-                    <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-sm"
-                        placeholder="name@example.com" dir="ltr">
+                <x-admin.form.input type="email" name="email" label="البريد الإلكتروني" required autofocus
+                    autocomplete="username" dir="ltr" placeholder="name@example.com" />
+
+                @php($passwordError = $errors->first('password'))
+                <div class="space-y-1.5" x-data="{ visible: false }">
+                    <label for="field-password" class="block text-xs font-bold text-slate-300">
+                        كلمة المرور <span class="text-red-400" aria-hidden="true">*</span>
+                    </label>
+                    <div class="relative">
+                        <input :type="visible ? 'text' : 'password'" type="password" id="field-password" name="password" required
+                            autocomplete="current-password" dir="ltr" placeholder="••••••••"
+                            @if($passwordError) aria-invalid="true" aria-describedby="field-password-error" @endif
+                            class="w-full bg-slate-950 border {{ $passwordError ? 'border-red-500/60' : 'border-slate-800' }} rounded-xl ps-4 pe-12 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-sm">
+                        <button type="button" x-on:click="visible = ! visible"
+                            class="absolute inset-y-0 end-0 px-3 flex items-center text-slate-400 hover:text-white"
+                            :aria-label="visible ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'" aria-label="إظهار كلمة المرور"
+                            :aria-pressed="visible.toString()" aria-controls="field-password">
+                            <x-admin.icon name="eye" />
+                        </button>
+                    </div>
+                    @if($passwordError)
+                        <p id="field-password-error" class="text-xs font-bold text-red-400">{{ $passwordError }}</p>
+                    @endif
                 </div>
 
-                <!-- Password -->
-                <div class="space-y-1.5">
-                    <label for="password" class="block text-xs font-bold text-slate-300">كلمة المرور</label>
-                    <input type="password" id="password" name="password" required autocomplete="current-password"
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-sm"
-                        placeholder="••••••••" dir="ltr">
-                </div>
-
-                <!-- Remember Me -->
                 <div class="flex items-center justify-between text-xs pt-1">
                     <label class="flex items-center gap-2 text-slate-400 cursor-pointer">
-                        <input type="checkbox" name="remember" value="1"
+                        <input type="checkbox" name="remember" value="1" @checked(old('remember'))
                             class="rounded border-slate-800 bg-slate-950 text-amber-500 focus:ring-amber-400">
                         <span>تذكرني على هذا الجهاز</span>
                     </label>
                 </div>
 
-                <!-- Submit Button -->
-                <button type="submit"
-                    class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-white font-black text-sm transition-all shadow-lg shadow-amber-500/20 active:scale-95">
-                    تسجيل الدخول
-                </button>
+                <x-admin.button class="w-full py-3.5 text-sm" loading-text="جاري تسجيل الدخول...">تسجيل الدخول</x-admin.button>
             </form>
 
             <!-- Back to site -->
