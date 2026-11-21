@@ -28,6 +28,9 @@
     --color-ink-subtle: var(--ui-ink-subtle, #64748b);
     --color-accent: var(--ui-accent, #fbbf24);
     --color-on-brand: var(--brand-on, #020617);
+    /* The brand colour as a real Tailwind colour, so variants work (hover:bg-brand, aria-pressed:bg-brand ...).
+       The older .bg-brand-primary / .text-brand-primary helpers in partials/theme-styles stay for plain use. */
+    --color-brand: var(--brand-500, #f59e0b);
     /* Intermediate slate shades used across admin/public views (not in Tailwind's default palette) */
     --color-slate-750: #283548;
     --color-slate-850: #172033;

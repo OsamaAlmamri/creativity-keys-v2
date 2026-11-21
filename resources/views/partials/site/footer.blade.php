@@ -110,7 +110,7 @@
                     @foreach($navItems as $item)
                         <li>
                             <x-nav-link variant="footer" :href="$item['href']" :active="$item['active'] ?? false" class="group flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 rounded-full bg-line-strong group-hover:bg-brand-primary transition-colors" aria-hidden="true"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-line-strong group-hover:bg-brand transition-colors" aria-hidden="true"></span>
                                 <span>{{ $item['label'] }}</span>
                             </x-nav-link>
                         </li>
@@ -128,7 +128,7 @@
                     @foreach($footerServices as $footerService)
                         <li>
                             <x-nav-link variant="footer" :href="route('services.show', $footerService->slug)" class="group flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 rounded-full bg-line-strong group-hover:bg-brand-primary transition-colors" aria-hidden="true"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-line-strong group-hover:bg-brand transition-colors" aria-hidden="true"></span>
                                 <span>{{ $footerService->title }}</span>
                             </x-nav-link>
                         </li>

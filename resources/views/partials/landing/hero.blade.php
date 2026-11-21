@@ -30,7 +30,7 @@
                 <x-cta-buttons class="justify-center lg:justify-start" call-label="اتصل الآن" whatsapp-label="واتساب"
                     whatsapp-text="السلام عليكم، أحتاج خدمة مفاتيح" />
                 <a href="#services"
-                    class="inline-flex min-h-12 items-center justify-center rounded-full border border-line bg-surface px-7 text-sm font-bold text-ink shadow-sm transition-all duration-300 hover:border-brand-primary hover:text-brand-primary sm:text-base">
+                    class="inline-flex min-h-12 items-center justify-center rounded-full border border-line bg-surface px-7 text-sm font-bold text-ink shadow-sm transition-all duration-300 hover:border-brand hover:text-accent sm:text-base">
                     اكتشف خدماتنا
                 </a>
             </div>

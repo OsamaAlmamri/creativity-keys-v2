@@ -8,12 +8,12 @@
         @if($galleryCategories->isNotEmpty() && $galleryCategories->count() > 1)
             <div class="flex flex-wrap items-center gap-2 pt-8" id="gallery-filters" role="group" aria-label="تصنيفات المعرض">
                 <button type="button" data-filter="all" aria-pressed="true"
-                    class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer border shadow-xs bg-surface text-ink/85 border-line hover:bg-surface-hover aria-pressed:bg-brand-primary aria-pressed:text-on-brand aria-pressed:border-transparent aria-pressed:font-bold">
+                    class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer border shadow-xs bg-surface text-ink/85 border-line hover:bg-surface-hover aria-pressed:bg-brand aria-pressed:text-on-brand aria-pressed:border-transparent aria-pressed:font-bold">
                     الكل ({{ $galleryItems->count() }})
                 </button>
                 @foreach($galleryCategories as $category)
                     <button type="button" data-filter="{{ $category }}" aria-pressed="false"
-                        class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer border shadow-xs bg-surface text-ink/85 border-line hover:bg-surface-hover aria-pressed:bg-brand-primary aria-pressed:text-on-brand aria-pressed:border-transparent aria-pressed:font-bold">
+                        class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer border shadow-xs bg-surface text-ink/85 border-line hover:bg-surface-hover aria-pressed:bg-brand aria-pressed:text-on-brand aria-pressed:border-transparent aria-pressed:font-bold">
                         {{ $category }}
                     </button>
                 @endforeach

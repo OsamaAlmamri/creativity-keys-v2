@@ -26,7 +26,7 @@
     'pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0' => $showFloating,
 ])>
     <a href="#main"
-        class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[100] focus:rounded-full focus:bg-brand-primary focus:px-5 focus:py-2.5 focus:text-sm focus:font-bold focus:text-on-brand focus:shadow-lg">
+        class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[100] focus:rounded-full focus:bg-brand focus:px-5 focus:py-2.5 focus:text-sm focus:font-bold focus:text-on-brand focus:shadow-lg">
         تخطَّ إلى المحتوى
     </a>
 
