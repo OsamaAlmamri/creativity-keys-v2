@@ -136,17 +136,31 @@ class ThemeManagementTest extends TestCase
         $response->assertSee('<span>واتساب</span>', false);
         $response->assertSee('<span>اتصال طوارئ 24/7</span>', false);
 
-        // 2. When disabled: header contact buttons are hidden and theme toggle switches to refined pill
+        // 2. When disabled: the header (and its mobile menu) shows "اطلب الخدمة" instead of the contact buttons.
+        //    The separate quick-contact bar is controlled by show_floating_buttons.
         Setting::set('show_header_contact_buttons', '0', 'theme');
         $responseDisabled = $this->get(route('home'));
         $responseDisabled->assertStatus(200);
-        $responseDisabled->assertDontSee('<span>واتساب</span>', false);
-        $responseDisabled->assertDontSee('<span>اتصال طوارئ 24/7</span>', false);
-        $responseDisabled->assertDontSee('محادثة واتساب سريعة', false);
-        $responseDisabled->assertDontSee('الوضع الليلي');
-        $responseDisabled->assertDontSee('الوضع النهاري');
+        $html = $responseDisabled->getContent();
+        $header = substr($html, strpos($html, '<header'), strpos($html, '</header>') - strpos($html, '<header'));
+        $this->assertStringNotContainsString('<span>واتساب</span>', $header);
+        $this->assertStringNotContainsString('<span>اتصال طوارئ 24/7</span>', $header);
+        $this->assertStringContainsString('اطلب الخدمة', $header);
         $responseDisabled->assertSee('aria-label="تبديل المظهر"', false);
         $responseDisabled->assertSee('emergency-ticker-btn', false);
+    }
+
+    public function test_quick_contact_bar_follows_the_floating_buttons_setting(): void
+    {
+        Setting::set('show_floating_buttons', '1', 'theme');
+        $this->get(route('home'))
+            ->assertSee('aria-label="تواصل سريع"', false)
+            ->assertSee('md:pb-0', false);
+
+        Setting::set('show_floating_buttons', '0', 'theme');
+        $this->get(route('home'))
+            ->assertDontSee('aria-label="تواصل سريع"', false)
+            ->assertSee('id="backToTop"', false);
     }
 
     public function test_admin_can_reset_theme_to_defaults(): void
