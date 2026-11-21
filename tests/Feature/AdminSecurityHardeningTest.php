@@ -67,4 +67,29 @@ class AdminSecurityHardeningTest extends TestCase
             ->assertDontSee('admin@keyshop.com')
             ->assertDontSee('manager@keyshop.com');
     }
+
+    public function test_login_is_locked_after_too_many_failed_attempts(): void
+    {
+        User::factory()->create([
+            'email' => 'owner@example.com',
+            'password' => Hash::make('correct-password'),
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
+
+        for ($attempt = 0; $attempt < AuthController::MAX_LOGIN_ATTEMPTS; $attempt++) {
+            $this->post(route('admin.login.submit'), [
+                'email' => 'owner@example.com',
+                'password' => 'wrong-password',
+            ])->assertSessionHasErrors('email');
+        }
+
+        // Even the correct password is refused while locked out.
+        $this->post(route('admin.login.submit'), [
+            'email' => 'owner@example.com',
+            'password' => 'correct-password',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
 }

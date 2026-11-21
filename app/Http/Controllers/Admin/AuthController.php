@@ -7,10 +7,17 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    /**
+     * الحد الأقصى لمحاولات الدخول الفاشلة قبل الإيقاف المؤقت.
+     */
+    public const MAX_LOGIN_ATTEMPTS = 5;
+
     public function showLoginForm(): View|RedirectResponse
     {
         if (Auth::check()) {
@@ -32,8 +39,19 @@ class AuthController extends Controller
         ]);
 
         $remember = $request->boolean('remember');
+        $throttleKey = $this->throttleKey($request);
+
+        if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_LOGIN_ATTEMPTS)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            throw ValidationException::withMessages([
+                'email' => 'تم تجاوز عدد محاولات الدخول المسموح بها. يرجى المحاولة بعد '.$seconds.' ثانية.',
+            ]);
+        }
 
         if (! Auth::attempt($credentials, $remember)) {
+            RateLimiter::hit($throttleKey, 60);
+
             throw ValidationException::withMessages([
                 'email' => 'بيانات الدخول غير صحيحة، يرجى التأكد والمحاولة مجدداً.',
             ]);
@@ -51,6 +69,7 @@ class AuthController extends Controller
             ]);
         }
 
+        RateLimiter::clear($throttleKey);
         $request->session()->regenerate();
 
         return redirect()->intended(route('admin.dashboard'))
@@ -65,5 +84,10 @@ class AuthController extends Controller
 
         return redirect()->route('admin.login')
             ->with('info', 'تم تسجيل الخروج بنجاح.');
+    }
+
+    protected function throttleKey(Request $request): string
+    {
+        return Str::transliterate(Str::lower($request->string('email')).'|'.$request->ip());
     }
 }
