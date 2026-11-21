@@ -9,59 +9,25 @@
 @section('og_image', $article->image_url)
 
 @section('schema')
-    <script type="application/ld+json">
-        {
-            "@@context": "https://schema.org",
-            "@@type": "BlogPosting",
-            "mainEntityOfPage": {
-                "@@type": "WebPage",
-                "@@id": "{{ url()->current() }}"
-            },
-            "headline": {!! json_encode($article->title, JSON_UNESCAPED_UNICODE) !!},
-            "description": {!! json_encode($article->excerpt ?? \Illuminate\Support\Str::limit(strip_tags($article->content), 160), JSON_UNESCAPED_UNICODE) !!},
-            "image": {!! json_encode($article->image_url, JSON_UNESCAPED_SLASHES) !!},
-            "datePublished": "{{ $article->published_at ? $article->published_at->toIso8601String() : $article->created_at->toIso8601String() }}",
-            "dateModified": "{{ $article->updated_at->toIso8601String() }}",
-            "author": {
-                "@@type": "Organization",
-                "name": "{{ $settings['site_name'] ?? 'مفتاح الإبداع' }}",
-                "url": "{{ route('home') }}"
-            },
-            "publisher": {
-                "@@type": "Organization",
-                "name": "{{ $settings['site_name'] ?? 'مفتاح الإبداع' }}",
-                "url": "{{ route('home') }}"
-            },
-            "articleSection": "{{ $article->category }}"
-        }
-        </script>
+    @php
+        $blogPosting = [
+            '@context' => 'https://schema.org',
+            '@type' => 'BlogPosting',
+            'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => route('articles.show', $article->slug)],
+            'headline' => $article->title,
+            'description' => $article->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($article->content), 160),
+            'image' => $article->image_url,
+            'datePublished' => ($article->published_at ?? $article->created_at)->toIso8601String(),
+            'dateModified' => $article->updated_at->toIso8601String(),
+            'author' => ['@type' => 'Organization', 'name' => $site->name(), 'url' => route('home')],
+            'publisher' => ['@type' => 'Organization', 'name' => $site->name(), 'url' => route('home')],
+        ];
 
-    <script type="application/ld+json">
-        {
-            "@@context": "https://schema.org",
-            "@@type": "BreadcrumbList",
-            "itemListElement": [
-                {
-                    "@@type": "ListItem",
-                    "position": 1,
-                    "name": "الرئيسية",
-                    "item": "{{ route('home') }}"
-                },
-                {
-                    "@@type": "ListItem",
-                    "position": 2,
-                    "name": "المقالات والنصائح",
-                    "item": "{{ route('articles.index') }}"
-                },
-                {
-                    "@@type": "ListItem",
-                    "position": 3,
-                    "name": {!! json_encode($article->title, JSON_UNESCAPED_UNICODE) !!},
-                    "item": "{{ url()->current() }}"
-                }
-            ]
+        if (filled($article->category)) {
+            $blogPosting['articleSection'] = $article->category;
         }
-        </script>
+    @endphp
+    <script type="application/ld+json">{!! json_encode($blogPosting, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 @endsection
 
 @section('content')
@@ -69,14 +35,11 @@
     <article class="py-12 bg-slate-950">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
-            <!-- Breadcrumbs -->
-            <nav class="flex items-center gap-2 text-xs text-slate-400">
-                <a href="{{ route('home') }}" class="hover:text-amber-400 transition-colors">الرئيسية</a>
-                <span>/</span>
-                <a href="{{ route('articles.index') }}" class="hover:text-amber-400 transition-colors">المقالات والنصائح</a>
-                <span>/</span>
-                <span class="text-amber-400 font-bold truncate max-w-xs">{{ $article->title }}</span>
-            </nav>
+            <x-breadcrumbs class="" :items="[
+                ['label' => 'الرئيسية', 'url' => route('home')],
+                ['label' => 'المقالات والنصائح', 'url' => route('articles.index')],
+                ['label' => $article->title],
+            ]" />
 
             <!-- Article Header -->
             <header class="space-y-4">

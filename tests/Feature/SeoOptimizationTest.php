@@ -95,15 +95,15 @@ class SeoOptimizationTest extends TestCase
         $response->assertSee('<meta property="og:image" content="https://images.unsplash.com/toyota-key.jpg">', false);
 
         // BlogPosting / Article JSON-LD
-        $response->assertSee('"@type": "BlogPosting"', false);
-        $response->assertSee('"headline": "دليل برمجة مفاتيح سيارات تويوتا الذكية"', false);
-        $response->assertSee('"image": "https://images.unsplash.com/toyota-key.jpg"', false);
-        $response->assertSee('"articleSection": "مفاتيح سيارات"', false);
+        $response->assertSee('"@type":"BlogPosting"', false);
+        $response->assertSee('"headline":"دليل برمجة مفاتيح سيارات تويوتا الذكية"', false);
+        $response->assertSee('"image":"https://images.unsplash.com/toyota-key.jpg"', false);
+        $response->assertSee('"articleSection":"مفاتيح سيارات"', false);
 
         // BreadcrumbList JSON-LD
-        $response->assertSee('"@type": "BreadcrumbList"', false);
-        $response->assertSee('"name": "الرئيسية"', false);
-        $response->assertSee('"name": "المقالات والنصائح"', false);
+        $response->assertSee('"@type":"BreadcrumbList"', false);
+        $response->assertSee('"name":"الرئيسية"', false);
+        $response->assertSee('"name":"المقالات والنصائح"', false);
     }
 
     public function test_sitemap_xml_generates_valid_xml_with_published_pages(): void

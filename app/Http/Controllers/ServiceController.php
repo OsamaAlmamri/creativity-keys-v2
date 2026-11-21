@@ -40,32 +40,6 @@ class ServiceController extends Controller
         $site = app(SiteInfo::class);
         $cityName = $site->city();
 
-        // Structured Schema: BreadcrumbList
-        $breadcrumbsSchema = [
-            '@context' => 'https://schema.org',
-            '@type' => 'BreadcrumbList',
-            'itemListElement' => [
-                [
-                    '@type' => 'ListItem',
-                    'position' => 1,
-                    'name' => 'الرئيسية',
-                    'item' => route('home'),
-                ],
-                [
-                    '@type' => 'ListItem',
-                    'position' => 2,
-                    'name' => 'الخدمات',
-                    'item' => url('/#services'),
-                ],
-                [
-                    '@type' => 'ListItem',
-                    'position' => 3,
-                    'name' => $service->title,
-                    'item' => route('services.show', $service->slug),
-                ],
-            ],
-        ];
-
         // Structured Schema: Service
         $serviceSchema = [
             '@context' => 'https://schema.org',
@@ -117,7 +91,6 @@ class ServiceController extends Controller
             'relatedServices',
             'settings',
             'cityName',
-            'breadcrumbsSchema',
             'serviceSchema',
             'faqSchema'
         ));

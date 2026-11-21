@@ -3,40 +3,16 @@
 @section('title', 'المقالات والنصائح التوعوية للأقفال والمفاتيح | ' . ($settings['site_name'] ?? 'مفتاح الإبداع'))
 @section('meta_description', 'دليل شامل ومقالات متخصصة في حماية المنازل وبرمجة مفاتيح وبصمات السيارات الحديثة والأقفال الذكية في ' . $site->city() . '.')
 
-@section('schema')
-    <script type="application/ld+json">
-        {
-            "@@context": "https://schema.org",
-            "@@type": "BreadcrumbList",
-            "itemListElement": [
-                {
-                    "@@type": "ListItem",
-                    "position": 1,
-                    "name": "الرئيسية",
-                    "item": "{{ route('home') }}"
-                },
-                {
-                    "@@type": "ListItem",
-                    "position": 2,
-                    "name": "المقالات والنصائح",
-                    "item": "{{ route('articles.index') }}"
-                }
-            ]
-        }
-        </script>
-@endsection
 
 @section('content')
 
     <!-- Breadcrumb & Header Hero -->
     <div class="relative bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 pt-16 pb-16 border-b border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <!-- Breadcrumbs -->
-            <nav class="flex items-center gap-2 text-xs text-slate-400 mb-6">
-                <a href="{{ route('home') }}" class="hover:text-amber-400 transition-colors">الرئيسية</a>
-                <span>/</span>
-                <span class="text-amber-400 font-bold">المقالات والنصائح</span>
-            </nav>
+            <x-breadcrumbs :items="[
+                ['label' => 'الرئيسية', 'url' => route('home')],
+                ['label' => 'المقالات والنصائح'],
+            ]" />
 
             <div class="max-w-3xl space-y-4">
                 <div

@@ -115,6 +115,20 @@ class ServiceDetailsAndSeoTest extends TestCase
             ->assertSee('"@type":"Offer","price":"150"', false);
     }
 
+    public function test_service_page_has_accessible_breadcrumbs_and_contact_buttons(): void
+    {
+        $service = Service::factory()->create(['is_active' => true, 'title' => 'فتح خزائن']);
+
+        $response = $this->get(route('services.show', $service->slug));
+
+        $response->assertSee('aria-label="مسار التنقل"', false);
+        $response->assertSee('href="'.route('services.index').'"', false);
+        $response->assertSee('<span aria-current="page"', false);
+        $response->assertSee('"@type":"BreadcrumbList"', false);
+        $response->assertSee('href="tel:+966', false);
+        $response->assertSee('https://wa.me/966', false);
+    }
+
     public function test_inactive_service_returns_404(): void
     {
         $service = Service::create([
