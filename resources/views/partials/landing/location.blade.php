@@ -58,7 +58,7 @@
                     </span>
                     <span class="min-w-0">
                         <span
-                            class="block text-xs font-bold uppercase tracking-widest text-ink">ساعات
+                            class="block text-xs font-bold text-ink">ساعات
                             العمل</span>
                         <span
                             class="mt-1 block text-sm leading-6 text-ink-muted">{{ $site->workingHours() }}</span>
@@ -76,7 +76,7 @@
                     </span>
                     <span class="min-w-0">
                         <span
-                            class="block text-xs font-bold uppercase tracking-widest text-ink">خدمة
+                            class="block text-xs font-bold text-ink">خدمة
                             متنقلة 24/7</span>
                         <span class="mt-1 block text-sm leading-6 text-ink-muted">نصل إليك في حالات
                             الطوارئ على مدار الساعة بكافة أحياء {{ $cityName }}</span>

@@ -69,17 +69,17 @@
                     <div class="absolute inset-0 bg-gradient-to-t from-surface-raised via-slate-950/20 to-transparent"></div>
 
                     <div
-                        class="absolute bottom-6 right-6 left-6 p-4 rounded-2xl bg-surface/90 backdrop-blur-md border border-line">
+                        class="absolute bottom-6 inset-x-6 p-4 rounded-2xl bg-surface/90 backdrop-blur-md border border-line">
                         <div class="flex items-center gap-3">
                             <div
-                                class="w-10 h-10 rounded-xl bg-amber-500 text-on-brand flex items-center justify-center font-black shrink-0">
+                                class="w-10 h-10 rounded-xl bg-amber-500 text-on-brand flex items-center justify-center font-extrabold shrink-0">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                         d="M5 13l4 4L19 7" />
                                 </svg>
                             </div>
                             <div>
-                                <h4 class="text-ink font-bold text-sm">ضمان الجودة والدقة 100%</h4>
+                                <p class="text-ink font-bold text-sm">ضمان الجودة والدقة 100%</p>
                                 <p class="text-xs text-ink-muted">تطابق فوري مع كود وكومبيوتر السيارة دون أي تلفيات</p>
                             </div>
                         </div>

@@ -19,7 +19,7 @@
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
 
             @if($service->is_emergency)
-                <div class="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600/95 backdrop-blur-sm text-white text-xs font-bold shadow-md">
+                <div class="absolute top-3 start-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600/95 backdrop-blur-sm text-white text-xs font-bold shadow-md">
                     <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
                     <span>طوارئ 24/7</span>
                 </div>
@@ -28,7 +28,7 @@
 
         <!-- Tag & Icon Row -->
         <div class="flex items-center justify-between gap-3 mb-4">
-            <span class="inline-flex items-center px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-accent text-xs font-bold tracking-wide">
+            <span class="inline-flex items-center px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-accent text-xs font-bold">
                 {{ $service->badge_text }}
             </span>
 

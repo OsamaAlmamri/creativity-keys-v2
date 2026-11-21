@@ -49,17 +49,17 @@
                         {{ $article->category }}
                     </span>
                     <span class="text-ink-subtle">•</span>
-                    <span class="text-xs text-ink-muted font-mono">
+                    <span class="text-xs text-ink-muted tabular-nums">
                         نُشر في:
                         {{ $article->published_at ? $article->published_at->format('Y-m-d') : $article->created_at->format('Y-m-d') }}
                     </span>
                     <span class="text-ink-subtle">•</span>
-                    <span class="text-xs text-ink-muted font-mono">{{ $article->read_time }}</span>
+                    <span class="text-xs text-ink-muted tabular-nums">{{ $article->read_time }}</span>
                     <span class="text-ink-subtle">•</span>
-                    <span class="text-xs text-ink-muted font-mono">{{ $article->views_count }} مشاهدة</span>
+                    <span class="text-xs text-ink-muted tabular-nums">{{ $article->views_count }} مشاهدة</span>
                 </div>
 
-                <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black text-ink leading-tight">
+                <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-ink leading-tight">
                     {{ $article->title }}
                 </h1>
 
@@ -113,24 +113,25 @@
                     </a>
                 </div>
 
-                <a href="{{ route('articles.index') }}" class="text-xs font-bold text-accent hover:underline">
-                    ← العودة لجميع المقالات والنصائح
+                <a href="{{ route('articles.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-accent hover:underline">
+                    <x-icon name="chevron-right" class="w-4 h-4" />
+                    <span>العودة لجميع المقالات والنصائح</span>
                 </a>
             </div>
 
             <!-- Locksmith Author Box -->
             <div class="p-6 rounded-3xl bg-surface border border-line flex items-center gap-4">
                 <div
-                    class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-300 text-on-brand flex items-center justify-center font-black shrink-0 shadow-lg shadow-amber-500/20">
+                    class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-300 text-on-brand flex items-center justify-center font-extrabold shrink-0 shadow-lg shadow-amber-500/20">
                     <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                     </svg>
                 </div>
                 <div>
-                    <h4 class="text-sm font-bold text-ink mb-0.5">فريق فنيي
+                    <p class="text-sm font-bold text-ink mb-0.5">فريق فنيي
                         {{ $settings['site_name'] ?? 'مفتاح الإبداع' }}
-                    </h4>
+                    </p>
                     <p class="text-xs text-ink-muted leading-relaxed">
                         نخبة من أمهر فنيي فتح الأقفال وبرمجة مفاتيح السيارات في {{ $site->city() }} بخبرة
                         تتجاوز {{ $settings['years_experience'] ?? '15' }} عاماً. نهدف من خلال هذه المقالات إلى إثراء
@@ -143,14 +144,14 @@
             <div
                 class="p-8 rounded-3xl bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-500 text-on-brand flex flex-col sm:flex-row items-center justify-between gap-6 shadow-2xl">
                 <div>
-                    <h3 class="text-xl sm:text-2xl font-black mb-1">هل تواجه موقف طوارئ الآن؟</h3>
+                    <h2 class="text-xl sm:text-2xl font-extrabold mb-1">هل تواجه موقف طوارئ الآن؟</h2>
                     <p class="text-xs sm:text-sm font-bold opacity-90">انقفل باب منزلك أو فقدت مفتاح سيارتك؟ نصلك خلال
                         {{ $site->arrivalTime() }} أينما كنت في {{ $site->city() }}.
                     </p>
                 </div>
                 <div class="flex items-center gap-3 shrink-0">
                     <a href="{{ $site->telUrl() }}"
-                        class="px-6 py-3.5 rounded-2xl bg-surface-raised text-ink font-black text-sm hover:bg-surface transition-colors shadow-lg">
+                        class="px-6 py-3.5 rounded-2xl bg-surface-raised text-ink font-extrabold text-sm hover:bg-surface transition-colors shadow-lg">
                         اتصال طوارئ 24/7
                     </a>
                     <a href="{{ $site->whatsappUrl('مرحباً، قرأت مقال: ' . $article->title . ' وأحتاج خدمة فنية') }}"
@@ -164,7 +165,7 @@
             <!-- Related Articles -->
             @if($relatedArticles->isNotEmpty())
                 <div class="pt-8 space-y-6">
-                    <h3 class="text-xl font-black text-ink">مقالات ذات صلة قد تهمك:</h3>
+                    <h2 class="text-xl font-extrabold text-ink">مقالات ذات صلة قد تهمك:</h2>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                         @foreach($relatedArticles as $rel)
@@ -178,12 +179,12 @@
                                     <span class="text-[10px] px-2 py-0.5 rounded bg-surface-hover text-accent font-bold">
                                         {{ $rel->category }}
                                     </span>
-                                    <h4
+                                    <h3
                                         class="text-xs font-bold text-ink group-hover:text-accent transition-colors line-clamp-2">
                                         <a href="{{ route('articles.show', $rel->slug) }}">
                                             {{ $rel->title }}
                                         </a>
-                                    </h4>
+                                    </h3>
                                 </div>
                                 <div class="p-4 pt-0">
                                     <a href="{{ route('articles.show', $rel->slug) }}"

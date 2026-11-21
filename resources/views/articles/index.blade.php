@@ -23,7 +23,7 @@
                     </svg>
                     مدونة ومكتبة {{ $settings['site_name'] ?? 'مفتاح الإبداع' }}
                 </div>
-                <h1 class="text-3xl sm:text-5xl font-black text-ink leading-tight">
+                <h1 class="text-3xl sm:text-5xl font-extrabold text-ink leading-tight">
                     أحدث المقالات والإرشادات الأمنية للأقفال والمفاتيح
                 </h1>
                 <p class="text-ink/85 text-base leading-relaxed">
@@ -39,8 +39,8 @@
                     <div class="relative flex-1 w-full">
                         <input type="text" name="q" value="{{ request('q') }}"
                             placeholder="ابحث في المقالات (مثال: بصمة، برمجة، قفل ذكي)..."
-                            class="w-full bg-surface border border-line-strong rounded-2xl px-5 py-3.5 pr-12 text-ink placeholder:text-ink-subtle focus:outline-none focus:border-amber-400 text-sm">
-                        <svg class="w-5 h-5 text-ink-subtle absolute right-4 top-1/2 -translate-y-1/2" fill="none"
+                            class="w-full bg-surface border border-line-strong rounded-2xl px-5 py-3.5 ps-12 text-ink placeholder:text-ink-subtle focus:outline-none focus:border-amber-400 text-sm">
+                        <svg class="w-5 h-5 text-ink-subtle absolute start-4 top-1/2 -translate-y-1/2" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />

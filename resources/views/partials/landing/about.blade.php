@@ -15,17 +15,17 @@
                         </div>
 
                         <div
-                            class="absolute bottom-6 right-6 left-6 p-4 rounded-2xl bg-surface/95 backdrop-blur-md border border-line shadow-xl">
+                            class="absolute bottom-6 inset-x-6 p-4 rounded-2xl bg-surface/95 backdrop-blur-md border border-line shadow-xl">
                             <div class="flex items-center gap-3">
                                 <div
-                                    class="w-11 h-11 rounded-xl bg-amber-500 text-on-brand flex items-center justify-center font-black shrink-0">
+                                    class="w-11 h-11 rounded-xl bg-amber-500 text-on-brand flex items-center justify-center font-extrabold shrink-0">
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                                     </svg>
                                 </div>
                                 <div>
-                                    <h4 class="text-ink font-bold text-sm">معدات تشخيص وبرمجة معتمدة</h4>
+                                    <p class="text-ink font-bold text-sm">معدات تشخيص وبرمجة معتمدة</p>
                                     <p class="text-xs text-ink-muted">أجهزة قص ليزر إيطالية وألمانية دقيقة بنسبة 100%
                                     </p>
                                 </div>
@@ -49,16 +49,16 @@
                 <!-- Numbered Quiet Details Cards (01, 02) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3">
                     <div class="p-5 rounded-2xl bg-surface-raised border border-line space-y-2">
-                        <span class="text-2xl font-black text-accent font-mono block">01</span>
-                        <h4 class="text-sm font-bold text-ink">دقة واحترافية متناهية</h4>
+                        <span class="text-2xl font-extrabold text-accent tabular-nums block">01</span>
+                        <h3 class="text-sm font-bold text-ink">دقة واحترافية متناهية</h3>
                         <p class="text-xs text-ink-muted leading-relaxed">
                             استخدام أحدث أجهزة الليزر الرقمية الإيطالية لقص المفاتيح وبرمجة كمبيوتر السيارات بدقة 100%.
                         </p>
                     </div>
 
                     <div class="p-5 rounded-2xl bg-surface-raised border border-line space-y-2">
-                        <span class="text-2xl font-black text-accent font-mono block">02</span>
-                        <h4 class="text-sm font-bold text-ink">رضاك وثقتك غايتنا</h4>
+                        <span class="text-2xl font-extrabold text-accent tabular-nums block">02</span>
+                        <h3 class="text-sm font-bold text-ink">رضاك وثقتك غايتنا</h3>
                         <p class="text-xs text-ink-muted leading-relaxed">
                             رضاك هدفنا الأول وثقتك وسام نعتز به في كل خدمة نقدمها، مع ضمان شامل وأسعار واضحة ومنافسة.
                         </p>

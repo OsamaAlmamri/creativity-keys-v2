@@ -42,7 +42,7 @@
                         <span>{{ $service->badge_text }}</span>
                     </div>
 
-                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-bold text-ink leading-[1.2] tracking-tight">
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-bold text-ink leading-[1.2]">
                         {{ $service->title }}
                     </h1>
 
@@ -63,7 +63,7 @@
                             alt="{{ $service->title }}"
                             class="w-full h-64 object-cover rounded-tile"
                         >
-                        <div class="absolute bottom-4 right-4 left-4 p-3 rounded-xl bg-surface/90 backdrop-blur-md border border-line flex items-center justify-between text-xs">
+                        <div class="absolute bottom-4 inset-x-4 p-3 rounded-xl bg-surface/90 backdrop-blur-md border border-line flex items-center justify-between text-xs">
                             <span class="font-bold text-ink">السرعة المعتمدة:</span>
                             <span class="text-brand-primary font-bold">{{ $site->arrivalTime() }} بموقعك</span>
                         </div>
@@ -93,7 +93,7 @@
 
                     @if(!empty($service->features))
                         <div class="pt-6 border-t border-line">
-                            <h3 class="text-sm font-bold uppercase tracking-wider text-ink mb-4">
+                            <h3 class="text-sm font-bold text-ink mb-4">
                                 أبرز مزايا الخدمة لدينا:
                             </h3>
                             <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-ink/85">
@@ -170,14 +170,14 @@
                             @foreach($service->steps as $step)
                                 <div class="glass-panel rounded-card p-6 relative">
                                     <div class="flex items-center gap-3 mb-3">
-                                        <span class="w-8 h-8 rounded-full bg-brand-primary text-on-brand flex items-center justify-center font-black text-sm shrink-0 shadow-brand">
+                                        <span class="w-8 h-8 rounded-full bg-brand-primary text-on-brand flex items-center justify-center font-extrabold text-sm shrink-0 shadow-brand">
                                             {{ $step['step'] ?? $loop->iteration }}
                                         </span>
                                         <h3 class="text-base font-bold text-ink">
                                             {{ $step['title'] }}
                                         </h3>
                                     </div>
-                                    <p class="text-sm text-ink-muted leading-relaxed pr-11">
+                                    <p class="text-sm text-ink-muted leading-relaxed ps-11">
                                         {{ $step['desc'] ?? '' }}
                                     </p>
                                 </div>
@@ -197,11 +197,11 @@
 
                         <div class="glass-panel rounded-card overflow-hidden p-6 sm:p-8">
                             <div class="overflow-x-auto">
-                                <table class="w-full text-right border-collapse">
+                                <table class="w-full text-start border-collapse">
                                     <thead>
-                                        <tr class="border-b border-line text-xs sm:text-sm font-bold text-ink-muted uppercase">
+                                        <tr class="border-b border-line text-xs sm:text-sm font-bold text-ink-muted">
                                             <th class="py-3 px-4">نوع الخدمة / السيارة</th>
-                                            <th class="py-3 px-4 text-left">السعر التقديري</th>
+                                            <th class="py-3 px-4 text-end">السعر التقديري</th>
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-line text-sm">
@@ -213,7 +213,7 @@
                                                         <span class="text-xs text-ink-muted mt-0.5 block">{{ $tier->note }}</span>
                                                     @endif
                                                 </td>
-                                                <td class="py-4 px-4 text-left font-mono font-bold text-brand-primary whitespace-nowrap">
+                                                <td class="py-4 px-4 text-end tabular-nums font-bold text-brand-primary whitespace-nowrap">
                                                     {{ $tier->price }}
                                                 </td>
                                             </tr>
@@ -273,7 +273,7 @@
                         </p>
                         <a
                             href="{{ $site->telUrl() }}"
-                            class="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-white text-red-700 font-black text-sm shadow-md hover:bg-red-50 transition-colors"
+                            class="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-white text-red-700 font-extrabold text-sm shadow-md hover:bg-red-50 transition-colors"
                         >
                             <span>اتصل فوراً:</span>
                             <span dir="ltr">{{ $site->phone() }}</span>
