@@ -5,7 +5,7 @@
     'badge' => null,
 ])
 
-<a href="{{ $href }}" title="{{ $title ?: strip_tags($slot) }}" {{ $attributes->merge([
+<a href="{{ $href }}" title="{{ $title ?: strip_tags($slot) }}" @if($active) aria-current="page" @endif {{ $attributes->merge([
     'class' => 'group flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all relative ' . (
         $active
         ? 'bg-amber-500 text-white font-black shadow-md shadow-amber-500/20'
@@ -21,7 +21,7 @@
 
     @if(!is_null($badge) && $badge > 0)
         <span
-            class="sidebar-badge mr-auto px-2 py-0.5 rounded-full text-[10px] font-black {{ $active ? 'bg-slate-950 text-white' : 'bg-red-500 text-white animate-pulse' }}">
+            class="sidebar-badge ms-auto px-2 py-0.5 rounded-full text-[10px] font-black {{ $active ? 'bg-slate-950 text-white' : 'bg-red-500 text-white animate-pulse' }}">
             {{ $badge }}
         </span>
     @endif

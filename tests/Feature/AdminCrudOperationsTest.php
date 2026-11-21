@@ -74,7 +74,7 @@ class AdminCrudOperationsTest extends TestCase
         $response->assertSee('btn-delete', false);
         $response->assertSee('data-confirm-title="تأكيد حذف الخدمة الفنية"', false);
         $response->assertSee('data-item-name="خدمة فتح مرسيدس"', false);
-        $response->assertSee('id="delete-modal"', false);
+        $response->assertSee('x-data="confirmDialog"', false);
     }
 
     public function test_admin_can_add_and_delete_gallery_item(): void

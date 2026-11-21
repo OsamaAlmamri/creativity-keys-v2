@@ -97,18 +97,18 @@ class AdminAuthAndDashboardTest extends TestCase
         // Header and breadcrumb structure
         $response->assertSee('admin-header', false);
         $response->assertSee('admin-breadcrumb', false);
-        $response->assertSee('handleSidebarToggle()', false);
-        $response->assertSee('طوارئ 24/7 نشط', false);
+        $response->assertSee('$store.sidebar.toggle()', false);
+        $response->assertSee('aria-controls="mobile-sidebar admin-sidebar"', false);
+        $response->assertSee('aria-current="page"', false);
+        $response->assertDontSee('طوارئ 24/7 نشط', false);
 
         // Check theme style includes admin breadcrumb styling
         $response->assertSee('html.theme-light .admin-header', false);
         $response->assertSee('html.theme-light .admin-breadcrumb', false);
 
-        // Check global delete confirmation modal is included
-        $response->assertSee('id="delete-modal"', false);
-        $response->assertSee('id="delete-modal-backdrop"', false);
-        $response->assertSee('openDeleteModal', false);
-        $response->assertSee('closeDeleteModal', false);
-        $response->assertSee('submitDeleteModalForm', false);
+        // Global confirmation dialog and toast stack are included
+        $response->assertSee('x-data="confirmDialog"', false);
+        $response->assertSee('role="alertdialog"', false);
+        $response->assertSee('$store.toasts.items', false);
     }
 }
