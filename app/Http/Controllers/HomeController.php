@@ -37,7 +37,7 @@ class HomeController extends Controller
             ->take(3)
             ->get();
 
-        $settings = Setting::all()->pluck('value', 'key');
+        $settings = Setting::allCached();
         $settings['directions_url'] = Setting::getDirectionsUrl();
         $settings['map_embed_url'] = Setting::getMapEmbedUrl();
 

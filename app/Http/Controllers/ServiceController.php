@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Service;
 use App\Models\Setting;
 use App\Models\SlugRedirect;
+use App\Support\SiteInfo;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
@@ -35,8 +36,9 @@ class ServiceController extends Controller
             ->take(5)
             ->get();
 
-        $settings = Setting::all()->pluck('value', 'key');
-        $cityName = $settings['city_name'] ?? 'جدة';
+        $settings = Setting::allCached();
+        $site = app(SiteInfo::class);
+        $cityName = $site->city();
 
         // Structured Schema: BreadcrumbList
         $breadcrumbsSchema = [
@@ -72,8 +74,8 @@ class ServiceController extends Controller
             'description' => $service->meta_description ?? $service->short_description,
             'provider' => [
                 '@type' => 'Locksmith',
-                'name' => $settings['site_name'] ?? 'محل مفتاح الإبداع',
-                'telephone' => $settings['emergency_phone'] ?? '0543075802',
+                'name' => $site->name(),
+                'telephone' => $site->phoneE164(),
                 'url' => route('home'),
             ],
             'areaServed' => [

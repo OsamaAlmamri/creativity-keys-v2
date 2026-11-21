@@ -73,7 +73,7 @@
                             class="block text-xs font-bold uppercase tracking-widest text-slate-900 dark:text-white">ساعات
                             العمل</span>
                         <span
-                            class="mt-1 block text-sm leading-6 text-slate-600 dark:text-slate-400">{{ $settings['working_hours'] ?? 'يومياً من 9 صباحاً حتى 11 مساءً' }}</span>
+                            class="mt-1 block text-sm leading-6 text-slate-600 dark:text-slate-400">{{ $site->workingHours() }}</span>
                     </span>
                 </div>
 

@@ -84,7 +84,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                 d="M5 13l4 4L19 7" />
                         </svg>
-                        <span>ورش متنقلة تصلك إلى أي حي خلال 15 - 25 دقيقة</span>
+                        <span>ورش متنقلة تصلك إلى أي حي خلال {{ $site->arrivalTime() }}</span>
                     </div>
                     <div class="flex items-center gap-2.5">
                         <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor"

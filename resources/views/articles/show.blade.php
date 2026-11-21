@@ -169,7 +169,7 @@
                         {{ $settings['site_name'] ?? 'مفتاح الإبداع' }}
                     </h4>
                     <p class="text-xs text-slate-400 leading-relaxed">
-                        نخبة من أمهر فنيي فتح الأقفال وبرمجة مفاتيح السيارات في {{ $settings['city_name'] ?? 'جدة' }} بخبرة
+                        نخبة من أمهر فنيي فتح الأقفال وبرمجة مفاتيح السيارات في {{ $site->city() }} بخبرة
                         تتجاوز {{ $settings['years_experience'] ?? '15' }} عاماً. نهدف من خلال هذه المقالات إلى إثراء
                         المحتوى التوعوي وحماية ممتلكاتكم.
                     </p>
@@ -182,15 +182,15 @@
                 <div>
                     <h3 class="text-xl sm:text-2xl font-black mb-1">هل تواجه موقف طوارئ الآن؟</h3>
                     <p class="text-xs sm:text-sm font-bold text-slate-900">انقفل باب منزلك أو فقدت مفتاح سيارتك؟ نصلك خلال
-                        {{ $settings['arrival_time'] ?? '15-25 دقيقة' }} أينما كنت في {{ $settings['city_name'] ?? 'جدة' }}.
+                        {{ $site->arrivalTime() }} أينما كنت في {{ $site->city() }}.
                     </p>
                 </div>
                 <div class="flex items-center gap-3 shrink-0">
-                    <a href="tel:{{ $settings['emergency_phone'] ?? '0559998877' }}"
+                    <a href="{{ $site->telUrl() }}"
                         class="px-6 py-3.5 rounded-2xl bg-slate-950 text-white font-black text-sm hover:bg-slate-900 transition-colors shadow-lg">
                         اتصال طوارئ 24/7
                     </a>
-                    <a href="https://wa.me/{{ $settings['whatsapp'] ?? '966551234567' }}?text={{ urlencode('مرحباً، قرأت مقال: ' . $article->title . ' وأحتاج خدمة فنية') }}"
+                    <a href="{{ $site->whatsappUrl('مرحباً، قرأت مقال: ' . $article->title . ' وأحتاج خدمة فنية') }}"
                         target="_blank"
                         class="px-5 py-3.5 rounded-2xl bg-emerald-700 text-white font-bold text-sm hover:bg-emerald-600 transition-colors shadow-lg">
                         واتساب

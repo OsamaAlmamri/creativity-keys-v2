@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\LogsActivity;
 use App\Models\Concerns\Searchable;
+use App\Support\SiteInfo;
 use Database\Factories\ContactMessageFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -59,14 +60,7 @@ class ContactMessage extends Model
      */
     public function whatsappUrl(?string $greeting = null): string
     {
-        $digits = preg_replace('/\D/', '', (string) $this->phone);
-        $digits = preg_replace('/^00/', '', $digits);
-
-        if (str_starts_with($digits, '0')) {
-            $digits = '966'.substr($digits, 1);
-        } elseif (strlen($digits) === 9 && str_starts_with($digits, '5')) {
-            $digits = '966'.$digits;
-        }
+        $digits = SiteInfo::internationalDigits((string) $this->phone);
 
         $greeting ??= 'السلام عليكم '.$this->name.'، بخصوص طلبك من '.Setting::get('site_name', 'مفتاح الإبداع');
 

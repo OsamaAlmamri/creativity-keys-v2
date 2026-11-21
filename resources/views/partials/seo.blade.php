@@ -1,7 +1,7 @@
 @php
     $siteName = $settings['site_name'] ?? 'مفتاح الإبداع';
     $siteTagline = $settings['site_tagline'] ?? 'قص وبرمجة المفاتيح الذكية';
-    $cityName = $settings['city_name'] ?? 'جدة';
+    $cityName = $site->city();
     $defaultDesc = $settings['meta_description'] ?? ("أفضل خدمات قص وبرمجة مفاتيح وبصمات السيارات وفتح الأقفال المغلقة للطوارئ بدون كسر على مدار 24 ساعة في {$cityName}.");
 
     $title = View::hasSection('title') ? View::getSection('title') : "{$siteName} | {$siteTagline} في {$cityName}";
@@ -26,7 +26,7 @@
         $robotsDirective .= ', max-image-preview:large, max-snippet:-1, max-video-preview:-1';
     }
 
-    $phone = $settings['emergency_phone'] ?? ($settings['phone'] ?? '0559998877');
+    $phone = $site->phone();
     $address = $settings['address'] ?? "طريق الملك عبد العزيز - حي الشاطئ، {$cityName}";
     $lat = $settings['map_latitude'] ?? '21.543333';
     $lng = $settings['map_longitude'] ?? '39.172778';

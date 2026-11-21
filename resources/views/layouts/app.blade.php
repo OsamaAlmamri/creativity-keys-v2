@@ -32,7 +32,7 @@
                     </span>
                     <span class="font-black text-red-950 shrink-0">طوارئ 24/7:</span>
                     <span
-                        class="truncate">{{ $settings['coverage_note'] ?? ('ورش متنقلة وفنيون مرخصون لجميع أحياء ومناطق ' . ($settings['city_name'] ?? 'جدة')) }}</span>
+                        class="truncate">{{ $settings['coverage_note'] ?? ('ورش متنقلة وفنيون مرخصون لجميع أحياء ومناطق ' . $site->city()) }}</span>
                 </div>
                 <div class="flex items-center gap-3 shrink-0 text-[11px] sm:text-xs">
                     <span class="hidden md:inline-flex items-center gap-1 opacity-90 font-medium">
@@ -40,17 +40,17 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <span>متوسط سرعة الوصول: {{ $settings['arrival_time'] ?? '15 - 25 دقيقة' }}</span>
+                        <span>متوسط سرعة الوصول: {{ $site->arrivalTime() }}</span>
                     </span>
                     <span class="hidden md:inline text-slate-900/30">•</span>
-                    <a href="tel:{{ $settings['emergency_phone'] ?? '0559998877' }}"
+                    <a href="{{ $site->telUrl() }}"
                         class="emergency-ticker-btn inline-flex items-center gap-1.5 bg-slate-950 text-white px-3 py-0.5 rounded-full font-black text-xs hover:bg-slate-900 transition-colors shadow-xs">
                         <svg class="w-3 h-3 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                 d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                         </svg>
                         <span>اتصال فوري:</span>
-                        <span dir="ltr">{{ $settings['emergency_phone'] ?? '0559998877' }}</span>
+                        <span dir="ltr">{{ $site->phone() }}</span>
                     </a>
                 </div>
             </div>
@@ -122,7 +122,7 @@
                     @endif
 
                     @if($showHeaderContactButtons)
-                        <a href="https://wa.me/{{ $settings['whatsapp'] ?? '966551234567' }}?text={{ urlencode('مرحباً، أحتاج خدمة مفاتيح عاجلة') }}"
+                        <a href="{{ $site->whatsappUrl('مرحباً، أحتاج خدمة مفاتيح عاجلة') }}"
                             target="_blank"
                             class="inline-flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-500/10 hover:bg-emerald-600 hover:text-white dark:hover:bg-emerald-600 text-emerald-700 dark:text-emerald-400 font-bold text-xs px-3.5 py-2.5 rounded-full border border-emerald-200 dark:border-emerald-500/30 transition-all shadow-xs group">
                             <svg class="w-4 h-4 fill-current text-emerald-600 dark:text-emerald-400 group-hover:text-white transition-colors"
@@ -133,7 +133,7 @@
                             <span>واتساب</span>
                         </a>
 
-                        <a href="tel:{{ $settings['emergency_phone'] ?? '0559998877' }}"
+                        <a href="{{ $site->telUrl() }}"
                             class="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-white font-black text-xs xl:text-sm px-4 py-2.5 rounded-full shadow-md shadow-amber-500/25 hover:scale-105 active:scale-95 transition-all">
                             <span class="w-2 h-2 rounded-full bg-slate-950 animate-ping"></span>
                             <span>اتصال طوارئ 24/7</span>
@@ -160,7 +160,7 @@
                         </button>
                     @endif
                     @if($showHeaderContactButtons)
-                        <a href="tel:{{ $settings['emergency_phone'] ?? '0559998877' }}"
+                        <a href="{{ $site->telUrl() }}"
                             class="p-2.5 rounded-xl bg-amber-500 text-white font-black">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -195,11 +195,11 @@
             <x-nav-link variant="mobile" :href="route('home') . '#contact'">اتصل بنا</x-nav-link>
             @if($showHeaderContactButtons)
                 <div class="pt-4 flex flex-col gap-2">
-                    <a href="https://wa.me/{{ $settings['whatsapp'] ?? '966551234567' }}" target="_blank"
+                    <a href="{{ $site->whatsappUrl() }}" target="_blank"
                         class="w-full text-center py-3 bg-emerald-600 text-white rounded-xl font-bold flex items-center justify-center gap-2">
                         محادثة واتساب سريعة
                     </a>
-                    <a href="tel:{{ $settings['emergency_phone'] ?? '0559998877' }}"
+                    <a href="{{ $site->telUrl() }}"
                         class="w-full text-center py-3 bg-amber-500 text-white rounded-xl font-black flex items-center justify-center gap-2">
                         اتصال طوارئ 24 ساعة
                     </a>
@@ -260,7 +260,7 @@
                         </div>
                     </div>
                     <p class="text-sm leading-relaxed text-slate-300">
-                        مفتاح الإبداع — خيارك الأول والموثوق في {{ $settings['city_name'] ?? 'جدة' }} لكافة خدمات قص وبرمجة مفاتيح وبصمات السيارات بأحدث أجهزة الكمبيوتر والليزر، وفتح أبواب السيارات والمنازل المغلقة للطوارئ بدون أي خدش أو كسر، مع ورش متنقلة مجهزة بأحدث التقنيات لتصلك أينما كنت على مدار 24 ساعة.
+                        مفتاح الإبداع — خيارك الأول والموثوق في {{ $site->city() }} لكافة خدمات قص وبرمجة مفاتيح وبصمات السيارات بأحدث أجهزة الكمبيوتر والليزر، وفتح أبواب السيارات والمنازل المغلقة للطوارئ بدون أي خدش أو كسر، مع ورش متنقلة مجهزة بأحدث التقنيات لتصلك أينما كنت على مدار 24 ساعة.
                     </p>
 
                     <!-- Social Media Links (Only display platforms with non-empty URLs) -->
@@ -449,7 +449,7 @@
                                     d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
                         </div>
-                        <span class="pt-1 text-slate-300 leading-relaxed">{{ $settings['address'] ?? (($settings['city_name'] ?? 'جدة') . ' - طريق الملك عبد العزيز') }}</span>
+                        <span class="pt-1 text-slate-300 leading-relaxed">{{ $settings['address'] ?? ($site->city() . ' - طريق الملك عبد العزيز') }}</span>
                     </div>
                     <div class="flex items-center gap-3 text-sm">
                         <div class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center shrink-0 text-brand-primary">
@@ -459,8 +459,8 @@
                                     d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                             </svg>
                         </div>
-                        <a href="tel:{{ $settings['phone'] ?? '0551234567' }}" dir="ltr"
-                            class="pt-0.5 hover:text-white font-bold text-slate-200 transition-colors">{{ $settings['phone'] ?? '0551234567' }}</a>
+                        <a href="{{ $site->telUrl($site->mainPhone()) }}" dir="ltr"
+                            class="pt-0.5 hover:text-white font-bold text-slate-200 transition-colors">{{ $site->mainPhone() }}</a>
                     </div>
                     <div class="flex items-center gap-3 text-sm">
                         <div class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center shrink-0 text-brand-primary">
@@ -483,7 +483,7 @@
                             </span>
                             <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-bold">24 ساعة</span>
                         </div>
-                        <p class="text-slate-400 leading-relaxed">{{ $settings['working_hours'] ?? 'طوارئ 24 ساعة لجميع أيام الأسبوع' }}</p>
+                        <p class="text-slate-400 leading-relaxed">{{ $site->workingHours() }}</p>
                     </div>
                 </div>
             </div>
@@ -503,7 +503,7 @@
         <!-- Floating Action Buttons (WhatsApp, Phone Call & Back To Top) -->
         <div role="group" aria-label="تواصل سريع" class="fixed bottom-6 right-6 z-50 flex flex-col items-center gap-2.5">
             <!-- 1. WhatsApp Button -->
-            <a href="https://wa.me/{{ $settings['whatsapp'] ?? '966543075802' }}?text={{ urlencode('السلام عليكم، أحتاج مساعدة أو خدمة مفاتيح') }}"
+            <a href="{{ $site->whatsappUrl('السلام عليكم، أحتاج مساعدة أو خدمة مفاتيح') }}"
                 target="_blank" rel="noopener noreferrer"
                 class="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white flex items-center justify-center shadow-lg shadow-[#25D366]/30 hover:-translate-y-1 transition-all duration-300 group relative"
                 aria-label="تواصل عبر الواتساب">
@@ -518,7 +518,7 @@
             </a>
 
             <!-- 2. Phone Call Button -->
-            <a href="tel:{{ $settings['emergency_phone'] ?? '0543075802' }}"
+            <a href="{{ $site->telUrl() }}"
                 class="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#4A6B53] hover:bg-[#3A5A40] text-white flex items-center justify-center shadow-lg shadow-[#4A6B53]/30 hover:-translate-y-1 transition-all duration-300 group relative"
                 aria-label="اتصل بنا">
                 <span

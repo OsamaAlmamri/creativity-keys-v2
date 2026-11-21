@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'المقالات والنصائح التوعوية للأقفال والمفاتيح | ' . ($settings['site_name'] ?? 'مفتاح الإبداع'))
-@section('meta_description', 'دليل شامل ومقالات متخصصة في حماية المنازل وبرمجة مفاتيح وبصمات السيارات الحديثة والأقفال الذكية في ' . ($settings['city_name'] ?? 'جدة') . '.')
+@section('meta_description', 'دليل شامل ومقالات متخصصة في حماية المنازل وبرمجة مفاتيح وبصمات السيارات الحديثة والأقفال الذكية في ' . $site->city() . '.')
 
 @section('schema')
     <script type="application/ld+json">

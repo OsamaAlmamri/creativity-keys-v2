@@ -15,6 +15,18 @@ class Setting extends Model
         'type',
     ];
 
+    protected static function booted(): void
+    {
+        // Any write (not only Setting::set) invalidates both the per-key and the all-settings cache.
+        $forget = function (Setting $setting): void {
+            Cache::forget(static::cacheKey($setting->key));
+            Cache::forget(self::ALL_CACHE_KEY);
+        };
+
+        static::saved($forget);
+        static::deleted($forget);
+    }
+
     public static function get(string $key, mixed $default = null): mixed
     {
         // نخزّن حالة وجود المفتاح مع قيمته، ولا نخزّن القيمة الافتراضية أبداً؛
@@ -33,9 +45,22 @@ class Setting extends Model
         return "setting:v2:{$key}";
     }
 
+    public const ALL_CACHE_KEY = 'setting:v2:__all';
+
+    /**
+     * Every setting as key => value, cached until a setting changes.
+     *
+     * @return array<string, mixed>
+     */
+    public static function allCached(): array
+    {
+        return Cache::rememberForever(self::ALL_CACHE_KEY, fn () => static::pluck('value', 'key')->all());
+    }
+
     public static function set(string $key, mixed $value, string $group = 'general', ?string $label = null, string $type = 'text'): self
     {
         Cache::forget(static::cacheKey($key));
+        Cache::forget(self::ALL_CACHE_KEY);
 
         $setting = static::where('key', $key)->first();
         $old = $setting?->value;

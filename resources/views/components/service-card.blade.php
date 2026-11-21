@@ -1,12 +1,9 @@
 @props([
     'service',
-    'settings' => [],
 ])
 
 @php
-    $whatsappNumber = $settings['whatsapp'] ?? '966543075802';
-    $whatsappText = urlencode('مرحباً، أود الاستفسار وطلب خدمة: ' . $service->title);
-    $whatsappUrl = "https://wa.me/{$whatsappNumber}?text={$whatsappText}";
+    $whatsappUrl = $site->whatsappUrl('مرحباً، أود الاستفسار وطلب خدمة: ' . $service->title);
 @endphp
 
 <article {{ $attributes->merge(['class' => 'group relative glass-panel rounded-[2rem] p-5 flex flex-col justify-between hover-brand-card min-w-0']) }}>

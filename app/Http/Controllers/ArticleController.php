@@ -33,7 +33,7 @@ class ArticleController extends Controller
         $articles = $query->paginate(9)->withQueryString();
         $categories = Article::published()->whereNotNull('category')->where('category', '!=', '')
             ->distinct()->orderBy('category')->pluck('category');
-        $settings = Setting::all()->pluck('value', 'key');
+        $settings = Setting::allCached();
 
         return view('articles.index', compact('articles', 'categories', 'settings'));
     }
@@ -68,7 +68,7 @@ class ArticleController extends Controller
             $relatedArticles = $relatedArticles->concat($extra);
         }
 
-        $settings = Setting::all()->pluck('value', 'key');
+        $settings = Setting::allCached();
 
         return view('articles.show', compact('article', 'relatedArticles', 'settings'));
     }
@@ -79,7 +79,7 @@ class ArticleController extends Controller
      */
     public function preview(Article $article): View
     {
-        $settings = Setting::all()->pluck('value', 'key');
+        $settings = Setting::allCached();
         $relatedArticles = collect();
         $isPreview = true;
 

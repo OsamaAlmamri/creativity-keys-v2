@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Models\ActivityLog;
 use App\Models\Review;
+use App\Models\Setting;
 use App\Models\User;
+use App\Support\SiteInfo;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -24,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(SiteInfo::class);
     }
 
     /**
@@ -44,6 +46,14 @@ class AppServiceProvider extends ServiceProvider
             'token' => $token,
             'email' => $user->getEmailForPasswordReset(),
         ]));
+
+        // Business details ($site) everywhere; the settings map for public pages a controller didn't prepare (error pages).
+        View::share('site', $this->app->make(SiteInfo::class));
+        View::composer('layouts.app', function ($view) {
+            if (! array_key_exists('settings', $view->getData())) {
+                $view->with('settings', Setting::allCached());
+            }
+        });
 
         View::composer('partials.seo', function ($view) {
             if (! isset($view->averageRating) || ! isset($view->reviewCount)) {
