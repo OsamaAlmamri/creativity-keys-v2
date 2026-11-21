@@ -62,7 +62,7 @@ class AdminAuthAndDashboardTest extends TestCase
 
         $response = $this->actingAs($admin)->get(route('admin.dashboard'));
         $response->assertStatus(200);
-        $response->assertSee('لوحة التحكم الرئيسية');
+        $response->assertSee('نظرة عامة');
 
         $usersResponse = $this->actingAs($admin)->get(route('admin.users.index'));
         $usersResponse->assertStatus(200);

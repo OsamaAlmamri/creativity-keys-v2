@@ -55,4 +55,15 @@ class AdminDashboardStatsTest extends TestCase
         $this->get(route('admin.dashboard'))->assertSee('آخر النشاطات')->assertSee('مقال في السجل');
         $this->actingAs($manager)->get(route('admin.dashboard'))->assertDontSee('آخر النشاطات');
     }
+
+    public function test_requests_trend_compares_with_the_previous_30_days(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        ContactMessage::factory()->count(3)->create(['created_at' => now()->subDays(5)]);
+        ContactMessage::factory()->count(2)->create(['created_at' => now()->subDays(40)]);
+
+        $this->actingAs($admin)->get(route('admin.dashboard'))
+            ->assertViewHas('stats', fn (array $stats) => $stats['messages_last_30'] === 3 && $stats['messages_trend'] === 50)
+            ->assertSee('زيادة 50%');
+    }
 }

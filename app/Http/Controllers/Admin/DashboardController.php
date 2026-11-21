@@ -24,7 +24,10 @@ class DashboardController extends Controller
         $messages = ContactMessage::toBase()->selectRaw(
             'count(*) as total,
              sum(case when is_read = 0 then 1 else 0 end) as unread,
-             sum(case when is_read = 0 and is_emergency = 1 then 1 else 0 end) as emergency_unread'
+             sum(case when is_read = 0 and is_emergency = 1 then 1 else 0 end) as emergency_unread,
+             sum(case when created_at >= ? then 1 else 0 end) as last_30,
+             sum(case when created_at >= ? and created_at < ? then 1 else 0 end) as previous_30',
+            [now()->subDays(30), now()->subDays(60), now()->subDays(30)]
         )->first();
 
         $reviews = Review::toBase()->selectRaw(
@@ -49,6 +52,8 @@ class DashboardController extends Controller
             'messages_count' => (int) $messages->total,
             'unread_messages' => (int) $messages->unread,
             'emergency_messages' => (int) $messages->emergency_unread,
+            'messages_last_30' => (int) $messages->last_30,
+            'messages_trend' => $this->trend((int) $messages->last_30, (int) $messages->previous_30),
             'articles_live' => (int) $articles->live,
             'articles_scheduled' => (int) $articles->scheduled,
             'articles_drafts' => (int) $articles->drafts,
@@ -87,5 +92,17 @@ class DashboardController extends Controller
                 'count' => (int) ($counts[$day->toDateString()] ?? 0),
             ];
         });
+    }
+
+    /**
+     * Percentage change against the previous period (null when there is no baseline).
+     */
+    private function trend(int $current, int $previous): ?int
+    {
+        if ($previous === 0) {
+            return null;
+        }
+
+        return (int) round((($current - $previous) / $previous) * 100);
     }
 }
