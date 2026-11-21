@@ -330,6 +330,103 @@ Alpine.data('tabbedForm', (initialTab, state = {}) => ({
     },
 }));
 
+/* ------------------------------------------------------------------ */
+/* Settings page tabs with shareable URLs (/admin/settings/{tab}) and   */
+/* browser back/forward support.                                       */
+/* ------------------------------------------------------------------ */
+Alpine.data('settingsTabs', (initialTab, baseUrl) => ({
+    tab: initialTab,
+
+    init() {
+        window.history.replaceState({ tab: this.tab }, '', window.location.href);
+        window.addEventListener('popstate', (event) => {
+            if (event.state?.tab) this.tab = event.state.tab;
+        });
+    },
+
+    select(tab, link = null) {
+        if (tab === this.tab) return;
+        this.tab = tab;
+        window.history.pushState({ tab }, '', `${baseUrl}/${tab}`);
+        link?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    },
+}));
+
+/* ------------------------------------------------------------------ */
+/* Image setting (logo, favicon, share image): file upload or URL with */
+/* live preview and a "remove" flag posted to the server.              */
+/* ------------------------------------------------------------------ */
+Alpine.data('imageSetting', (initial = '', fallback = '') => ({
+    preview: initial || fallback,
+    url: initial,
+    removed: false,
+
+    get hasImage() {
+        return Boolean(this.preview) && this.preview !== fallback;
+    },
+
+    pickFile(event) {
+        const [file] = event.target.files ?? [];
+        if (!file) return;
+        if (this.preview?.startsWith('blob:')) URL.revokeObjectURL(this.preview);
+        this.preview = URL.createObjectURL(file);
+        this.removed = false;
+    },
+
+    useUrl() {
+        const value = this.url.trim();
+        if (value.length > 5) {
+            this.preview = value;
+            this.removed = false;
+        }
+    },
+
+    clear() {
+        if (this.preview?.startsWith('blob:')) URL.revokeObjectURL(this.preview);
+        this.preview = fallback;
+        this.url = '';
+        this.removed = true;
+        if (this.$refs.file) this.$refs.file.value = '';
+    },
+}));
+
+/* ------------------------------------------------------------------ */
+/* Map tools for the location settings tab                             */
+/* ------------------------------------------------------------------ */
+Alpine.data('mapTools', ({ latitude = '', longitude = '', embed = '', directions = '' } = {}) => ({
+    latitude,
+    longitude,
+    embed,
+    directions,
+
+    get previewUrl() {
+        if (this.directions.trim()) return this.directions.trim();
+        if (this.latitude.trim() && this.longitude.trim()) {
+            return `https://www.google.com/maps/dir/?api=1&destination=${this.latitude.trim()},${this.longitude.trim()}`;
+        }
+        return null;
+    },
+
+    extractFromEmbed() {
+        const match = this.embed.match(/!2d([0-9.-]+)!3d([0-9.-]+)/);
+        if (!match) {
+            window.adminToast('لم يتم العثور على إحداثيات داخل رابط التضمين. يمكنك إدخال خطوط الطول والعرض يدوياً.', 'error');
+            return;
+        }
+        [, this.longitude, this.latitude] = match;
+        window.adminToast(`تم استخراج الإحداثيات: ${this.latitude}, ${this.longitude}`);
+    },
+
+    generateDirections() {
+        if (!this.latitude.trim() || !this.longitude.trim()) {
+            window.adminToast('يرجى كتابة خط العرض وخط الطول أولاً لتوليد الرابط.', 'error');
+            return;
+        }
+        this.directions = `https://www.google.com/maps/dir/?api=1&destination=${this.latitude.trim()},${this.longitude.trim()}`;
+        window.adminToast('تم توليد رابط الملاحة والاتجاهات بنجاح.');
+    },
+}));
+
 Alpine.start();
 
 /* ------------------------------------------------------------------ */

@@ -202,6 +202,17 @@ class AdminBugFixesTest extends TestCase
         $this->assertFalse($message->fresh()->is_read);
     }
 
+    public function test_stats_settings_form_keeps_google_reviews_subtitle(): void
+    {
+        Setting::set('google_reviews_subtitle', 'بناءً على 200 تقييم');
+
+        // The stats tab must render the field, otherwise saving the tab blanks the setting.
+        $this->actingAs($this->admin)
+            ->get(route('admin.settings.index', ['tab' => 'stats']))
+            ->assertSee('name="google_reviews_subtitle"', false)
+            ->assertSee('value="بناءً على 200 تقييم"', false);
+    }
+
     public function test_setting_default_value_is_not_cached(): void
     {
         $this->assertSame('أولى', Setting::get('missing_key', 'أولى'));
