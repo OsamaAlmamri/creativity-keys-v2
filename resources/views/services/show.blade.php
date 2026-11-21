@@ -295,6 +295,12 @@
                     </div>
                 @endif
 
+                <a href="{{ route('home', ['service' => $service->slug]) }}#contact"
+                    class="flex w-full items-center justify-center gap-2 rounded-full border border-line bg-surface px-6 py-3.5 text-sm font-bold text-ink transition-colors hover:border-brand hover:text-accent">
+                    <x-icon name="send" class="w-4 h-4" />
+                    <span>اطلب هذه الخدمة عبر النموذج</span>
+                </a>
+
                 <!-- Coverage Areas Widget Matching Competitor Design -->
                 <div class="glass-panel rounded-card p-6 space-y-4 shadow-sm">
                     <h3 class="text-base font-bold text-ink flex items-center gap-2">

@@ -1,4 +1,5 @@
 import { initBackToTop } from './public/back-to-top';
+import { initContactForm } from './public/contact-form';
 import { initGallery } from './public/gallery';
 import { initMobileMenu } from './public/mobile-menu';
 import { initScrollspy } from './public/scrollspy';
@@ -9,3 +10,4 @@ initScrollspy();
 initBackToTop();
 initGallery();
 initToast();
+initContactForm();

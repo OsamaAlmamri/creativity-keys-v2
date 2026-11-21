@@ -1,3 +1,7 @@
+@php
+    // ?service=<slug> (from a service page) preselects that service in the form.
+    $preselectedService = $services->firstWhere('slug', request('service'))?->title;
+@endphp
 <section id="contact" class="py-24 contact-section px-5 sm:px-8 border-t border-line relative">
     <div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
 
@@ -70,7 +74,8 @@
         <div class="glass-panel rounded-card p-6 sm:p-8 shadow-md">
 
             @if($errors->any())
-                <div class="mb-6 p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-sm">
+                <div id="contact-errors" role="alert" tabindex="-1" data-form-errors
+                    class="mb-6 p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-sm focus:outline-none">
                     <div class="font-bold mb-1">يرجى مراجعة وتصحيح الحقول التالية:</div>
                     <ul class="list-disc list-inside space-y-1">
                         @foreach($errors->all() as $err)
@@ -80,7 +85,7 @@
                 </div>
             @endif
 
-            <form action="{{ route('contact.store') }}" method="POST" class="space-y-4">
+            <form action="{{ route('contact.store') }}" method="POST" class="space-y-4" data-contact-form>
                 @csrf
 
                 <!-- Honeypot: hidden from humans, bots that fill it are silently ignored -->
@@ -102,8 +107,11 @@
                             value="{{ old('name') }}"
                             required
                             placeholder="اسمك الكريم"
-                            class="w-full rounded-full border border-line-strong bg-surface/70 px-5 py-3 text-ink placeholder:text-ink-subtle focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400/30 text-sm"
+                            autocomplete="name"
+                            @error('name') aria-invalid="true" aria-describedby="name-error" @enderror
+                            @class(['rounded-full px-5 py-3 w-full border bg-surface/70 text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand text-sm', 'border-red-500' => $errors->has('name'), 'border-line-strong' => ! $errors->has('name')])
                         >
+                        <x-field-error name="name" />
                     </div>
 
                     <!-- Phone -->
@@ -119,8 +127,11 @@
                             required
                             dir="ltr"
                             placeholder="05XXXXXXXX"
-                            class="w-full rounded-full border border-line-strong bg-surface/70 px-5 py-3 text-ink placeholder:text-ink-subtle focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400/30 text-sm text-start tabular-nums"
+                            autocomplete="tel" inputmode="tel"
+                            @error('phone') aria-invalid="true" aria-describedby="phone-error" @enderror
+                            @class(['rounded-full px-5 py-3 text-start tabular-nums w-full border bg-surface/70 text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand text-sm', 'border-red-500' => $errors->has('phone'), 'border-line-strong' => ! $errors->has('phone')])
                         >
+                        <x-field-error name="phone" />
                     </div>
                 </div>
 
@@ -133,11 +144,11 @@
                         <select
                             id="service_needed"
                             name="service_needed"
-                            class="w-full rounded-full border border-line-strong bg-surface/70 px-5 py-3 text-ink focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400/30 text-sm"
+                            @class(['rounded-full px-5 py-3 w-full border bg-surface/70 text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand text-sm', 'border-red-500' => $errors->has('service_needed'), 'border-line-strong' => ! $errors->has('service_needed')])
                         >
                             <option value="">اختر الخدمة المطلوبة...</option>
                             @foreach($services as $svc)
-                                <option value="{{ $svc->title }}" {{ old('service_needed') === $svc->title ? 'selected' : '' }}>
+                                <option value="{{ $svc->title }}" @selected(old('service_needed', $preselectedService) === $svc->title)>
                                     {{ $svc->title }}
                                 </option>
                             @endforeach
@@ -156,25 +167,25 @@
                             name="city_district"
                             value="{{ old('city_district') }}"
                             placeholder="مثال: حي الروضة / الشاطئ / أبحر"
-                            class="w-full rounded-full border border-line-strong bg-surface/70 px-5 py-3 text-ink placeholder:text-ink-subtle focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400/30 text-sm"
+                            @class(['rounded-full px-5 py-3 w-full border bg-surface/70 text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand text-sm', 'border-red-500' => $errors->has('city_district'), 'border-line-strong' => ! $errors->has('city_district')])
                         >
                     </div>
                 </div>
 
-                <!-- Emergency checkbox -->
-                <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center gap-3">
+                <!-- Emergency checkbox (the whole box is clickable) -->
+                <label for="is_emergency" class="flex cursor-pointer items-center gap-3 rounded-2xl border border-amber-500/20 bg-amber-500/10 p-3.5">
                     <input
                         type="checkbox"
                         id="is_emergency"
                         name="is_emergency"
                         value="1"
-                        {{ old('is_emergency') ? 'checked' : '' }}
-                        class="w-4 h-4 rounded border-line-strong text-amber-500 focus:ring-amber-400"
+                        @checked(old('is_emergency'))
+                        class="h-5 w-5 shrink-0 rounded border-line-strong text-amber-500 focus:ring-amber-400"
                     >
-                    <label for="is_emergency" class="text-xs sm:text-sm font-semibold text-ink cursor-pointer">
+                    <span class="text-xs font-semibold text-ink sm:text-sm">
                         حالة طوارئ مستعجلة (عالق خارج السيارة / المنزل وأحتاج فني بأسرع وقت)
-                    </label>
-                </div>
+                    </span>
+                </label>
 
                 <!-- Message Body -->
                 <div>
@@ -187,17 +198,24 @@
                         rows="3"
                         required
                         placeholder="اكتب نوع السيارة والموديل أو تفاصيل طلبك بدقة..."
-                        class="w-full rounded-3xl border border-line-strong bg-surface/70 p-4 text-ink placeholder:text-ink-subtle focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400/30 text-sm leading-relaxed"
+                        @error('message') aria-invalid="true" aria-describedby="message-error" @enderror
+                        @class(['rounded-3xl p-4 leading-relaxed w-full border bg-surface/70 text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand text-sm', 'border-red-500' => $errors->has('message'), 'border-line-strong' => ! $errors->has('message')])
                     >{{ old('message') }}</textarea>
+                    <x-field-error name="message" />
                 </div>
 
                 <!-- Submit Button -->
                 <button
                     type="submit"
-                    class="w-full min-h-12 py-3 px-8 rounded-full bg-brand-primary hover:brightness-105 text-on-brand font-bold text-sm sm:text-base shadow-brand transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer"
+                    data-submit
+                    class="w-full min-h-12 py-3 px-8 rounded-full bg-brand-primary hover:brightness-105 text-on-brand font-bold text-sm sm:text-base shadow-brand transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-wait disabled:opacity-75"
                 >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                    <span>إرسال الطلب</span>
+                    <x-icon name="send" class="w-4 h-4" data-submit-icon />
+                    <svg class="hidden w-4 h-4 animate-spin" data-submit-spinner fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                    </svg>
+                    <span data-submit-label>إرسال الطلب</span>
                 </button>
             </form>
 

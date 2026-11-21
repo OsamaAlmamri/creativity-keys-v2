@@ -43,9 +43,15 @@ class ContactController extends Controller
      */
     protected function validateMessage(Request $request): array
     {
+        // "055 123 4567", "055-123-4567" and Arabic-Indic digits are all fine; store them as plain digits.
+        if ($request->filled('phone')) {
+            $request->merge(['phone' => static::normalisePhone((string) $request->input('phone'))]);
+        }
+
         return $request->validate([
             'name' => 'required|string|max:100',
-            'phone' => 'required|string|max:20',
+            // A Saudi mobile (05XXXXXXXX, 5XXXXXXXX, +9665..., 009665...) or another international number.
+            'phone' => ['required', 'string', 'max:20', 'regex:/^(?:(?:\+|00)966|0)?5\d{8}$|^(?:\+|00)[1-9]\d{7,14}$/'],
             'service_needed' => 'nullable|string|max:150',
             'city_district' => 'nullable|string|max:100',
             'is_emergency' => 'nullable|boolean',
@@ -53,8 +59,16 @@ class ContactController extends Controller
         ], [
             'name.required' => 'يرجى إدخال الاسم الكريم',
             'phone.required' => 'يرجى إدخال رقم الجوال للتواصل السريع',
+            'phone.regex' => 'يرجى إدخال رقم جوال صحيح، مثل 05XXXXXXXX',
             'message.required' => 'يرجى كتابة تفاصيل طلبك أو مشكلتك',
         ]);
+    }
+
+    public static function normalisePhone(string $phone): string
+    {
+        $phone = strtr($phone, ['٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9']);
+
+        return preg_replace('/[^\d+]/', '', $phone);
     }
 
     protected function successResponse(Request $request): RedirectResponse|JsonResponse
