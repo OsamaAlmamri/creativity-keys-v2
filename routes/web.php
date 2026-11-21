@@ -75,7 +75,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // إدارة الخدمات وأصنافها
         Route::resource('service-categories', ServiceCategoryController::class)->except(['show'])->names('service-categories');
-        Route::resource('services', AdminServiceController::class)->names('services');
+        Route::resource('services', AdminServiceController::class)->except(['show'])->names('services');
 
         // إدارة المقالات والنصائح
         Route::resource('articles', AdminArticleController::class)->except(['show'])->names('articles');

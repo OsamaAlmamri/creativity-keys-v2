@@ -37,6 +37,15 @@ class AdminBugFixesTest extends TestCase
         ], $overrides);
     }
 
+    public function test_services_show_route_is_not_registered(): void
+    {
+        $service = Service::factory()->create();
+
+        $this->actingAs($this->admin)
+            ->get('/admin/services/'.$service->id)
+            ->assertMethodNotAllowed();
+    }
+
     public function test_admin_can_clear_optional_service_fields(): void
     {
         $service = Service::factory()->create([
