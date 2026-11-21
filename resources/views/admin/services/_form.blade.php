@@ -6,6 +6,9 @@
     $steps = old('steps', $isEdit && is_array($service->steps) ? $service->steps : []);
 @endphp
 
+{{-- يخبر الخادم أن صفوف المكررات أُرسلت، حتى يُعتبر حذف جميع الصفوف تفريغاً مقصوداً --}}
+<input type="hidden" name="repeaters_submitted" value="1">
+
 <!-- Navigation Tabs -->
 <div class="flex items-center gap-2 border-b border-slate-800 pb-4 overflow-x-auto admin-scrollbar mb-6">
     <button type="button" onclick="switchServiceTab('basic')" id="tab-btn-basic"

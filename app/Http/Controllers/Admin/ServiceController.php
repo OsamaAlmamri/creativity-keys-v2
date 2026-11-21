@@ -11,6 +11,7 @@ use App\Models\ServicePricingTier;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ServiceController extends Controller
@@ -60,103 +61,28 @@ class ServiceController extends Controller
             'faqs' => 'nullable|array',
         ]);
 
-        $featuresArray = [];
-        if (! empty($validated['features'])) {
-            $featuresArray = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n|,/', $validated['features']))));
-        }
+        DB::transaction(function () use ($request, $validated) {
+            $service = new Service;
+            $service->slug = ! empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['title']).'-'.Str::random(4);
+            $service->icon = 'key';
+            $service->is_active = $request->boolean('is_active', true);
 
-        // Clean steps array
-        $stepsArray = [];
-        if ($request->has('steps') && is_array($request->input('steps'))) {
-            $idx = 1;
-            foreach ($request->input('steps') as $stepItem) {
-                if (! empty($stepItem['title'])) {
-                    $stepsArray[] = [
-                        'step' => $idx++,
-                        'title' => trim($stepItem['title']),
-                        'desc' => trim($stepItem['desc'] ?? ''),
-                    ];
-                }
-            }
-        }
+            $this->fillService($service, $request, $validated);
+            $service->save();
 
-        $service = new Service;
-        $service->category_id = $validated['category_id'] ?? null;
-        $service->title = $validated['title'];
-        $service->slug = ! empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['title']).'-'.Str::random(4);
-        $service->icon = $validated['icon'] ?? 'key';
-        $service->badge = $validated['badge'] ?? null;
-        $service->hero_subtitle = $validated['hero_subtitle'] ?? null;
-        $service->short_description = $validated['short_description'];
-        $service->full_description = $validated['full_description'] ?? null;
-        $service->overview_title = $validated['overview_title'] ?? null;
-        $service->overview_content = $validated['overview_content'] ?? null;
-        $service->features_title = $validated['features_title'] ?? null;
-        $service->process_title = $validated['process_title'] ?? null;
-        $service->pricing_title = $validated['pricing_title'] ?? null;
-        $service->pricing_note = $validated['pricing_note'] ?? null;
-        $service->price_starting_at = $validated['price_starting_at'] ?? null;
-        $service->features = $featuresArray;
-        $service->steps = ! empty($stepsArray) ? $stepsArray : null;
-        $service->meta_title = $validated['meta_title'] ?? null;
-        $service->meta_description = $validated['meta_description'] ?? null;
-        $service->meta_keywords = $validated['meta_keywords'] ?? null;
-        $service->is_emergency = $request->boolean('is_emergency');
-        $service->is_active = $request->boolean('is_active', true);
-        $service->sort_order = (int) ($validated['sort_order'] ?? 0);
-        $service->save();
-
-        // Sync Sub-Features
-        if ($request->has('sub_features') && is_array($request->input('sub_features'))) {
-            foreach ($request->input('sub_features') as $order => $f) {
-                if (! empty($f['title'])) {
-                    ServiceFeature::create([
-                        'service_id' => $service->id,
-                        'title' => trim($f['title']),
-                        'description' => trim($f['description'] ?? ''),
-                        'icon' => $f['icon'] ?? 'sparkles',
-                        'badge' => $f['badge'] ?? null,
-                        'sort_order' => $order + 1,
-                    ]);
-                }
-            }
-        }
-
-        // Sync Pricing Tiers
-        if ($request->has('pricing_tiers') && is_array($request->input('pricing_tiers'))) {
-            foreach ($request->input('pricing_tiers') as $order => $p) {
-                if (! empty($p['name'])) {
-                    ServicePricingTier::create([
-                        'service_id' => $service->id,
-                        'name' => trim($p['name']),
-                        'price' => trim($p['price'] ?? ''),
-                        'note' => $p['note'] ?? null,
-                        'sort_order' => $order + 1,
-                    ]);
-                }
-            }
-        }
-
-        // Sync FAQs
-        if ($request->has('faqs') && is_array($request->input('faqs'))) {
-            foreach ($request->input('faqs') as $order => $q) {
-                if (! empty($q['question']) && ! empty($q['answer'])) {
-                    ServiceFaq::create([
-                        'service_id' => $service->id,
-                        'question' => trim($q['question']),
-                        'answer' => trim($q['answer']),
-                        'sort_order' => $order + 1,
-                    ]);
-                }
-            }
-        }
+            $this->syncChildren($service, $request);
+        });
 
         return redirect()->route('admin.services.index')->with('success', 'تمت إضافة الخدمة بنجاح.');
     }
 
     public function edit(Service $service): View
     {
-        $categories = ServiceCategory::where('is_active', true)->orderBy('sort_order')->get();
+        // نضمّن الصنف الحالي حتى لو كان معطلاً حتى لا يُفقد عند الحفظ
+        $categories = ServiceCategory::where('is_active', true)
+            ->when($service->category_id, fn ($query) => $query->orWhere('id', $service->category_id))
+            ->orderBy('sort_order')
+            ->get();
         $service->load(['featuresList', 'faqs', 'pricingTiers']);
 
         return view('admin.services.edit', compact('service', 'categories'));
@@ -193,100 +119,17 @@ class ServiceController extends Controller
             'faqs' => 'nullable|array',
         ]);
 
-        $featuresArray = [];
-        if (! empty($validated['features'])) {
-            $featuresArray = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n|,/', $validated['features']))));
-        }
-
-        // Clean steps array if passed
-        if ($request->has('steps') && is_array($request->input('steps'))) {
-            $stepsArray = [];
-            $idx = 1;
-            foreach ($request->input('steps') as $stepItem) {
-                if (! empty($stepItem['title'])) {
-                    $stepsArray[] = [
-                        'step' => $idx++,
-                        'title' => trim($stepItem['title']),
-                        'desc' => trim($stepItem['desc'] ?? ''),
-                    ];
-                }
+        DB::transaction(function () use ($request, $validated, $service) {
+            if (! empty($validated['slug'])) {
+                $service->slug = Str::slug($validated['slug']);
             }
-            $service->steps = $stepsArray;
-        }
+            $service->is_active = $request->boolean('is_active');
 
-        $service->category_id = $validated['category_id'] ?? null;
-        $service->title = $validated['title'];
-        if (! empty($validated['slug'])) {
-            $service->slug = Str::slug($validated['slug']);
-        }
-        $service->icon = $validated['icon'] ?? $service->icon;
-        $service->badge = $validated['badge'] ?? $service->badge;
-        $service->hero_subtitle = $validated['hero_subtitle'] ?? $service->hero_subtitle;
-        $service->short_description = $validated['short_description'];
-        $service->full_description = $validated['full_description'] ?? null;
-        $service->overview_title = $validated['overview_title'] ?? $service->overview_title;
-        $service->overview_content = $validated['overview_content'] ?? $service->overview_content;
-        $service->features_title = $validated['features_title'] ?? $service->features_title;
-        $service->process_title = $validated['process_title'] ?? $service->process_title;
-        $service->pricing_title = $validated['pricing_title'] ?? $service->pricing_title;
-        $service->pricing_note = $validated['pricing_note'] ?? $service->pricing_note;
-        $service->price_starting_at = $validated['price_starting_at'] ?? null;
-        $service->features = $featuresArray;
-        $service->meta_title = $validated['meta_title'] ?? $service->meta_title;
-        $service->meta_description = $validated['meta_description'] ?? $service->meta_description;
-        $service->meta_keywords = $validated['meta_keywords'] ?? $service->meta_keywords;
-        $service->is_emergency = $request->boolean('is_emergency');
-        $service->is_active = $request->boolean('is_active');
-        $service->sort_order = (int) ($validated['sort_order'] ?? 0);
-        $service->save();
+            $this->fillService($service, $request, $validated);
+            $service->save();
 
-        // Sync Sub-Features if present in request
-        if ($request->has('sub_features') && is_array($request->input('sub_features'))) {
-            $service->featuresList()->delete();
-            foreach ($request->input('sub_features') as $order => $f) {
-                if (! empty($f['title'])) {
-                    ServiceFeature::create([
-                        'service_id' => $service->id,
-                        'title' => trim($f['title']),
-                        'description' => trim($f['description'] ?? ''),
-                        'icon' => $f['icon'] ?? 'sparkles',
-                        'badge' => $f['badge'] ?? null,
-                        'sort_order' => $order + 1,
-                    ]);
-                }
-            }
-        }
-
-        // Sync Pricing Tiers if present in request
-        if ($request->has('pricing_tiers') && is_array($request->input('pricing_tiers'))) {
-            $service->pricingTiers()->delete();
-            foreach ($request->input('pricing_tiers') as $order => $p) {
-                if (! empty($p['name'])) {
-                    ServicePricingTier::create([
-                        'service_id' => $service->id,
-                        'name' => trim($p['name']),
-                        'price' => trim($p['price'] ?? ''),
-                        'note' => $p['note'] ?? null,
-                        'sort_order' => $order + 1,
-                    ]);
-                }
-            }
-        }
-
-        // Sync FAQs if present in request
-        if ($request->has('faqs') && is_array($request->input('faqs'))) {
-            $service->faqs()->delete();
-            foreach ($request->input('faqs') as $order => $q) {
-                if (! empty($q['question']) && ! empty($q['answer'])) {
-                    ServiceFaq::create([
-                        'service_id' => $service->id,
-                        'question' => trim($q['question']),
-                        'answer' => trim($q['answer']),
-                        'sort_order' => $order + 1,
-                    ]);
-                }
-            }
-        }
+            $this->syncChildren($service, $request);
+        });
 
         return redirect()->route('admin.services.index')->with('success', 'تم تحديث بيانات الخدمة بنجاح.');
     }
@@ -296,5 +139,152 @@ class ServiceController extends Controller
         $service->delete();
 
         return redirect()->route('admin.services.index')->with('success', 'تم حذف الخدمة بنجاح.');
+    }
+
+    /**
+     * الحقول النصية الاختيارية: تُحدَّث فقط إذا وردت في الطلب، ويمكن تفريغها بإرسال قيمة فارغة.
+     */
+    private const OPTIONAL_FIELDS = [
+        'category_id',
+        'icon',
+        'badge',
+        'hero_subtitle',
+        'full_description',
+        'overview_title',
+        'overview_content',
+        'features_title',
+        'process_title',
+        'pricing_title',
+        'pricing_note',
+        'price_starting_at',
+        'meta_title',
+        'meta_description',
+        'meta_keywords',
+    ];
+
+    /**
+     * تعبئة الحقول الأساسية للخدمة من الطلب.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    private function fillService(Service $service, Request $request, array $validated): void
+    {
+        $service->title = $validated['title'];
+        $service->short_description = $validated['short_description'];
+
+        foreach (self::OPTIONAL_FIELDS as $field) {
+            if ($request->exists($field)) {
+                $service->{$field} = $validated[$field] ?? null;
+            }
+        }
+
+        if (blank($service->icon)) {
+            $service->icon = 'key';
+        }
+
+        if ($request->exists('features') || ! $service->exists) {
+            $service->features = $this->parseFeatures($validated['features'] ?? null);
+        }
+
+        if ($this->shouldSync($request, 'steps')) {
+            $steps = $this->parseSteps($request->input('steps', []));
+            $service->steps = $steps !== [] ? $steps : null;
+        }
+
+        $service->is_emergency = $request->boolean('is_emergency');
+        $service->sort_order = (int) ($validated['sort_order'] ?? 0);
+    }
+
+    /**
+     * مزامنة الجداول الفرعية (البطاقات، الأسعار، الأسئلة الشائعة).
+     */
+    private function syncChildren(Service $service, Request $request): void
+    {
+        if ($this->shouldSync($request, 'sub_features')) {
+            $service->featuresList()->delete();
+            foreach (array_values($request->input('sub_features', [])) as $order => $feature) {
+                if (! empty($feature['title'])) {
+                    ServiceFeature::create([
+                        'service_id' => $service->id,
+                        'title' => trim($feature['title']),
+                        'description' => trim($feature['description'] ?? ''),
+                        'icon' => $feature['icon'] ?? 'sparkles',
+                        'badge' => $feature['badge'] ?? null,
+                        'sort_order' => $order + 1,
+                    ]);
+                }
+            }
+        }
+
+        if ($this->shouldSync($request, 'pricing_tiers')) {
+            $service->pricingTiers()->delete();
+            foreach (array_values($request->input('pricing_tiers', [])) as $order => $tier) {
+                if (! empty($tier['name'])) {
+                    ServicePricingTier::create([
+                        'service_id' => $service->id,
+                        'name' => trim($tier['name']),
+                        'price' => trim($tier['price'] ?? ''),
+                        'note' => $tier['note'] ?? null,
+                        'sort_order' => $order + 1,
+                    ]);
+                }
+            }
+        }
+
+        if ($this->shouldSync($request, 'faqs')) {
+            $service->faqs()->delete();
+            foreach (array_values($request->input('faqs', [])) as $order => $faq) {
+                if (! empty($faq['question']) && ! empty($faq['answer'])) {
+                    ServiceFaq::create([
+                        'service_id' => $service->id,
+                        'question' => trim($faq['question']),
+                        'answer' => trim($faq['answer']),
+                        'sort_order' => $order + 1,
+                    ]);
+                }
+            }
+        }
+    }
+
+    /**
+     * يُزامَن المكرر إذا أُرسلت صفوفه، أو إذا أرسل النموذج علامة المكررات
+     * (أي أن المستخدم حذف جميع الصفوف عمداً).
+     */
+    private function shouldSync(Request $request, string $key): bool
+    {
+        return is_array($request->input($key)) || $request->boolean('repeaters_submitted');
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function parseFeatures(?string $features): array
+    {
+        if (blank($features)) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n|,/', $features))));
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $steps
+     * @return list<array{step: int, title: string, desc: string}>
+     */
+    private function parseSteps(array $steps): array
+    {
+        $parsed = [];
+
+        foreach ($steps as $step) {
+            if (! empty($step['title'])) {
+                $parsed[] = [
+                    'step' => count($parsed) + 1,
+                    'title' => trim($step['title']),
+                    'desc' => trim($step['desc'] ?? ''),
+                ];
+            }
+        }
+
+        return $parsed;
     }
 }

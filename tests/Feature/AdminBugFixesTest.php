@@ -1,0 +1,108 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Review;
+use App\Models\Service;
+use App\Models\ServiceCategory;
+use App\Models\ServiceFaq;
+use App\Models\Setting;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AdminBugFixesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function servicePayload(array $overrides = []): array
+    {
+        return array_merge([
+            'title' => 'نسخ مفاتيح السيارات',
+            'short_description' => 'نسخ وبرمجة مفاتيح جميع السيارات',
+            'is_active' => 1,
+            'repeaters_submitted' => 1,
+        ], $overrides);
+    }
+
+    public function test_admin_can_clear_optional_service_fields(): void
+    {
+        $service = Service::factory()->create([
+            'badge' => 'الأكثر طلباً',
+            'meta_title' => 'عنوان قديم',
+            'pricing_note' => 'ملاحظة قديمة',
+        ]);
+
+        $this->actingAs($this->admin)->put(route('admin.services.update', $service), $this->servicePayload([
+            'badge' => '',
+            'meta_title' => '',
+            'pricing_note' => '',
+        ]))->assertRedirect(route('admin.services.index'));
+
+        $service->refresh();
+        $this->assertNull($service->badge);
+        $this->assertNull($service->meta_title);
+        $this->assertNull($service->pricing_note);
+    }
+
+    public function test_fields_missing_from_the_request_are_preserved(): void
+    {
+        $service = Service::factory()->create(['full_description' => 'وصف تفصيلي يجب ألا يُحذف']);
+
+        $this->actingAs($this->admin)->put(route('admin.services.update', $service), $this->servicePayload());
+
+        $this->assertSame('وصف تفصيلي يجب ألا يُحذف', $service->fresh()->full_description);
+    }
+
+    public function test_removing_all_repeater_rows_clears_them(): void
+    {
+        $service = Service::factory()->create();
+        ServiceFaq::create(['service_id' => $service->id, 'question' => 'سؤال؟', 'answer' => 'جواب', 'sort_order' => 1]);
+
+        $this->actingAs($this->admin)->put(route('admin.services.update', $service), $this->servicePayload());
+
+        $this->assertCount(0, $service->fresh()->faqs);
+    }
+
+    public function test_repeaters_are_kept_when_form_marker_is_absent(): void
+    {
+        $service = Service::factory()->create();
+        ServiceFaq::create(['service_id' => $service->id, 'question' => 'سؤال؟', 'answer' => 'جواب', 'sort_order' => 1]);
+
+        $payload = $this->servicePayload();
+        unset($payload['repeaters_submitted']);
+
+        $this->actingAs($this->admin)->put(route('admin.services.update', $service), $payload);
+
+        $this->assertCount(1, $service->fresh()->faqs);
+    }
+
+    public function test_inactive_category_is_listed_and_kept_when_editing_a_service(): void
+    {
+        $category = ServiceCategory::factory()->create(['name' => 'صنف موقوف مؤقتاً', 'is_active' => false]);
+        $service = Service::factory()->create(['category_id' => $category->id]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.services.edit', $service))
+            ->assertOk()
+            ->assertSee('صنف موقوف مؤقتاً');
+
+        $this->actingAs($this->admin)->put(route('admin.services.update', $service), $this->servicePayload([
+            'category_id' => $category->id,
+        ]));
+
+        $this->assertSame($category->id, $service->fresh()->category_id);
+    }
+}
