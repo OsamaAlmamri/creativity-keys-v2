@@ -41,6 +41,21 @@ class ArticleTest extends TestCase
         $response->assertDontSee('مقال مسودة مخفي');
     }
 
+    public function test_article_pagination_keeps_search_and_category(): void
+    {
+        Article::factory()->count(10)->create([
+            'title' => 'مفاتيح ذكية',
+            'category' => 'مفاتيح سيارات',
+            'is_published' => true,
+        ]);
+
+        $response = $this->get(route('articles.index', ['q' => 'مفاتيح', 'category' => 'مفاتيح سيارات']));
+
+        $response->assertOk();
+        $response->assertSee('page=2', false);
+        $this->assertMatchesRegularExpression('/href="[^"]*q=[^"]*page=2/', html_entity_decode($response->getContent()));
+    }
+
     public function test_public_article_details_page_loads_and_increments_views(): void
     {
         $article = Article::factory()->create([
