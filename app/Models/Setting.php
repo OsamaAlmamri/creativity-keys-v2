@@ -54,6 +54,20 @@ class Setting extends Model
     }
 
     /**
+     * Valid addresses from the notify_email setting (comma or newline separated).
+     *
+     * @return list<string>
+     */
+    public static function notificationEmails(): array
+    {
+        return collect(preg_split('/[\s,;]+/', (string) static::get('notify_email', '')))
+            ->filter(fn (string $email) => filter_var($email, FILTER_VALIDATE_EMAIL))
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /**
      * Get the dynamic directions link for Google Maps.
      */
     public static function getDirectionsUrl(): string

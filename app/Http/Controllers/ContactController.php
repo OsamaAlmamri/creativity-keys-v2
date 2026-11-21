@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\ContactMessage;
+use App\Models\Setting;
+use App\Notifications\NewContactMessage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 
 class ContactController extends Controller
 {
@@ -33,7 +36,9 @@ class ContactController extends Controller
 
         $validated['is_emergency'] = $request->boolean('is_emergency');
 
-        ContactMessage::create($validated);
+        $contactMessage = ContactMessage::create($validated);
+
+        $this->notifyShop($contactMessage);
 
         return $this->successResponse($request);
     }
@@ -49,5 +54,26 @@ class ContactController extends Controller
 
         return redirect()->to(url()->previous().'#contact')
             ->with('success', self::SUCCESS_MESSAGE);
+    }
+
+    /**
+     * Email the shop about the new request after the response is sent, so the
+     * visitor never waits on (or sees errors from) the mail server.
+     */
+    protected function notifyShop(ContactMessage $contactMessage): void
+    {
+        $recipients = Setting::notificationEmails();
+
+        if ($recipients === []) {
+            return;
+        }
+
+        dispatch(function () use ($recipients, $contactMessage) {
+            try {
+                Notification::route('mail', $recipients)->notify(new NewContactMessage($contactMessage));
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+        })->afterResponse();
     }
 }

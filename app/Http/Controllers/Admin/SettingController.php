@@ -242,6 +242,13 @@ class SettingController extends Controller
             'phone' => 'nullable|string|max:30',
             'whatsapp' => 'nullable|string|max:30',
             'email' => 'nullable|email|max:100',
+            'notify_email' => ['nullable', 'string', 'max:500', function (string $attribute, mixed $value, \Closure $fail) {
+                foreach (preg_split('/[\s,;]+/', (string) $value, -1, PREG_SPLIT_NO_EMPTY) as $address) {
+                    if (! filter_var($address, FILTER_VALIDATE_EMAIL)) {
+                        $fail("العنوان «{$address}» ليس بريداً إلكترونياً صحيحاً.");
+                    }
+                }
+            }],
         ], [
             'emergency_phone.required' => 'رقم خط الطوارئ السريع (24 ساعة) مطلوب.',
             'email.email' => 'يرجى إدخال بريد إلكتروني صحيح.',
@@ -251,6 +258,7 @@ class SettingController extends Controller
         Setting::set('phone', $request->input('phone') ?? '', 'contact', 'رقم الهاتف الرئيسي');
         Setting::set('whatsapp', $request->input('whatsapp') ?? '', 'contact', 'رقم الواتساب');
         Setting::set('email', $request->input('email') ?? '', 'contact', 'البريد الإلكتروني');
+        Setting::set('notify_email', trim((string) $request->input('notify_email')), 'contact', 'بريد استقبال إشعارات الطلبات');
 
         return redirect()->route('admin.settings.index', ['tab' => 'contact'])
             ->with('success', 'تم حفظ أرقام الاتصال وخطوط الطوارئ بنجاح.');

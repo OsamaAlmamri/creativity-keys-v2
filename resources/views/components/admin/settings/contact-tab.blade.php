@@ -16,5 +16,11 @@
         </div>
     </x-admin.card>
 
+    <x-admin.card title="إشعارات الطلبات الجديدة بالبريد" description="يصلك بريد فور إرسال أي عميل لنموذج التواصل، وبعنوان مميز لطلبات الطوارئ.">
+        <x-admin.form.textarea name="notify_email" label="البريد الإلكتروني لاستقبال الإشعارات" rows="2" dir="ltr"
+            :value="$s('notify_email')" placeholder="owner@example.com, manager@example.com"
+            hint="يمكن إدخال أكثر من بريد مفصولة بفاصلة. اتركه فارغاً لإيقاف الإشعارات. يتطلب ضبط إعدادات البريد (MAIL_*) على الخادم." />
+    </x-admin.card>
+
     <x-admin.settings.save-bar note="تحديث فوري لأرقام الاتصال وأزرار الاتصال السريع بالموقع." label="حفظ أرقام الاتصال والطوارئ" />
 </x-admin.settings.panel>
