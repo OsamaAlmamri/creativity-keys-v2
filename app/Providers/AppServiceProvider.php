@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Review;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -22,8 +23,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // الموقع ولوحة التحكم عربيان بالكامل: نعرض التواريخ النسبية بالعربية ("منذ أسبوعين")
-        // دون تغيير لغة التطبيق الافتراضية (رسائل التحقق مخصصة بالعربية في كل متحكم).
+        // الموقع ولوحة التحكم عربيان بالكامل: رسائل التحقق (lang/ar) والتواريخ النسبية والترقيم بالعربية.
+        App::setLocale('ar');
         Carbon::setLocale('ar');
 
         View::composer('partials.seo', function ($view) {
