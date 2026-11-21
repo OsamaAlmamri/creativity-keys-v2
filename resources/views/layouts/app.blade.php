@@ -62,155 +62,20 @@
     @endif
 
     @php
-        $isSticky = \App\Models\Setting::get('header_style', 'sticky') === 'sticky';
-        $allowVisitorToggle = (bool) \App\Models\Setting::get('theme_visitor_toggle', '1');
-        $showHeaderContactButtons = (bool) \App\Models\Setting::get('show_header_contact_buttons', '1');
+        // One menu for the header (desktop + mobile) and the footer. Sections are on the home page.
+        $navItems = [
+            ['label' => 'الرئيسية', 'href' => route('home').'#hero', 'section' => 'hero', 'desktop' => false],
+            ['label' => 'من نحن', 'href' => route('home').'#about', 'section' => 'about'],
+            ['label' => 'خدماتنا', 'href' => route('home').'#services', 'section' => 'services'],
+            ['label' => 'معرض الصور', 'href' => route('home').'#gallery', 'section' => 'gallery'],
+            ['label' => 'التقييمات', 'href' => route('home').'#reviews', 'section' => 'reviews'],
+            ['label' => 'المقالات', 'href' => route('articles.index'), 'active' => request()->routeIs('articles.*')],
+            ['label' => 'موقعنا', 'href' => route('home').'#location', 'section' => 'location'],
+            ['label' => 'تواصل معنا', 'href' => route('home').'#contact', 'section' => 'contact'],
+        ];
     @endphp
 
-    <!-- Main Navigation Bar -->
-    <header
-        class="{{ $isSticky ? 'sticky top-0' : 'relative' }} z-40 bg-surface/95 backdrop-blur-md border-b border-line transition-all duration-300 shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20 gap-4">
-                <!-- Brand Logo & Site Identity -->
-                <a href="{{ route('home') }}"
-                    class="flex items-center gap-3 transition-opacity hover:opacity-85 shrink-0 group">
-                    @if(!empty($settings['site_logo']))
-                        <x-site-logo :src="$settings['site_logo']" :alt="$settings['site_name'] ?? 'مفتاح الإبداع'" :size="44"
-                            class="h-11 w-11 rounded-xl object-contain bg-surface border border-line p-0.5 shadow-sm" />
-                    @endif
-                    <div class="flex flex-col items-start">
-                        <span
-                            class="text-xl sm:text-2xl font-black tracking-tight text-ink block leading-tight">
-                            {{ $settings['site_name'] ?? 'مفتاح الإبداع' }}
-                        </span>
-                        <span class="mt-0.5 text-[11px] font-bold text-accent block leading-none">
-                            - {{ $settings['site_tagline'] ?? 'لخدمات الأقفال والأمان' }} -
-                        </span>
-                    </div>
-                </a>
-
-                <!-- Desktop Navigation Links (Simplified & Clean) -->
-                <nav class="hidden lg:flex items-center gap-5 xl:gap-7 text-sm font-semibold">
-                    <x-nav-link :href="route('home') . '#hero'">الرئيسية</x-nav-link>
-                    <x-nav-link :href="route('home') . '#about'">من نحن</x-nav-link>
-                    <x-nav-link :href="route('home') . '#services'">خدماتنا</x-nav-link>
-                    <x-nav-link :href="route('home') . '#gallery'">معرض الصور</x-nav-link>
-                    <x-nav-link :href="route('home') . '#reviews'">التقييمات</x-nav-link>
-                    <x-nav-link :href="route('home') . '#location'">موقعنا</x-nav-link>
-                    <x-nav-link :href="route('home') . '#contact'">تواصل معنا</x-nav-link>
-                </nav>
-
-                <!-- Header Actions -->
-                <div class="hidden lg:flex items-center gap-3 shrink-0">
-                    <a href="{{ route('home') }}#contact"
-                        class="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-amber-600 hover:bg-amber-500 text-on-brand font-bold text-sm shadow-sm transition-all duration-300 hover:scale-[1.02]">
-                        اطلب الخدمة
-                    </a>
-
-                    @if($allowVisitorToggle)
-                        <button type="button" onclick="window.toggleSiteTheme()"
-                            class="w-10 h-10 rounded-full bg-surface-hover hover:bg-surface-hover text-ink/85 transition-colors border border-line-strong flex items-center justify-center cursor-pointer shadow-xs"
-                            aria-label="تبديل المظهر">
-                            <svg class="w-5 h-5 theme-icon-sun text-amber-500" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M12 3v1m0 16v1m9-9h-1M4 9h-1m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                            </svg>
-                            <svg class="w-5 h-5 theme-icon-moon text-blue-400" fill="none"
-                                stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                            </svg>
-                        </button>
-                    @endif
-
-                    @if($showHeaderContactButtons)
-                        <a href="{{ $site->whatsappUrl('مرحباً، أحتاج خدمة مفاتيح عاجلة') }}"
-                            target="_blank"
-                            class="inline-flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-500/10 hover:bg-emerald-600 hover:text-white dark:hover:bg-emerald-600 text-emerald-700 dark:text-emerald-400 font-bold text-xs px-3.5 py-2.5 rounded-full border border-emerald-200 dark:border-emerald-500/30 transition-all shadow-xs group">
-                            <svg class="w-4 h-4 fill-current text-emerald-600 dark:text-emerald-400 group-hover:text-white transition-colors"
-                                viewBox="0 0 24 24">
-                                <path
-                                    d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
-                            </svg>
-                            <span>واتساب</span>
-                        </a>
-
-                        <a href="{{ $site->telUrl() }}"
-                            class="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-on-brand font-black text-xs xl:text-sm px-4 py-2.5 rounded-full shadow-md shadow-amber-500/25 hover:scale-105 active:scale-95 transition-all">
-                            <span class="w-2 h-2 rounded-full bg-on-brand animate-ping motion-reduce:animate-none"></span>
-                            <span>اتصال طوارئ 24/7</span>
-                        </a>
-                    @endif
-                </div>
-
-                <!-- Mobile Menu Button -->
-                <div class="flex lg:hidden items-center gap-2">
-                    @if($allowVisitorToggle)
-                        <button type="button" onclick="window.toggleSiteTheme()"
-                            class="p-2.5 rounded-xl bg-surface-hover text-ink/85 hover:text-ink"
-                            aria-label="تبديل المظهر">
-                            <svg class="w-5 h-5 theme-icon-sun text-amber-500" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M12 3v1m0 16v1m9-9h-1M4 9h-1m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                            </svg>
-                            <svg class="w-5 h-5 theme-icon-moon text-blue-400" style="display: none;" fill="none"
-                                stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                            </svg>
-                        </button>
-                    @endif
-                    @if($showHeaderContactButtons)
-                        <a href="{{ $site->telUrl() }}"
-                            class="p-2.5 rounded-xl bg-amber-500 text-on-brand font-black">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                            </svg>
-                        </a>
-                    @endif
-                    <button type="button" id="mobile-menu-toggle"
-                        class="p-2.5 rounded-xl bg-surface-hover text-ink hover:text-ink"
-                        aria-label="القائمة">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 6h16M4 12h16m-7 6h7" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Mobile Menu Dropdown -->
-        <div id="mobile-menu"
-            class="hidden lg:hidden border-t border-line bg-surface/98 px-4 pt-3 pb-6 space-y-2">
-            <x-nav-link variant="mobile" :href="route('home') . '#hero'">الرئيسية</x-nav-link>
-            <x-nav-link variant="mobile" :href="route('home') . '#about'">من نحن</x-nav-link>
-            <x-nav-link variant="mobile" :href="route('home') . '#services'">خدماتنا</x-nav-link>
-            <x-nav-link variant="mobile" :href="route('home') . '#features'">لماذا تختارنا</x-nav-link>
-            <x-nav-link variant="mobile" :href="route('home') . '#gallery'">معرض الأعمال</x-nav-link>
-            <x-nav-link variant="mobile" :href="route('home') . '#reviews'">التقييمات</x-nav-link>
-            <x-nav-link variant="mobile" :href="route('articles.index')" :active="request()->routeIs('articles.*')"
-                :highlight="true">المقالات والنصائح</x-nav-link>
-            <x-nav-link variant="mobile" :href="route('home') . '#location'">موقعنا</x-nav-link>
-            <x-nav-link variant="mobile" :href="route('home') . '#contact'">اتصل بنا</x-nav-link>
-            @if($showHeaderContactButtons)
-                <div class="pt-4 flex flex-col gap-2">
-                    <a href="{{ $site->whatsappUrl() }}" target="_blank"
-                        class="w-full text-center py-3 bg-emerald-600 text-white rounded-xl font-bold flex items-center justify-center gap-2">
-                        محادثة واتساب سريعة
-                    </a>
-                    <a href="{{ $site->telUrl() }}"
-                        class="w-full text-center py-3 bg-amber-500 text-on-brand rounded-xl font-black flex items-center justify-center gap-2">
-                        اتصال طوارئ 24 ساعة
-                    </a>
-                </div>
-            @endif
-        </div>
-    </header>
+    @include('partials.site.header')
 
     <!-- Success Toast Notification -->
     @if(session('success'))
@@ -546,12 +411,6 @@
         </div>
     @endif
 
-    <script>
-        // Mobile menu toggle (moves to resources/js with the header rework).
-        document.getElementById('mobile-menu-toggle')?.addEventListener('click', function () {
-            document.getElementById('mobile-menu')?.classList.toggle('hidden');
-        });
-    </script>
 </body>
 
 </html>
