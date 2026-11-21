@@ -58,7 +58,7 @@ class GalleryController extends Controller
 
     public function update(Request $request, GalleryItem $gallery): RedirectResponse
     {
-        $validated = $request->validate([
+        $validated = $request->validateWithBag('edit', [
             'title' => 'required|string|max:190',
             'category' => 'required|string|max:100',
             'image_file' => 'nullable|image|max:5120',

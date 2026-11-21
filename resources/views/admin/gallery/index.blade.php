@@ -4,254 +4,161 @@
 
 @section('content')
 
+    @php
+        $categorySuggestions = collect($categories ?? [])
+            ->merge(['مفاتيح سيارات', 'أقفال ذكية', 'طوارئ وفتح أبواب', 'خزنات وتجوري', 'أجهزة ومعدات'])
+            ->filter()
+            ->unique();
+
+        $editPayload = fn ($item) => [
+            'action' => route('admin.gallery.update', $item),
+            'id' => $item->id,
+            'title' => $item->title,
+            'category' => $item->category,
+            'image_url' => $item->image_url,
+            'description' => $item->description ?? '',
+            'sort_order' => $item->sort_order,
+            'is_active' => (bool) $item->is_active,
+        ];
+
+        $reopenEdit = old('_bag') === 'edit' && old('_edit_id');
+        $reopenPayload = $reopenEdit ? [
+            'action' => route('admin.gallery.update', old('_edit_id')),
+            'id' => old('_edit_id'),
+            'title' => old('title', ''),
+            'category' => old('category', ''),
+            'image_url' => old('image_url', ''),
+            'description' => old('description', ''),
+            'sort_order' => old('sort_order', 0),
+            'is_active' => (bool) old('is_active'),
+        ] : [];
+    @endphp
+
     <div class="space-y-8">
 
-        <!-- Header -->
-        <div class="flex items-center justify-between">
-            <div>
-                <h2 class="text-xl font-black text-white">معرض الصور والأعمال</h2>
-                <p class="text-xs text-slate-400">إضافة صور وفيديوهات من أعمال الورشة والأجهزة والأقفال لعرضها للزوار</p>
-            </div>
-        </div>
+        <x-admin.page-header title="معرض الصور والأعمال"
+            subtitle="إضافة صور من أعمال الورشة والأجهزة والأقفال لعرضها للزوار" />
 
-        <!-- Add Photo Card -->
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl">
-            <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                إضافة عمل أو صورة جديدة للمعرض
-            </h3>
+        <datalist id="gallery-categories">
+            @foreach($categorySuggestions as $suggestion)
+                <option value="{{ $suggestion }}"></option>
+            @endforeach
+        </datalist>
 
+        <!-- Add Photo -->
+        <x-admin.card title="إضافة عمل أو صورة جديدة للمعرض">
             <form action="{{ route('admin.gallery.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
                 @csrf
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Title -->
-                    <div class="space-y-1.5">
-                        <label for="title" class="block text-xs font-bold text-slate-300">عنوان الصورة / العمل <span
-                                class="text-amber-400">*</span></label>
-                        <input type="text" id="title" name="title" value="{{ old('title') }}" required
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none"
-                            placeholder="مثال: برمجة بصمة لاندكروزر 2024">
-                    </div>
-
-                    <!-- Category -->
-                    <div class="space-y-1.5">
-                        <label for="category" class="block text-xs font-bold text-slate-300">التصنيف <span
-                                class="text-amber-400">*</span></label>
-                        <input type="text" id="category" name="category" list="categories-list"
-                            value="{{ old('category', 'مفاتيح سيارات') }}" required
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none"
-                            placeholder="اختر أو اكتب تصنيف جديد">
-                        <datalist id="categories-list">
-                            <option value="مفاتيح سيارات">
-                            <option value="أقفال ذكية">
-                            <option value="طوارئ وفتح أبواب">
-                            <option value="خزنات وتجوري">
-                            <option value="أجهزة ومعدات">
-                        </datalist>
-                    </div>
+                    <x-admin.form.input name="title" label="عنوان الصورة / العمل" required placeholder="مثال: برمجة بصمة لاندكروزر 2024" />
+                    <x-admin.form.input name="category" label="التصنيف" required list="gallery-categories" value="مفاتيح سيارات"
+                        placeholder="اختر أو اكتب تصنيف جديد" />
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Image File Upload -->
-                    <div class="space-y-1.5">
-                        <label for="image_file" class="block text-xs font-bold text-slate-300">رفع ملف صورة من جهازك (خيار
-                            1)</label>
-                        <input type="file" id="image_file" name="image_file" accept="image/*"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-slate-400 text-xs file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-white hover:file:bg-amber-400">
-                    </div>
-
-                    <!-- Image URL -->
-                    <div class="space-y-1.5">
-                        <label for="image_url" class="block text-xs font-bold text-slate-300">أو رابط صورة مباشر (خيار
-                            2)</label>
-                        <input type="url" id="image_url" name="image_url" value="{{ old('image_url') }}" dir="ltr"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none text-left"
-                            placeholder="https://images.unsplash.com/...">
-                    </div>
+                    <x-admin.form.file-input name="image_file" label="رفع ملف صورة من جهازك (خيار 1)"
+                        hint="JPG أو PNG أو WEBP، بحد أقصى 5 ميجابايت." />
+                    <x-admin.form.input inputmode="url" name="image_url" label="أو رابط صورة مباشر (خيار 2)" dir="ltr"
+                        placeholder="https://images.unsplash.com/..." />
                 </div>
 
-                <!-- Description -->
-                <div class="space-y-1.5">
-                    <label for="description" class="block text-xs font-bold text-slate-300">وصف موجز للعمل (اختياري)</label>
-                    <input type="text" id="description" name="description" value="{{ old('description') }}"
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none"
-                        placeholder="مثال: تم قص المفتاح بالليزر في موقع العميل خلال 20 دقيقة">
-                </div>
+                <x-admin.form.input name="description" label="وصف موجز للعمل (اختياري)"
+                    placeholder="مثال: تم قص المفتاح بالليزر في موقع العميل خلال 20 دقيقة" />
 
-                <!-- Submit Button -->
                 <div class="flex justify-end">
-                    <button type="submit"
-                        class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-black text-xs transition-colors shadow-lg shadow-amber-500/20">
-                        إضافة إلى المعرض
-                    </button>
+                    <x-admin.button icon="upload" loading-text="جاري الرفع...">إضافة إلى المعرض</x-admin.button>
                 </div>
             </form>
-        </div>
+        </x-admin.card>
 
-        <!-- Existing Photos Grid -->
-        <div>
-            <h3 class="text-base font-bold text-white mb-4">الصور المعروضة حالياً ({{ $items->total() }})</h3>
+        <!-- Existing Photos -->
+        <section class="space-y-4" aria-labelledby="gallery-items-title">
+            <h3 id="gallery-items-title" class="text-base font-bold text-white">الصور المعروضة حالياً ({{ $items->total() }})</h3>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                @forelse($items as $item)
-                    <div class="relative bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-lg group">
-                        <!-- Image -->
-                        <div class="h-48 overflow-hidden bg-slate-950">
-                            <img src="{{ $item->image_url }}" alt="{{ $item->title }}"
-                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                        </div>
-
-                        <!-- Card Info -->
-                        <div class="p-4 space-y-1">
-                            <span
-                                class="inline-block px-2 py-0.5 rounded-full bg-slate-800 text-amber-400 text-[10px] font-bold">
-                                {{ $item->category }}
-                            </span>
-                            <h4 class="text-sm font-bold text-white truncate">{{ $item->title }}</h4>
-                            @if($item->description)
-                                <p class="text-xs text-slate-400 line-clamp-1">{{ $item->description }}</p>
-                            @endif
-                        </div>
-
-                        <!-- Actions Overlay -->
-                        <div class="p-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                            <div class="flex items-center gap-3">
-                                <a href="{{ $item->image_url }}" target="_blank"
-                                    class="text-slate-400 hover:text-white transition-colors">
-                                    معاينة
-                                </a>
-                                <button type="button" onclick="openGalleryEditModal({{ json_encode($item) }})"
-                                    class="text-amber-400 hover:text-amber-300 font-bold transition-colors">
-                                    تعديل
-                                </button>
+            @if($items->isEmpty())
+                <x-admin.card :padding="false">
+                    <x-admin.empty-state icon="image" title="لا توجد صور في المعرض حالياً"
+                        description="أضف صوراً من أعمالك لتظهر في معرض الأعمال بالموقع." />
+                </x-admin.card>
+            @else
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    @foreach($items as $item)
+                        <article class="relative bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-lg group flex flex-col">
+                            <div class="relative h-48 overflow-hidden bg-slate-950">
+                                <img src="{{ $item->image_url }}" alt="{{ $item->title }}" loading="lazy"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 {{ $item->is_active ? '' : 'opacity-50 grayscale' }}">
+                                @unless($item->is_active)
+                                    <x-badge variant="slate" size="xs" class="absolute top-3 start-3">مخفية</x-badge>
+                                @endunless
                             </div>
-                            <form action="{{ route('admin.gallery.destroy', $item) }}" method="POST"
-                                data-confirm-title="تأكيد حذف الصورة" data-item-name="{{ $item->title }}"
-                                data-confirm-message="هل أنت متأكد من رغبتك في حذف هذه الصورة من معرض الأعمال؟">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit"
-                                    class="text-red-400 hover:text-red-300 font-bold transition-colors cursor-pointer inline-flex items-center gap-1">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
-                                    <span>حذف</span>
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                @empty
-                    <div class="col-span-4 text-center py-12 text-slate-500">
-                        لا توجد صور في المعرض حالياً.
-                    </div>
-                @endforelse
-            </div>
 
-            <div class="pt-6">
-                {{ $items->links() }}
-            </div>
-        </div>
+                            <div class="p-4 space-y-1 flex-1">
+                                <span class="inline-block px-2 py-0.5 rounded-full bg-slate-800 text-amber-400 text-xs font-bold">{{ $item->category }}</span>
+                                <h4 class="text-sm font-bold text-white truncate" title="{{ $item->title }}">{{ $item->title }}</h4>
+                                @if($item->description)
+                                    <p class="text-xs text-slate-400 line-clamp-1">{{ $item->description }}</p>
+                                @endif
+                            </div>
+
+                            <div class="p-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                                <span class="text-xs text-slate-400">الترتيب: {{ $item->sort_order }}</span>
+                                <div class="flex items-center gap-2">
+                                    <x-admin.icon-button icon="eye" label="معاينة الصورة بالحجم الكامل" :href="$item->image_url" target="_blank" rel="noopener" />
+                                    <x-admin.icon-button icon="edit" label="تعديل {{ $item->title }}"
+                                        x-on:click="$dispatch('open-modal', { name: 'edit-gallery', payload: {{ \Illuminate\Support\Js::from($editPayload($item)) }} })" />
+                                    <form action="{{ route('admin.gallery.destroy', $item) }}" method="POST"
+                                        data-confirm-title="تأكيد حذف الصورة" data-item-name="{{ $item->title }}"
+                                        data-confirm-message="هل أنت متأكد من رغبتك في حذف هذه الصورة من معرض الأعمال؟">
+                                        @csrf
+                                        @method('DELETE')
+                                        <x-admin.icon-button type="submit" icon="trash" variant="danger" label="حذف {{ $item->title }}" class="btn-delete" />
+                                    </form>
+                                </div>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+
+                @if($items->hasPages())
+                    <div class="pt-2">{{ $items->links() }}</div>
+                @endif
+            @endif
+        </section>
 
     </div>
 
     <!-- Edit Gallery Item Modal -->
-    <div id="edit-gallery-modal"
-        class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl space-y-6">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-                <h3 class="text-lg font-bold text-white">تعديل عنصر معرض الأعمال</h3>
-                <button type="button" onclick="document.getElementById('edit-gallery-modal').classList.add('hidden')"
-                    class="text-slate-400 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
+    <x-admin.modal name="edit-gallery" title="تعديل عنصر معرض الأعمال" :open-on-load="$reopenEdit" :payload="$reopenPayload">
+        <form :action="payload.action" method="POST" enctype="multipart/form-data" class="space-y-4">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="_bag" value="edit">
+            <input type="hidden" name="_edit_id" :value="payload.id">
+
+            <div class="flex items-center gap-4 p-3 rounded-2xl bg-slate-950 border border-slate-800">
+                <img :src="payload.image_url" alt="الصورة الحالية" class="w-20 h-16 rounded-xl object-cover border border-slate-800 shrink-0" x-show="payload.image_url">
+                <p class="text-xs text-slate-400">الصورة الحالية. ارفع ملفاً أو ضع رابطاً جديداً لاستبدالها.</p>
             </div>
 
-            <form id="edit-gallery-form" method="POST" enctype="multipart/form-data" class="space-y-4">
-                @csrf
-                @method('PUT')
+            <x-admin.form.input bag="edit" name="title" label="عنوان الصورة / العمل" required x-model="payload.title" />
+            <x-admin.form.input bag="edit" name="category" label="التصنيف" required list="gallery-categories" x-model="payload.category" />
+            <x-admin.form.input bag="edit" inputmode="url" name="image_url" label="رابط الصورة (URL)" dir="ltr" x-model="payload.image_url" />
+            <x-admin.form.file-input bag="edit" name="image_file" label="أو استبدال برفع ملف صورة جديد" />
+            <x-admin.form.input bag="edit" name="description" label="الوصف" x-model="payload.description" />
 
-                <div class="space-y-1.5">
-                    <label class="block text-xs font-bold text-slate-300">عنوان الصورة / العمل <span
-                            class="text-amber-400">*</span></label>
-                    <input type="text" id="edit_gallery_title" name="title" required
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white text-sm focus:border-amber-400 focus:outline-none">
+            <div class="grid grid-cols-2 gap-4 items-end">
+                <x-admin.form.input bag="edit" type="number" name="sort_order" label="ترتيب الظهور" x-model="payload.sort_order" />
+                <div class="pb-2.5">
+                    <x-admin.form.checkbox bag="edit" name="is_active" label="ظاهرة في المعرض" x-model="payload.is_active" />
                 </div>
+            </div>
 
-                <div class="space-y-1.5">
-                    <label class="block text-xs font-bold text-slate-300">التصنيف <span
-                            class="text-amber-400">*</span></label>
-                    <input type="text" id="edit_gallery_category" name="category" list="edit-categories-list" required
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white text-sm focus:border-amber-400 focus:outline-none">
-                    <datalist id="edit-categories-list">
-                        <option value="مفاتيح سيارات">
-                        <option value="أقفال ذكية">
-                        <option value="طوارئ وفتح أبواب">
-                        <option value="خزنات وتجوري">
-                        <option value="أجهزة ومعدات">
-                    </datalist>
-                </div>
-
-                <div class="space-y-1.5">
-                    <label class="block text-xs font-bold text-slate-300">رابط الصورة (URL)</label>
-                    <input type="url" id="edit_gallery_url" name="image_url" dir="ltr"
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white text-sm focus:border-amber-400 focus:outline-none text-left">
-                </div>
-
-                <div class="space-y-1.5">
-                    <label class="block text-xs font-bold text-slate-300">أو استبدال برفع ملف صورة جديد</label>
-                    <input type="file" name="image_file" accept="image/*"
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-slate-400 text-xs file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-white">
-                </div>
-
-                <div class="space-y-1.5">
-                    <label class="block text-xs font-bold text-slate-300">الوصف</label>
-                    <input type="text" id="edit_gallery_desc" name="description"
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white text-sm focus:border-amber-400 focus:outline-none">
-                </div>
-
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="space-y-1.5">
-                        <label class="block text-xs font-bold text-slate-300">ترتيب الظهور</label>
-                        <input type="number" id="edit_gallery_sort" name="sort_order"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white text-sm focus:border-amber-400 focus:outline-none">
-                    </div>
-
-                    <div class="flex items-center gap-2 pt-6">
-                        <input type="checkbox" name="is_active" id="edit_gallery_active" value="1"
-                            class="rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-400">
-                        <label for="edit_gallery_active" class="text-xs font-bold text-slate-300 cursor-pointer">نشط في
-                            المعرض</label>
-                    </div>
-                </div>
-
-                <div class="pt-4 flex justify-end gap-3 border-t border-slate-800">
-                    <button type="button" onclick="document.getElementById('edit-gallery-modal').classList.add('hidden')"
-                        class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-750 text-white font-bold text-xs">إلغاء</button>
-                    <button type="submit"
-                        class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-black text-xs shadow-lg shadow-amber-500/20">حفظ
-                        التعديلات</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <script>
-        function openGalleryEditModal(item) {
-            const form = document.getElementById('edit-gallery-form');
-            form.action = `/admin/gallery/${item.id}`;
-            document.getElementById('edit_gallery_title').value = item.title;
-            document.getElementById('edit_gallery_category').value = item.category;
-            document.getElementById('edit_gallery_url').value = item.image_url;
-            document.getElementById('edit_gallery_desc').value = item.description || '';
-            document.getElementById('edit_gallery_sort').value = item.sort_order;
-            document.getElementById('edit_gallery_active').checked = !!item.is_active;
-
-            document.getElementById('edit-gallery-modal').classList.remove('hidden');
-        }
-    </script>
+            <div class="pt-4 flex justify-end gap-3 border-t border-slate-800">
+                <x-admin.button type="button" variant="secondary" x-on:click="hide()">إلغاء</x-admin.button>
+                <x-admin.button icon="check" loading-text="جاري الحفظ...">حفظ التعديلات</x-admin.button>
+            </div>
+        </form>
+    </x-admin.modal>
 
 @endsection
