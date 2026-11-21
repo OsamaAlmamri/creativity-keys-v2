@@ -44,7 +44,7 @@
                     <source srcset="{{ asset('images/store/800_6abfe0cbeabef.webp') }}" type="image/webp">
                     <img src="{{ asset('images/store/800_6abfe0cbeabef.jpg') }}"
                         alt="واجهة محل {{ $settings['site_name'] ?? 'مفتاح الإبداع' }} لنسخ وبرمجة مفاتيح السيارات في {{ $cityName }}"
-                        class="h-full w-full object-fit" width="560" height="680" fetchpriority="high" decoding="async">
+                        class="h-full w-full object-cover" width="698" height="523" fetchpriority="high">
                 </picture>
             </div>
         </div>
