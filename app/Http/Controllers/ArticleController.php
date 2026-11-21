@@ -38,7 +38,7 @@ class ArticleController extends Controller
         return view('articles.index', compact('articles', 'categories', 'settings'));
     }
 
-    public function show(string $slug): View|RedirectResponse
+    public function show(Request $request, string $slug): View|RedirectResponse
     {
         $article = Article::published()->where('slug', $slug)->first();
 
@@ -49,8 +49,7 @@ class ArticleController extends Controller
             return redirect()->route('articles.show', $renamed->slug, 301);
         }
 
-        // Increment views
-        $article->increment('views_count');
+        $this->countView($request, $article);
 
         // Related articles
         $relatedArticles = Article::published()
@@ -84,5 +83,24 @@ class ArticleController extends Controller
         $isPreview = true;
 
         return view('articles.show', compact('article', 'relatedArticles', 'settings', 'isPreview'));
+    }
+
+    /**
+     * Count one view per visitor session; reloads, and crawlers and link previews, don't inflate the number.
+     */
+    private function countView(Request $request, Article $article): void
+    {
+        if (preg_match('/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp/i', (string) $request->userAgent())) {
+            return;
+        }
+
+        $viewed = $request->session()->get('viewed_articles', []);
+
+        if (in_array($article->id, $viewed, true)) {
+            return;
+        }
+
+        $article->increment('views_count');
+        $request->session()->put('viewed_articles', [...$viewed, $article->id]);
     }
 }

@@ -84,6 +84,19 @@ class ArticleTest extends TestCase
         $this->assertEquals(11, $article->fresh()->views_count);
     }
 
+    public function test_a_view_is_counted_once_per_visitor_and_not_for_crawlers(): void
+    {
+        $article = Article::factory()->create(['is_published' => true, 'views_count' => 5]);
+
+        $this->get(route('articles.show', $article->slug));
+        $this->get(route('articles.show', $article->slug));
+        $this->assertSame(6, $article->fresh()->views_count);
+
+        $this->flushSession();
+        $this->withHeader('User-Agent', 'Mozilla/5.0 (compatible; Googlebot/2.1)')->get(route('articles.show', $article->slug));
+        $this->assertSame(6, $article->fresh()->views_count);
+    }
+
     public function test_draft_article_returns_404_on_public_show_page(): void
     {
         $draft = Article::factory()->create([
