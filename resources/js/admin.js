@@ -427,6 +427,46 @@ Alpine.data('mapTools', ({ latitude = '', longitude = '', embed = '', directions
     },
 }));
 
+/* ------------------------------------------------------------------ */
+/* Theme page live preview                                             */
+/* ------------------------------------------------------------------ */
+function hexToRgb(hex) {
+    const match = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex ?? '');
+    return match ? match.slice(1).map((part) => parseInt(part, 16)).join(', ') : null;
+}
+
+Alpine.data('themePreview', ({ preset, presets, customColor, mode, font, radius }) => ({
+    preset,
+    presets,
+    customColor,
+    mode,
+    font,
+    radius,
+
+    get color() {
+        return this.preset === 'custom' ? this.customColor : (this.presets[this.preset]?.['500'] ?? this.customColor);
+    },
+
+    get rgb() {
+        return hexToRgb(this.color) ?? '245, 158, 11';
+    },
+
+    get colorName() {
+        return this.preset === 'custom' ? `لون مخصص (${this.customColor})` : (this.presets[this.preset]?.name ?? '');
+    },
+
+    get radiusValue() {
+        return { sharp: '0.5rem', medium: '1rem', pill: '1.5rem' }[this.radius] ?? '1rem';
+    },
+
+    setCustomColor(value) {
+        if (/^#[0-9a-f]{6}$/i.test(value)) {
+            this.customColor = value;
+            this.preset = 'custom';
+        }
+    },
+}));
+
 Alpine.start();
 
 /* ------------------------------------------------------------------ */

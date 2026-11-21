@@ -142,3 +142,28 @@ html.sidebar-is-collapsed #admin-sidebar .sidebar-user-card {
         justify-content: center;
     }
 }
+
+/* ------------------------------------------------------------------ */
+/* Theme page: light-mode preview of the mockup                        */
+/* ------------------------------------------------------------------ */
+.theme-preview-light {
+    background-color: #ffffff;
+    border-color: #e2e8f0;
+}
+
+.theme-preview-light .bg-slate-900 {
+    background-color: #f8fafc;
+    border-color: #e2e8f0;
+}
+
+.theme-preview-light .text-white {
+    color: #0f172a;
+}
+
+.theme-preview-light .text-slate-400 {
+    color: #64748b;
+}
+
+.theme-preview-mockup [data-preview-rounded] {
+    border-radius: var(--preview-radius, 1rem);
+}
