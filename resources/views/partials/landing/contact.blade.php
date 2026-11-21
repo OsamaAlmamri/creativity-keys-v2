@@ -201,7 +201,7 @@
                     type="submit"
                     class="w-full min-h-12 py-3 px-8 rounded-full bg-brand-primary hover:brightness-105 text-slate-950 font-bold text-sm sm:text-base shadow-brand transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer"
                 >
-                    <svg class="w-4 h-4 fill-none stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
                     <span>إرسال الطلب</span>
                 </button>
             </form>

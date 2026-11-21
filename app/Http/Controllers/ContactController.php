@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Validation\ValidationException;
 
 class ContactController extends Controller
 {
@@ -21,7 +22,28 @@ class ContactController extends Controller
             return $this->successResponse($request);
         }
 
-        $validated = $request->validate([
+        try {
+            $validated = $this->validateMessage($request);
+        } catch (ValidationException $exception) {
+            // Send the visitor back to the form, not the top of the page, so the errors are visible.
+            throw $exception->redirectTo(url()->previous().'#contact');
+        }
+
+        $validated['is_emergency'] = $request->boolean('is_emergency');
+
+        $contactMessage = ContactMessage::create($validated);
+
+        $this->notifyShop($contactMessage);
+
+        return $this->successResponse($request);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function validateMessage(Request $request): array
+    {
+        return $request->validate([
             'name' => 'required|string|max:100',
             'phone' => 'required|string|max:20',
             'service_needed' => 'nullable|string|max:150',
@@ -33,14 +55,6 @@ class ContactController extends Controller
             'phone.required' => 'يرجى إدخال رقم الجوال للتواصل السريع',
             'message.required' => 'يرجى كتابة تفاصيل طلبك أو مشكلتك',
         ]);
-
-        $validated['is_emergency'] = $request->boolean('is_emergency');
-
-        $contactMessage = ContactMessage::create($validated);
-
-        $this->notifyShop($contactMessage);
-
-        return $this->successResponse($request);
     }
 
     protected function successResponse(Request $request): RedirectResponse|JsonResponse

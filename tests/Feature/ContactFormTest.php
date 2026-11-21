@@ -36,4 +36,11 @@ class ContactFormTest extends TestCase
 
         $response->assertSessionHasErrors(['name', 'phone', 'message']);
     }
+
+    public function test_validation_errors_return_the_visitor_to_the_form(): void
+    {
+        $response = $this->from(route('home'))->post(route('contact.store'), []);
+
+        $response->assertRedirect(route('home').'#contact');
+    }
 }
