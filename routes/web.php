@@ -103,10 +103,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // إدارة إعدادات المحل مقسمة إلى تابات مستقلة
         Route::get('/settings/{tab?}', [SettingController::class, 'index'])
-            ->whereIn('tab', ['branding', 'seo', 'social', 'contact', 'coverage', 'location', 'stats'])
+            ->whereIn('tab', array_keys(SettingController::TABS))
             ->name('settings.index');
         Route::post('/settings/{tab}', [SettingController::class, 'updateTab'])
-            ->whereIn('tab', ['branding', 'seo', 'social', 'contact', 'coverage', 'location', 'stats'])
+            ->whereIn('tab', array_keys(SettingController::TABS))
             ->name('settings.update-tab');
 
         // إدارة المظهر والثيم والهوية البصرية
