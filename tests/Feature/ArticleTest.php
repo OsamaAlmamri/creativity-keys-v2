@@ -56,6 +56,16 @@ class ArticleTest extends TestCase
         $this->assertMatchesRegularExpression('/href="[^"]*q=[^"]*page=2/', html_entity_decode($response->getContent()));
     }
 
+    public function test_empty_search_offers_a_way_back_to_all_articles(): void
+    {
+        Article::factory()->create(['title' => 'مقال موجود', 'is_published' => true]);
+
+        $this->get(route('articles.index', ['q' => 'لا شيء يطابق هذا']))
+            ->assertOk()
+            ->assertSee('لا توجد مقالات مطابقة لبحثك')
+            ->assertSee('مسح الفلاتر وعرض كل المقالات');
+    }
+
     public function test_public_article_details_page_loads_and_increments_views(): void
     {
         $article = Article::factory()->create([

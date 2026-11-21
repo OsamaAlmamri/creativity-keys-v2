@@ -83,8 +83,10 @@
                         aria-label="عرض الصورة: {{ $item->title }}"></button>
                 </figure>
             @empty
-                <div class="col-span-full text-center py-16 text-ink-subtle">
-                    جاري تحديث معرض الصور والأعمال...
+                <div class="col-span-full rounded-card border border-line bg-surface py-14 text-center">
+                    <x-icon name="image" class="mx-auto mb-3 w-10 h-10 text-accent" />
+                    <p class="font-bold text-ink">لا توجد صور في المعرض حالياً</p>
+                    <p class="mt-1 text-sm text-ink-muted">تفضل بزيارة المحل لمشاهدة أجهزتنا وأعمالنا عن قرب.</p>
                 </div>
             @endforelse
         </div>

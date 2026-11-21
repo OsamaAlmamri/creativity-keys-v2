@@ -87,8 +87,18 @@
                 @forelse($articles as $article)
                     <x-article-card :article="$article" />
                 @empty
-                    <div class="col-span-3 text-center py-16 text-ink-subtle">
-                        لا توجد مقالات منشورة مطابقة لبحثك في الوقت الحالي.
+                    <div class="col-span-full rounded-card border border-line bg-surface py-14 px-6 text-center">
+                        <x-icon name="search" class="mx-auto mb-4 w-10 h-10 text-accent" />
+                        @if(request()->filled('q') || request()->filled('category'))
+                            <p class="text-lg font-bold text-ink">لا توجد مقالات مطابقة لبحثك</p>
+                            <p class="mt-2 text-sm text-ink-muted">جرّب كلمات أخرى أو تصفح كل المقالات.</p>
+                            <a href="{{ route('articles.index') }}"
+                                class="mt-6 inline-flex min-h-11 items-center rounded-full border border-line bg-surface-raised px-6 text-sm font-bold text-ink hover:border-brand">
+                                مسح الفلاتر وعرض كل المقالات
+                            </a>
+                        @else
+                            <p class="text-lg font-bold text-ink">لا توجد مقالات منشورة بعد</p>
+                        @endif
                     </div>
                 @endforelse
             </div>
