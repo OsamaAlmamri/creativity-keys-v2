@@ -124,6 +124,7 @@
                                     <div class="flex items-center justify-center gap-2">
                                         <x-admin.icon-button icon="edit" label="تعديل تقييم {{ $rev->client_name }}"
                                             x-on:click="$dispatch('open-modal', { name: 'edit-review', payload: {{ \Illuminate\Support\Js::from($editPayload($rev)) }} })" />
+                                        @can('delete', $rev)
                                         <form action="{{ route('admin.reviews.destroy', $rev) }}" method="POST"
                                             data-confirm-title="تأكيد حذف التقييم"
                                             data-item-name="تقييم: {{ $rev->client_name }} ({{ $rev->rating }} نجوم)"
@@ -132,6 +133,7 @@
                                             @method('DELETE')
                                             <x-admin.icon-button type="submit" icon="trash" variant="danger" label="حذف تقييم {{ $rev->client_name }}" class="btn-delete" />
                                         </form>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>

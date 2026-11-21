@@ -117,6 +117,7 @@
                                 <div class="flex items-center justify-center gap-2">
                                     <x-admin.icon-button icon="edit" label="تعديل الصنف {{ $cat->name }}"
                                         x-data x-on:click="$dispatch('open-modal', { name: 'edit-category', payload: {{ \Illuminate\Support\Js::from($editPayload($cat)) }} })" />
+                                    @can('delete', $cat)
                                     <form action="{{ route('admin.service-categories.destroy', $cat) }}" method="POST"
                                         data-confirm-title="تأكيد حذف صنف الخدمات" data-item-name="{{ $cat->name }}"
                                         data-confirm-message="{{ $cat->services_count > 0
@@ -126,6 +127,7 @@
                                         @method('DELETE')
                                         <x-admin.icon-button type="submit" icon="trash" variant="danger" label="حذف الصنف {{ $cat->name }}" class="btn-delete" />
                                     </form>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>

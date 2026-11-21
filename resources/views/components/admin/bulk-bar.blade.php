@@ -15,6 +15,7 @@
 
     <div class="flex flex-wrap items-center gap-2">
         @foreach($actions as $action => [$label, $icon, $variant])
+            @continue($action === 'delete' && ! auth()->user()?->can('delete-content'))
             <form method="POST" action="{{ route('admin.bulk', $resource) }}"
                 @if($action === 'delete')
                     class="confirm-delete-form" data-confirm-title="حذف العناصر المحددة"

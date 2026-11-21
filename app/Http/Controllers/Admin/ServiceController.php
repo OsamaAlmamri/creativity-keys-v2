@@ -14,6 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
 class ServiceController extends Controller
@@ -132,6 +133,8 @@ class ServiceController extends Controller
 
     public function destroy(Service $service): RedirectResponse
     {
+        Gate::authorize('delete', $service);
+
         $service->delete();
 
         return redirect()->route('admin.services.index')->with('success', 'تم حذف الخدمة بنجاح.');

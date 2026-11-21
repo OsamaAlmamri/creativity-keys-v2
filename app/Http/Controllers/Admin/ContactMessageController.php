@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ContactMessageController extends Controller
@@ -132,6 +133,8 @@ class ContactMessageController extends Controller
 
     public function destroy(ContactMessage $message): RedirectResponse
     {
+        Gate::authorize('delete', $message);
+
         $message->delete();
 
         return redirect()->route('admin.messages.index')->with('success', 'تم حذف الرسالة بنجاح.');

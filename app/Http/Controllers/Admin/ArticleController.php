@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
 class ArticleController extends Controller
@@ -126,6 +127,8 @@ class ArticleController extends Controller
 
     public function destroy(Article $article): RedirectResponse
     {
+        Gate::authorize('delete', $article);
+
         $article->delete();
         $this->images->delete($article->image_url);
 

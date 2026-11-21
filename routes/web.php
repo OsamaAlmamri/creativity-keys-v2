@@ -133,18 +133,21 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/messages/{message}/notes', [ContactMessageController::class, 'updateNotes'])->name('messages.notes');
         Route::delete('/messages/{message}', [ContactMessageController::class, 'destroy'])->name('messages.destroy');
 
-        // إدارة إعدادات المحل مقسمة إلى تابات مستقلة
-        Route::get('/settings/{tab?}', [SettingController::class, 'index'])
-            ->whereIn('tab', array_keys(SettingController::TABS))
-            ->name('settings.index');
-        Route::post('/settings/{tab}', [SettingController::class, 'updateTab'])
-            ->whereIn('tab', array_keys(SettingController::TABS))
-            ->name('settings.update-tab');
+        // الإعدادات والمظهر وSEO: لمدير النظام فقط
+        Route::middleware('can:manage-settings')->group(function () {
+            // إدارة إعدادات المحل مقسمة إلى تابات مستقلة
+            Route::get('/settings/{tab?}', [SettingController::class, 'index'])
+                ->whereIn('tab', array_keys(SettingController::TABS))
+                ->name('settings.index');
+            Route::post('/settings/{tab}', [SettingController::class, 'updateTab'])
+                ->whereIn('tab', array_keys(SettingController::TABS))
+                ->name('settings.update-tab');
 
-        // إدارة المظهر والثيم والهوية البصرية
-        Route::get('/theme', [ThemeController::class, 'index'])->name('theme.index');
-        Route::post('/theme', [ThemeController::class, 'update'])->name('theme.update');
-        Route::post('/theme/reset', [ThemeController::class, 'reset'])->name('theme.reset');
+            // إدارة المظهر والثيم والهوية البصرية
+            Route::get('/theme', [ThemeController::class, 'index'])->name('theme.index');
+            Route::post('/theme', [ThemeController::class, 'update'])->name('theme.update');
+            Route::post('/theme/reset', [ThemeController::class, 'reset'])->name('theme.reset');
+        });
 
         // إدارة المستخدمين والصلاحيات (للمدير العام فقط)
         Route::middleware('admin:admin')->group(function () {

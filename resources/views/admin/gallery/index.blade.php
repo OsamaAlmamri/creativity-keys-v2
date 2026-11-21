@@ -130,6 +130,7 @@
                                     <x-admin.icon-button icon="eye" label="معاينة الصورة بالحجم الكامل" :href="$item->image_url" target="_blank" rel="noopener" />
                                     <x-admin.icon-button icon="edit" label="تعديل {{ $item->title }}"
                                         x-on:click="$dispatch('open-modal', { name: 'edit-gallery', payload: {{ \Illuminate\Support\Js::from($editPayload($item)) }} })" />
+                                    @can('delete', $item)
                                     <form action="{{ route('admin.gallery.destroy', $item) }}" method="POST"
                                         data-confirm-title="تأكيد حذف الصورة" data-item-name="{{ $item->title }}"
                                         data-confirm-message="هل أنت متأكد من رغبتك في حذف هذه الصورة من معرض الأعمال؟">
@@ -137,6 +138,7 @@
                                         @method('DELETE')
                                         <x-admin.icon-button type="submit" icon="trash" variant="danger" label="حذف {{ $item->title }}" class="btn-delete" />
                                     </form>
+                                    @endcan
                                 </div>
                             </div>
                         </article>

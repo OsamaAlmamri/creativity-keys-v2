@@ -22,6 +22,7 @@
                     </x-admin.button>
                 </form>
 
+                @can('delete', $message)
                 <form action="{{ route('admin.messages.destroy', $message) }}" method="POST"
                     data-confirm-title="حذف الرسالة نهائياً" data-item-name="{{ $message->name }}"
                     data-confirm-message="هل أنت متأكد من رغبتك في حذف هذه الرسالة نهائياً؟ سيتم إزالتها من سجل الطلبات.">
@@ -29,6 +30,7 @@
                     @method('DELETE')
                     <x-admin.button size="sm" variant="danger" icon="trash" class="btn-delete">حذف الرسالة</x-admin.button>
                 </form>
+                @endcan
             </div>
         </div>
 

@@ -130,7 +130,9 @@
                 <x-admin.button :href="route('admin.services.create')" icon="plus">إضافة خدمة جديدة</x-admin.button>
                 <x-admin.button :href="route('admin.articles.create')" icon="document" variant="secondary">كتابة مقال جديد</x-admin.button>
                 <x-admin.button :href="route('admin.gallery.index')" icon="image" variant="secondary">رفع صور للمعرض</x-admin.button>
-                <x-admin.button :href="route('admin.settings.index', ['tab' => 'contact'])" icon="phone" variant="secondary">تعديل أرقام وعنوان المحل</x-admin.button>
+                @can('manage-settings')
+                    <x-admin.button :href="route('admin.settings.index', ['tab' => 'contact'])" icon="phone" variant="secondary">تعديل أرقام وعنوان المحل</x-admin.button>
+                @endcan
             </div>
         </x-admin.card>
 

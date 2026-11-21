@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\ServiceCategoryRequest;
 use App\Models\ServiceCategory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
 class ServiceCategoryController extends Controller
@@ -56,6 +57,8 @@ class ServiceCategoryController extends Controller
 
     public function destroy(ServiceCategory $serviceCategory): RedirectResponse
     {
+        Gate::authorize('delete', $serviceCategory);
+
         $serviceCategory->delete();
 
         return redirect()->route('admin.service-categories.index')->with('success', 'تم حذف صنف الخدمة بنجاح.');

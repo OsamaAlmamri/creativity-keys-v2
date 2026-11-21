@@ -89,6 +89,7 @@
                                     <div class="flex items-center justify-center gap-2">
                                         <x-admin.icon-button icon="edit" label="تعديل المقال" :href="route('admin.articles.edit', $art)" />
                                         <x-admin.icon-button icon="eye" label="معاينة المقال في الموقع" :href="route('articles.show', $art->slug)" target="_blank" rel="noopener" />
+                                        @can('delete', $art)
                                         <form action="{{ route('admin.articles.destroy', $art) }}" method="POST"
                                             data-confirm-title="تأكيد حذف المقال" data-item-name="{{ $art->title }}"
                                             data-confirm-message="هل أنت متأكد من رغبتك في حذف هذا المقال نهائياً من المدونة؟">
@@ -96,6 +97,7 @@
                                             @method('DELETE')
                                             <x-admin.icon-button type="submit" icon="trash" variant="danger" label="حذف المقال" class="btn-delete" />
                                         </form>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>

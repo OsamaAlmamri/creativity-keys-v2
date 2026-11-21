@@ -97,6 +97,7 @@
                                         <x-admin.button size="sm" variant="secondary" :href="route('admin.messages.show', $msg)">عرض وتفاصيل</x-admin.button>
                                         <x-admin.button size="sm" variant="success" :href="$msg->whatsappUrl()" target="_blank" rel="noopener"
                                             aria-label="مراسلة {{ $msg->name }} عبر واتساب">واتساب</x-admin.button>
+                                        @can('delete', $msg)
                                         <form action="{{ route('admin.messages.destroy', $msg) }}" method="POST"
                                             data-confirm-title="تأكيد حذف الرسالة" data-item-name="{{ $msg->name }} ({{ $msg->phone }})"
                                             data-confirm-message="هل أنت متأكد من رغبتك في حذف طلب وتواصل العميل؟">
@@ -104,6 +105,7 @@
                                             @method('DELETE')
                                             <x-admin.icon-button type="submit" icon="trash" variant="danger" label="حذف رسالة {{ $msg->name }}" class="btn-delete" />
                                         </form>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>

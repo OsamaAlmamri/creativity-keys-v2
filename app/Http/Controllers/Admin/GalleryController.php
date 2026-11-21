@@ -10,6 +10,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class GalleryController extends Controller
 {
@@ -88,6 +89,8 @@ class GalleryController extends Controller
 
     public function destroy(GalleryItem $gallery): RedirectResponse
     {
+        Gate::authorize('delete', $gallery);
+
         $gallery->delete();
         $this->images->delete($gallery->image_url);
 

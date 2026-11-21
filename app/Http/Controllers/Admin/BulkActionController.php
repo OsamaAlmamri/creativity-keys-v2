@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 /**
@@ -59,6 +60,10 @@ class BulkActionController extends Controller
         ], [
             'ids.required' => 'يرجى تحديد عنصر واحد على الأقل.',
         ]);
+
+        if ($validated['action'] === 'delete') {
+            Gate::authorize('delete-content');
+        }
 
         /** @var Collection<int, Model> $models */
         $models = $config['model']::query()->whereKey($validated['ids'])->get();

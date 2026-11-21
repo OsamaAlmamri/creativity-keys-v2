@@ -74,6 +74,7 @@
                                     @csrf
                                     <x-admin.icon-button type="submit" icon="document" label="نسخ الخدمة كمسودة جديدة" />
                                 </form>
+                                @can('delete', $service)
                                 <form action="{{ route('admin.services.destroy', $service) }}" method="POST"
                                     data-confirm-title="تأكيد حذف الخدمة الفنية" data-item-name="{{ $service->title }}"
                                     data-confirm-message="هل أنت متأكد من رغبتك في حذف هذه الخدمة؟ سيتم إزالتها نهائياً من الموقع.">
@@ -81,6 +82,7 @@
                                     @method('DELETE')
                                     <x-admin.icon-button type="submit" icon="trash" variant="danger" label="حذف الخدمة" class="btn-delete" />
                                 </form>
+                                @endcan
                             </div>
                         </div>
                     </article>

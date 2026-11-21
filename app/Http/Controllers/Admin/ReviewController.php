@@ -9,6 +9,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class ReviewController extends Controller
 {
@@ -63,6 +64,8 @@ class ReviewController extends Controller
 
     public function destroy(Review $review): RedirectResponse
     {
+        Gate::authorize('delete', $review);
+
         $review->delete();
 
         return redirect()->route('admin.reviews.index')->with('success', 'تم حذف التقييم.');
