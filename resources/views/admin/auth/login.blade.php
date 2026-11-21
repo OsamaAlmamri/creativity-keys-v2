@@ -1,59 +1,8 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+@extends('admin.layouts.auth')
 
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
+@section('title', 'تسجيل الدخول')
 
-    <title>تسجيل الدخول إلى لوحة التحكم | مفتاح الإبداع</title>
-
-    @php
-        $siteFavicon = \App\Models\Setting::get('site_favicon');
-        $loginLogo = \App\Models\Setting::get('site_logo');
-        $siteName = \App\Models\Setting::get('site_name', 'مفتاح الإبداع');
-    @endphp
-
-    @if(!empty($siteFavicon))
-        <link rel="icon" href="{{ $siteFavicon }}">
-        <link rel="apple-touch-icon" href="{{ $siteFavicon }}">
-    @else
-        <link rel="icon" type="image/svg+xml"
-            href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f59e0b'><path d='M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z'/></svg>">
-    @endif
-
-    @include('partials.theme-styles')
-
-    @vite(['resources/css/app.css', 'resources/css/admin.css', 'resources/js/admin.js'])
-</head>
-
-<body
-    class="admin-shell bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex items-center justify-center p-4 selection:bg-amber-500 selection:text-white">
-
-    <div class="w-full max-w-md">
-        <!-- Logo & Title -->
-        <div class="text-center mb-8 space-y-3">
-            @if(!empty($loginLogo))
-                <div
-                    class="h-16 flex items-center justify-center p-2 rounded-3xl bg-slate-900 border border-slate-800 shadow-2xl max-w-[220px] mx-auto">
-                    <img src="{{ $loginLogo }}" alt="{{ $siteName }}" class="max-h-full max-w-full object-contain">
-                </div>
-            @else
-                <div
-                    class="w-16 h-16 rounded-3xl bg-gradient-to-tr from-amber-500 to-yellow-300 text-white flex items-center justify-center font-black shadow-2xl shadow-amber-500/20 mx-auto">
-                    <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                    </svg>
-                </div>
-            @endif
-            <h1 class="text-2xl font-black text-white">لوحة تحكم {{ $siteName }}</h1>
-            <p class="text-xs text-slate-400">سجل الدخول لإدارة الخدمات، الطلبات، ومعرض الأعمال</p>
-        </div>
-
-        <!-- Login Card -->
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6">
-
+@section('card')
             @if(session('info'))
                 <x-admin.alert variant="info" class="text-xs font-bold">{{ session('info') }}</x-admin.alert>
             @endif
@@ -95,23 +44,9 @@
                 </div>
 
                 <x-admin.button class="w-full py-3.5 text-sm" loading-text="جاري تسجيل الدخول...">تسجيل الدخول</x-admin.button>
+
+                <p class="text-center text-xs">
+                    <a href="{{ route('admin.password.request') }}" class="text-slate-400 hover:text-amber-400 font-bold">نسيت كلمة المرور؟</a>
+                </p>
             </form>
-
-            <!-- Back to site -->
-            <div class="text-center pt-2">
-                <a href="{{ route('home') }}"
-                    class="text-xs text-slate-400 hover:text-white transition-colors inline-flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
-                    <span>العودة إلى واجهة الموقع الرئيسية</span>
-                </a>
-            </div>
-
-        </div>
-    </div>
-
-</body>
-
-</html>
+@endsection
