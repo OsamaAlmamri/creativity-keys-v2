@@ -31,7 +31,7 @@ class HomeController extends Controller
             ->orderBy('id', 'desc')
             ->get();
 
-        $latestArticles = Article::where('is_published', true)
+        $latestArticles = Article::published()
             ->orderBy('published_at', 'desc')
             ->take(3)
             ->get();

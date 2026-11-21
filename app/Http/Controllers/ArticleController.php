@@ -11,7 +11,7 @@ class ArticleController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Article::where('is_published', true)
+        $query = Article::published()
             ->orderBy('published_at', 'desc')
             ->orderBy('id', 'desc');
 
@@ -29,7 +29,7 @@ class ArticleController extends Controller
         }
 
         $articles = $query->paginate(9);
-        $categories = Article::where('is_published', true)->distinct()->pluck('category');
+        $categories = Article::published()->distinct()->pluck('category');
         $settings = Setting::all()->pluck('value', 'key');
 
         return view('articles.index', compact('articles', 'categories', 'settings'));
@@ -37,22 +37,20 @@ class ArticleController extends Controller
 
     public function show(string $slug): View
     {
-        $article = Article::where('slug', $slug)
-            ->where('is_published', true)
-            ->firstOrFail();
+        $article = Article::published()->where('slug', $slug)->firstOrFail();
 
         // Increment views
         $article->increment('views_count');
 
         // Related articles
-        $relatedArticles = Article::where('is_published', true)
+        $relatedArticles = Article::published()
             ->where('id', '!=', $article->id)
             ->where('category', $article->category)
             ->take(3)
             ->get();
 
         if ($relatedArticles->count() < 3) {
-            $extra = Article::where('is_published', true)
+            $extra = Article::published()
                 ->where('id', '!=', $article->id)
                 ->whereNotIn('id', $relatedArticles->pluck('id'))
                 ->take(3 - $relatedArticles->count())
@@ -63,5 +61,18 @@ class ArticleController extends Controller
         $settings = Setting::all()->pluck('value', 'key');
 
         return view('articles.show', compact('article', 'relatedArticles', 'settings'));
+    }
+
+    /**
+     * Preview of a draft or scheduled article through a signed, expiring link
+     * created in the admin panel. Not counted as a view and not indexed.
+     */
+    public function preview(Article $article): View
+    {
+        $settings = Setting::all()->pluck('value', 'key');
+        $relatedArticles = collect();
+        $isPreview = true;
+
+        return view('articles.show', compact('article', 'relatedArticles', 'settings', 'isPreview'));
     }
 }

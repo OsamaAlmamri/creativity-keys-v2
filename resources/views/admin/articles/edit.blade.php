@@ -12,8 +12,14 @@
 
         <x-admin.page-header title="تعديل المقال" subtitle="تحديث نص ومحتوى المقال وتصنيفه">
             <x-slot:actions>
-                <x-admin.button variant="secondary" icon="external" :href="route('articles.show', $article->slug)"
-                    target="_blank" rel="noopener">معاينة المقال في الموقع</x-admin.button>
+                @if($article->is_published && ! $article->isScheduled())
+                    <x-admin.button variant="secondary" icon="external" :href="route('articles.show', $article->slug)"
+                        target="_blank" rel="noopener">معاينة المقال في الموقع</x-admin.button>
+                @else
+                    <x-admin.button variant="secondary" icon="eye" target="_blank" rel="noopener"
+                        :href="\Illuminate\Support\Facades\URL::temporarySignedRoute('articles.preview', now()->addDays(7), ['article' => $article])"
+                        title="رابط خاص صالح لمدة 7 أيام يمكن مشاركته للمراجعة">معاينة المسودة (رابط خاص)</x-admin.button>
+                @endif
                 <x-admin.button variant="ghost" icon="arrow-back" :href="route('admin.articles.index')">العودة للمقالات</x-admin.button>
             </x-slot:actions>
         </x-admin.page-header>

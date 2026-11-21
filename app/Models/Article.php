@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\Searchable;
 use Database\Factories\ArticleFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -40,6 +41,22 @@ class Article extends Model
             'published_at' => 'datetime',
             'views_count' => 'integer',
         ];
+    }
+
+    /**
+     * Articles visible on the public site: published, and (if scheduled) whose time has come.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopePublished($query): void
+    {
+        $query->where('is_published', true)
+            ->where(fn ($when) => $when->whereNull('published_at')->orWhere('published_at', '<=', now()));
+    }
+
+    public function isScheduled(): bool
+    {
+        return $this->is_published && $this->published_at?->isFuture();
     }
 
     protected static function booted(): void

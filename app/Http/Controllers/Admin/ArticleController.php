@@ -11,6 +11,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 class ArticleController extends Controller
@@ -62,7 +63,7 @@ class ArticleController extends Controller
             'meta_title' => $validated['meta_title'] ?? null,
             'meta_description' => $validated['meta_description'] ?? null,
             'is_published' => $isPublished,
-            'published_at' => $isPublished ? now() : null,
+            'published_at' => $this->publishedAt($validated) ?? ($isPublished ? now() : null),
         ]);
 
         return redirect()->route('admin.articles.index')->with('success', 'تم إنشاء ونشر المقال بنجاح.');
@@ -99,7 +100,9 @@ class ArticleController extends Controller
         $article->meta_title = $validated['meta_title'] ?? null;
         $article->meta_description = $validated['meta_description'] ?? null;
 
-        if ($isPublished && ! $article->is_published) {
+        if ($publishedAt = $this->publishedAt($validated)) {
+            $article->published_at = $publishedAt;
+        } elseif ($isPublished && ! $article->is_published) {
             $article->published_at = now();
         }
         $article->is_published = $isPublished;
@@ -127,5 +130,19 @@ class ArticleController extends Controller
         $this->images->delete($article->image_url);
 
         return redirect()->route('admin.articles.index')->with('success', 'تم حذف المقال بنجاح.');
+    }
+
+    /**
+     * The scheduling field is entered in the admins' timezone; store it in the app timezone.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    private function publishedAt(array $validated): ?Carbon
+    {
+        if (empty($validated['published_at'])) {
+            return null;
+        }
+
+        return Carbon::parse($validated['published_at'], config('app.display_timezone'))->setTimezone(config('app.timezone'));
     }
 }

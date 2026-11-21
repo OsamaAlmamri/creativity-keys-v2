@@ -13,7 +13,7 @@ class SitemapController extends Controller
      */
     public function index(): Response
     {
-        $articles = Article::where('is_published', true)
+        $articles = Article::published()
             ->orderBy('updated_at', 'desc')
             ->get();
 

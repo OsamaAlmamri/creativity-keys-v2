@@ -20,7 +20,7 @@
     $keywords = View::hasSection('keywords') ? View::getSection('keywords') : $defaultKeywords;
 
     // Robots Directive
-    $configuredRobots = $settings['seo_robots'] ?? 'index, follow';
+    $configuredRobots = View::hasSection('robots') ? View::getSection('robots') : ($settings['seo_robots'] ?? 'index, follow');
     $robotsDirective = $configuredRobots;
     if (str_starts_with(trim($configuredRobots), 'index') && !str_contains($configuredRobots, 'max-image-preview')) {
         $robotsDirective .= ', max-image-preview:large, max-snippet:-1, max-video-preview:-1';

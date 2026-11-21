@@ -28,6 +28,7 @@ class ArticleRequest extends AdminFormRequest
             'meta_title' => 'nullable|string|max:190',
             'meta_description' => 'nullable|string|max:500',
             'is_published' => 'nullable|boolean',
+            'published_at' => 'nullable|date',
         ];
     }
 

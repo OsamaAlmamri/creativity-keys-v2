@@ -81,6 +81,9 @@
                                 </td>
                                 <td data-label="تاريخ النشر" class="px-6 py-4 whitespace-nowrap font-mono text-slate-400">
                                     {{ $art->published_at ? $art->published_at->format('Y-m-d') : 'لم ينشر' }}
+                                @if($art->isScheduled())
+                                    <x-badge variant="blue" size="xs" class="ms-1">مجدول</x-badge>
+                                @endif
                                 </td>
                                 <td data-label="" class="px-6 py-4 whitespace-nowrap">
                                     <div class="flex items-center justify-center gap-2">
