@@ -73,7 +73,7 @@
 
             <!-- Featured Cover Image -->
             <div class="rounded-3xl overflow-hidden border border-line shadow-2xl h-80 sm:h-96 w-full bg-surface">
-                <img src="{{ $article->image_url }}" alt="{{ $article->title }}" fetchpriority="high"
+                <img src="{{ $article->image_url }}" alt="{{ $article->title }}" fetchpriority="high" width="1200" height="675"
                     class="w-full h-full object-cover">
             </div>
 

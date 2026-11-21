@@ -63,9 +63,9 @@
             <!-- Image Visual Side (Left in RTL) -->
             <div class="lg:col-span-5">
                 <div class="relative rounded-3xl overflow-hidden border border-line shadow-2xl group">
-                    <img src="/images/store/800_gi-6abfd921d9050.jpg" alt="فني متخصص يعمل على نسخ وبرمجة المفاتيح بدقة"
-                        loading="lazy"
-                        class="w-full h-[450px] object-cover group-hover:scale-105 transition-transform duration-700">
+                    <x-store-image src="/images/store/800_gi-6abfd921d9050.jpg" width="800" height="1199"
+                        sizes="(min-width: 1024px) 40vw, 100vw" class="w-full h-[450px] object-cover group-hover:scale-105 transition-transform duration-700"
+                        alt="فني متخصص يعمل على نسخ وبرمجة المفاتيح بدقة" />
                     <div class="absolute inset-0 bg-gradient-to-t from-surface-raised via-slate-950/20 to-transparent"></div>
 
                     <div

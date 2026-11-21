@@ -11,7 +11,10 @@
     @include('partials.theme-styles')
 
     @if(request()->routeIs('home'))
-        <link rel="preload" as="image" href="{{ asset('images/store/800_6abfe0cbeabef.webp') }}" type="image/webp" fetchpriority="high">
+        {{-- Same candidates and sizes as the hero <x-store-image>, so the preload is the file the hero uses. --}}
+        <link rel="preload" as="image" type="image/webp" fetchpriority="high"
+            imagesrcset="{{ asset('images/store/400_6abfe0cbeabef.webp') }} 400w, {{ asset('images/store/800_6abfe0cbeabef.webp') }} 800w"
+            imagesizes="(min-width: 640px) 560px, 100vw">
     @endif
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])

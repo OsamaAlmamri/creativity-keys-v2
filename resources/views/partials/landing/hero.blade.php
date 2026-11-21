@@ -58,12 +58,9 @@
         <div
             class="relative mx-auto flex w-full max-w-[560px] justify-center justify-self-center lg:ms-0 lg:justify-self-end">
             <div class="arch-frame arch-frame-large w-full max-w-[560px]">
-                <picture>
-                    <source srcset="{{ asset('images/store/800_6abfe0cbeabef.webp') }}" type="image/webp">
-                    <img src="{{ asset('images/store/800_6abfe0cbeabef.jpg') }}"
-                        alt="واجهة محل {{ $settings['site_name'] ?? 'مفتاح الإبداع' }} لنسخ وبرمجة مفاتيح السيارات في {{ $cityName }}"
-                        class="h-full w-full object-cover" width="698" height="523" fetchpriority="high">
-                </picture>
+                <x-store-image src="/images/store/800_6abfe0cbeabef.jpg" priority width="698" height="523"
+                    sizes="(min-width: 640px) 560px, 100vw" class="h-full w-full object-cover"
+                    :alt="'واجهة محل '.$site->name().' لنسخ وبرمجة مفاتيح السيارات في '.$cityName" />
             </div>
         </div>
 

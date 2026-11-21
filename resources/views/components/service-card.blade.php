@@ -10,12 +10,8 @@
     <div>
         <!-- Top Image Card -->
         <a href="{{ route('services.show', $service->slug) }}" class="block mb-5 overflow-hidden rounded-tile bg-surface-raised aspect-[4/3] relative">
-            <img
-                src="{{ $service->image_url }}"
-                alt="{{ $service->title }}"
-                loading="lazy"
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-            >
+            <x-store-image :src="$service->image_url" :alt="$service->title" width="800" height="600"
+                sizes="(min-width: 1024px) 380px, (min-width: 768px) 45vw, 100vw" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
 
             @if($service->is_emergency)

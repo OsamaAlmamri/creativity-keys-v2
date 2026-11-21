@@ -9,7 +9,7 @@
     <div>
         <!-- Cover Image & Badge -->
         <div class="relative h-48 sm:h-52 overflow-hidden bg-surface">
-            <img src="{{ $article->image_url }}" alt="{{ $article->title }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+            <img src="{{ $article->image_url }}" alt="{{ $article->title }}" loading="lazy" decoding="async" width="800" height="450" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
             @if(!empty($article->category))
                 <span class="absolute top-4 start-4 px-3 py-1 rounded-full bg-surface/90 backdrop-blur-md text-accent border border-line-strong text-xs font-bold">

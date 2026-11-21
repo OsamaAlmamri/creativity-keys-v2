@@ -171,7 +171,7 @@ html {
     border: 1px solid #e2e8f0;
     background: rgba(255, 255, 255, 0.95);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
-    backdrop-filter: blur(16px);
+    /* No backdrop-filter: the panel is ~90% opaque, so a blur cost paint time on every card for no visible gain. */
 }
 .dark .glass-panel {
     border-color: rgba(255, 255, 255, 0.08);

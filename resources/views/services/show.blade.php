@@ -58,11 +58,8 @@
                 <!-- Visual Badge / Image -->
                 <div class="lg:col-span-4 flex justify-center">
                     <div class="relative w-full max-w-sm rounded-card overflow-hidden glass-panel p-2 shadow-lg">
-                        <img
-                            src="{{ $service->image_url }}"
-                            alt="{{ $service->title }}"
-                            class="w-full h-64 object-cover rounded-tile"
-                        >
+                        <x-store-image :src="$service->image_url" :alt="$service->title" priority width="800" height="600"
+                            sizes="(min-width: 1024px) 380px, 100vw" class="w-full h-64 object-cover rounded-tile" />
                         <div class="absolute bottom-4 inset-x-4 p-3 rounded-xl bg-surface/90 backdrop-blur-md border border-line flex items-center justify-between text-xs">
                             <span class="font-bold text-ink">السرعة المعتمدة:</span>
                             <span class="text-brand-primary font-bold">{{ $site->arrivalTime() }} بموقعك</span>

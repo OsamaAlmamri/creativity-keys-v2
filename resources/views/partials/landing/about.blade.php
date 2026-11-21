@@ -7,10 +7,9 @@
                 <div class="relative mx-auto max-w-md lg:max-w-none">
                     <div
                         class="relative rounded-card overflow-hidden border-2 border-line bg-surface-raised shadow-2xl group">
-                        <img src="/images/store/800_6abfe0ca2391c.jpg"
-                            alt="معرض ريموتات ومفاتيح السيارات الحديثة داخل محل مفتاح الإبداع في {{ $cityName }}"
-                            loading="lazy"
-                            class="w-full h-[450px] object-cover group-hover:scale-105 transition-transform duration-700">
+                        <x-store-image src="/images/store/800_6abfe0ca2391c.jpg" width="800" height="600"
+                            sizes="(min-width: 1024px) 40vw, 100vw" class="w-full h-[450px] object-cover group-hover:scale-105 transition-transform duration-700"
+                            alt="معرض ريموتات ومفاتيح السيارات الحديثة داخل محل مفتاح الإبداع في {{ $cityName }}" />
                         <div class="absolute inset-0 bg-gradient-to-t from-surface-raised via-slate-950/20 to-transparent">
                         </div>
 
