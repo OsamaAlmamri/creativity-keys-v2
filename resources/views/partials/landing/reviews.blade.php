@@ -1,18 +1,8 @@
 <section id="reviews" class="py-24 bg-slate-950 px-5 sm:px-8 border-t border-slate-800 relative overflow-hidden">
     <div class="mx-auto max-w-7xl">
         
-        <!-- Section Header Matching Reference Screenshot -->
-        <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-            <div>
-                <p class="section-kicker">آراء عملائنا</p>
-                <h2 class="mt-4 max-w-2xl text-4xl font-semibold leading-tight tracking-[-0.03em] sm:text-5xl text-slate-900 dark:text-white">
-                    {{ $settings['reviews_title'] ?? 'ثقة عملائنا هي وسام نعتز به.' }}
-                </h2>
-            </div>
-            <p class="max-w-md text-base leading-7 text-slate-600 dark:text-slate-400">
-                {{ $settings['reviews_description'] ?? 'سعداء بتقييمات عملائنا الكرام على Google، والتي تعكس جودة خدمتنا والتزامنا بالدقة والأمان في كل زيارة.' }}
-            </p>
-        </div>
+        <x-section-header split kicker="آراء عملائنا" icon="star" :title="$settings['reviews_title'] ?? 'ثقة عملائنا هي وسام نعتز به.'"
+            :description="$settings['reviews_description'] ?? 'سعداء بتقييمات عملائنا الكرام على Google، والتي تعكس جودة خدمتنا والتزامنا بالدقة والأمان في كل زيارة.'" />
 
         <!-- Split Grid: Google Highlight Card (Right in RTL) & 6 Review Cards (Left in RTL) -->
         <div class="mt-12 grid gap-6 lg:grid-cols-12 items-stretch w-full">

@@ -37,18 +37,7 @@
 
             <!-- About Story (Right in RTL) -->
             <div class="lg:col-span-7 space-y-6 order-1 lg:order-2">
-                <div
-                    class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold">
-                    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    من نحن
-                </div>
-
-                <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight">
-                    فريق خبير يضمن لك راحة البال.
-                </h2>
+                <x-section-header kicker="من نحن" icon="info" title="فريق خبير يضمن لك راحة البال." />
 
                 <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
                     محل <strong>{{ $settings['site_name'] ?? 'مفتاح الإبداع' }}</strong> هو وجهتك الموثوقة الأولى في

@@ -3,13 +3,8 @@
 
         <!-- Right Column in RTL: Contact Information & Quick Channels -->
         <div>
-            <p class="section-kicker">تواصل معنا</p>
-            <h2 class="mt-4 max-w-2xl text-4xl font-semibold leading-tight tracking-[-0.03em] sm:text-5xl text-slate-900 dark:text-white">
-                أرسل طلبك أو استفسارك — نحن هنا لخدمتك دائماً.
-            </h2>
-            <p class="mt-6 max-w-xl text-base leading-8 text-slate-600 dark:text-slate-400">
-                سواء كنت بحاجة لخدمة طارئة، استفسار عن أسعار، أو استشارة لقص وبرمجة مفاتيح سيارتك، لا تتردد في مراسلتنا وسنقوم بالرد عليك في أسرع وقت.
-            </p>
+            <x-section-header kicker="تواصل معنا" icon="chat" title="أرسل طلبك أو استفسارك — نحن هنا لخدمتك دائماً."
+                description="سواء كنت بحاجة لخدمة طارئة، استفسار عن أسعار، أو استشارة لقص وبرمجة مفاتيح سيارتك، لا تتردد في مراسلتنا وسنقوم بالرد عليك في أسرع وقت." />
 
             <!-- 2x2 Mini-Grid of Glass Info Cards -->
             <div class="mt-8 grid gap-4 sm:grid-cols-2">

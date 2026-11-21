@@ -1,20 +1,8 @@
 <section id="location" class="py-24 bg-slate-900 px-5 sm:px-8 border-t border-slate-800 relative">
     <div class="mx-auto max-w-7xl">
 
-        <!-- Section Header Matching Reference Style -->
-        <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-            <div>
-                <p class="section-kicker">موقعنا على الخريطة</p>
-                <h2
-                    class="mt-4 max-w-2xl text-4xl font-semibold leading-tight tracking-[-0.03em] sm:text-5xl text-slate-900 dark:text-white">
-                    موقع المحل وساعات العمل — تفضل بزيارتنا، أو خذنا إليك.
-                </h2>
-            </div>
-            <p class="max-w-md text-base leading-7 text-slate-600 dark:text-slate-400">
-                تفضل بزيارة اقرب محل مفاتيح من موقعك، أو اطلب خدمتنا المتنقلة لتصلك في كافة أحياء {{ $cityName }} بما
-                فيها أبحر، على مدار الأسبوع.
-            </p>
-        </div>
+        <x-section-header split kicker="موقعنا على الخريطة" icon="pin" title="موقع المحل وساعات العمل — تفضل بزيارتنا، أو خذنا إليك."
+            :description="'تفضل بزيارة اقرب محل مفاتيح من موقعك، أو اطلب خدمتنا المتنقلة لتصلك في كافة أحياء '.$cityName.' على مدار الأسبوع.'" />
 
         <!-- Split Grid: Map on Right, Info Cards on Left (in RTL) -->
         <div class="mt-12 grid gap-6 lg:grid-cols-12 items-stretch">

@@ -1,18 +1,8 @@
 <section id="gallery" class="py-24 bg-slate-100/70 dark:bg-slate-950 px-5 sm:px-8 border-t border-slate-200 dark:border-slate-800/80 relative overflow-hidden transition-colors duration-300">
     <div class="mx-auto max-w-7xl">
 
-        <!-- Section Header Matching Reference Website -->
-        <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-            <div>
-                <p class="section-kicker">معرض الصور والأعمال</p>
-                <h2 class="mt-4 max-w-2xl text-4xl font-semibold leading-tight tracking-[-0.03em] sm:text-5xl text-slate-900 dark:text-white">
-                    لمحة من داخل محلنا وأحدث أجهزتنا.
-                </h2>
-            </div>
-            <p class="max-w-md text-base leading-7 text-slate-600 dark:text-slate-400">
-                تصفّح صورًا حقيقية من داخل محل مفاتيح الإبداع: أجهزة نسخ وبرمجة المفاتيح، معدات تشخيص السيارات، وعرض شامل لمفاتيح جميع الماركات. اضغط على أي صورة لعرضها بحجم أكبر.
-            </p>
-        </div>
+        <x-section-header split kicker="معرض الصور والأعمال" icon="image" title="لمحة من داخل محلنا وأحدث أجهزتنا."
+            :description="'تصفّح صورًا حقيقية من داخل محل '.$site->name().': أجهزة نسخ وبرمجة المفاتيح، معدات تشخيص السيارات، وعرض شامل لمفاتيح جميع الماركات. اضغط على أي صورة لعرضها بحجم أكبر.'" />
 
         <!-- Filter Categories Tabs -->
         @if($galleryCategories->isNotEmpty() && $galleryCategories->count() > 1)

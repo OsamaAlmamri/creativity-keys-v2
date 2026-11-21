@@ -4,24 +4,8 @@
 
             <!-- Content Side (Right in RTL) -->
             <div class="lg:col-span-7 space-y-8">
-                <div>
-                    <div
-                        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold mb-4">
-                        <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd"
-                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                                clip-rule="evenodd" />
-                        </svg>
-                        لماذا تختارنا؟
-                    </div>
-                    <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight">
-                        دقة وجودة في كل خدمة نقدمها.
-                    </h2>
-                    <p class="mt-4 text-slate-400 text-base leading-relaxed">
-                        نحرص على تزويد عملائنا بأفضل تجربة متكاملة من لحظة الاتصال وحتى إتمام العمل، معتمدين على أحدث
-                        التجهيزات الهندسية والفنية.
-                    </p>
-                </div>
+                <x-section-header kicker="لماذا تختارنا؟" icon="check-badge" title="دقة وجودة في كل خدمة نقدمها."
+                    description="نحرص على تزويد عملائنا بأفضل تجربة متكاملة من لحظة الاتصال وحتى إتمام العمل، معتمدين على أحدث التجهيزات الهندسية والفنية." />
 
                 <!-- 4 Amenity Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
