@@ -75,15 +75,15 @@
                 <!-- Email -->
                 <div class="space-y-1.5">
                     <label for="email" class="block text-xs font-bold text-slate-300">البريد الإلكتروني</label>
-                    <input type="email" id="email" name="email" value="{{ old('email', 'admin@keyshop.com') }}" required
+                    <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
                         class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-sm"
-                        placeholder="admin@keyshop.com" dir="ltr">
+                        placeholder="name@example.com" dir="ltr">
                 </div>
 
                 <!-- Password -->
                 <div class="space-y-1.5">
                     <label for="password" class="block text-xs font-bold text-slate-300">كلمة المرور</label>
-                    <input type="password" id="password" name="password" required
+                    <input type="password" id="password" name="password" required autocomplete="current-password"
                         class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-sm"
                         placeholder="••••••••" dir="ltr">
                 </div>
@@ -103,23 +103,6 @@
                     تسجيل الدخول
                 </button>
             </form>
-
-            <!-- Quick Demo Credentials Box -->
-            <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-xs space-y-2">
-                <div class="text-amber-400 font-bold">بيانات تجربة الدخول الجاهزة:</div>
-                <div class="text-slate-400 flex justify-between">
-                    <span>المدير العام:</span>
-                    <span dir="ltr" class="font-mono text-white">admin@keyshop.com</span>
-                </div>
-                <div class="text-slate-400 flex justify-between">
-                    <span>مشرف الفرع:</span>
-                    <span dir="ltr" class="font-mono text-white">manager@keyshop.com</span>
-                </div>
-                <div class="text-slate-400 flex justify-between border-t border-slate-850 pt-1">
-                    <span>كلمة المرور:</span>
-                    <span dir="ltr" class="font-mono text-amber-300">password123</span>
-                </div>
-            </div>
 
             <!-- Back to site -->
             <div class="text-center pt-2">

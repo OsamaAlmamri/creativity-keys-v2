@@ -16,6 +16,12 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     /*
+    | Password used by DatabaseSeeder for the initial admin accounts outside
+    | local/testing. When empty, the seeder skips creating admin users.
+    */
+    'admin_seed_password' => env('ADMIN_SEED_PASSWORD'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------

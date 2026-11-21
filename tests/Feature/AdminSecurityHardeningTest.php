@@ -58,4 +58,13 @@ class AdminSecurityHardeningTest extends TestCase
             $this->actingAs($admin)->post(route('admin.system.run', $command))->assertNotFound();
         }
     }
+
+    public function test_login_page_does_not_expose_credentials(): void
+    {
+        $this->get(route('admin.login'))
+            ->assertOk()
+            ->assertDontSee('password123')
+            ->assertDontSee('admin@keyshop.com')
+            ->assertDontSee('manager@keyshop.com');
+    }
 }

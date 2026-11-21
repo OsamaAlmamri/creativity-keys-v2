@@ -13,41 +13,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // مستخدم المدير العام (Full Admin)
-        User::updateOrCreate(
-            ['email' => 'admin@creativity-keys.com'],
-            [
-                'name' => 'إدارة مفتاح الإبداع',
-                'password' => Hash::make('password123'),
-                'role' => 'admin',
-                'phone' => '0543075802',
-                'is_active' => true,
-            ]
-        );
-
-        // حساب احتياطي إضافي للإدارة
-        User::updateOrCreate(
-            ['email' => 'admin@admin.com'],
-            [
-                'name' => 'المدير العام',
-                'password' => Hash::make('admin123456'),
-                'role' => 'admin',
-                'phone' => '0543075802',
-                'is_active' => true,
-            ]
-        );
-
-        // مستخدم المشرف وفني الطوارئ (Manager)
-        User::updateOrCreate(
-            ['email' => 'manager@creativity-keys.com'],
-            [
-                'name' => 'مشرف فرع جدة',
-                'password' => Hash::make('password123'),
-                'role' => 'manager',
-                'phone' => '0543075802',
-                'is_active' => true,
-            ]
-        );
+        $this->seedAdminUsers();
 
         $this->call([
             SettingSeeder::class,
@@ -58,5 +24,42 @@ class DatabaseSeeder extends Seeder
             ContactMessageSeeder::class,
             ArticleSeeder::class,
         ]);
+    }
+
+    /**
+     * إنشاء حسابات الإدارة الأولية.
+     *
+     * محلياً تُستخدم كلمة مرور تجريبية، أما في الإنتاج فيجب ضبط ADMIN_SEED_PASSWORD
+     * وإلا يتم تخطي إنشاء الحسابات. لا يتم أبداً استبدال كلمة مرور حساب موجود.
+     */
+    protected function seedAdminUsers(): void
+    {
+        $password = app()->environment('local', 'testing')
+            ? 'password123'
+            : config('app.admin_seed_password');
+
+        if (blank($password)) {
+            $this->command?->warn('ADMIN_SEED_PASSWORD is not set: skipping admin user creation.');
+
+            return;
+        }
+
+        $accounts = [
+            ['email' => 'admin@creativity-keys.com', 'name' => 'إدارة مفتاح الإبداع', 'role' => 'admin'],
+            ['email' => 'manager@creativity-keys.com', 'name' => 'مشرف فرع جدة', 'role' => 'manager'],
+        ];
+
+        foreach ($accounts as $account) {
+            User::firstOrCreate(
+                ['email' => $account['email']],
+                [
+                    'name' => $account['name'],
+                    'password' => Hash::make($password),
+                    'role' => $account['role'],
+                    'phone' => '0543075802',
+                    'is_active' => true,
+                ]
+            );
+        }
     }
 }
