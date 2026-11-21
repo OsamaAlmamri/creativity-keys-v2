@@ -50,7 +50,7 @@ class ThemeController extends Controller
             'theme_custom_color' => ['nullable', 'string', 'regex:/^#([a-fA-F0-9]{6}|[a-fA-F0-9]{3})$/'],
             'theme_mode' => ['required', 'string', 'in:dark,light,system'],
             'theme_visitor_toggle' => ['nullable', 'boolean'],
-            'theme_font' => ['required', 'string', 'in:Cairo,Tajawal,Alexandria,Almarai'],
+            'theme_font' => ['required', 'string', Rule::in(array_keys(ThemeService::supportedFonts()))],
             'theme_radius' => ['required', 'string', 'in:sharp,medium,pill'],
             'show_emergency_ticker' => ['nullable', 'boolean'],
             'show_header_contact_buttons' => ['nullable', 'boolean'],
