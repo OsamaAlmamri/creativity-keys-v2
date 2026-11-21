@@ -33,10 +33,10 @@
             [
                 'label' => 'التقييمات',
                 'value' => $stats['reviews_count'],
-                'note' => $stats['pending_reviews'].' تقييم بحاجة لاعتماد',
+                'note' => ($stats['average_rating'] ? 'متوسط ★ '.$stats['average_rating'].' • ' : '').$stats['pending_reviews'].' بحاجة لاعتماد',
                 'icon' => 'star',
                 'color' => 'amber',
-                'href' => route('admin.reviews.index'),
+                'href' => route('admin.reviews.index', $stats['pending_reviews'] > 0 ? ['status' => 'pending'] : []),
             ],
         ];
 
@@ -82,6 +82,46 @@
                     </div>
                 </a>
             @endforeach
+        </div>
+
+        <!-- Activity chart & articles -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <x-admin.card class="lg:col-span-2">
+                <x-admin.daily-bars :days="$messagesPerDay" title="الطلبات الواردة يومياً (آخر 30 يوماً)" unit="طلب" />
+            </x-admin.card>
+
+            <x-admin.card title="المقالات" :padding="false">
+                <x-slot:actions>
+                    <a href="{{ route('admin.articles.index') }}" class="text-xs font-bold text-amber-400 hover:underline">إدارة المقالات</a>
+                </x-slot:actions>
+
+                <dl class="grid grid-cols-3 divide-x divide-x-reverse divide-slate-800 border-b border-slate-800 text-center">
+                    <div class="p-4">
+                        <dt class="text-xs text-slate-400">منشورة</dt>
+                        <dd class="text-xl font-black text-white font-mono">{{ $stats['articles_live'] }}</dd>
+                    </div>
+                    <div class="p-4">
+                        <dt class="text-xs text-slate-400">مجدولة</dt>
+                        <dd class="text-xl font-black text-white font-mono">{{ $stats['articles_scheduled'] }}</dd>
+                    </div>
+                    <div class="p-4">
+                        <dt class="text-xs"><a href="{{ route('admin.articles.index', ['status' => 'draft']) }}" class="text-slate-400 hover:text-amber-400 underline-offset-4 hover:underline">مسودات</a></dt>
+                        <dd class="text-xl font-black text-white font-mono">{{ $stats['articles_drafts'] }}</dd>
+                    </div>
+                </dl>
+
+                <div class="p-6 space-y-3">
+                    <h4 class="text-xs font-bold text-slate-400">الأكثر قراءة</h4>
+                    @forelse($topArticles as $article)
+                        <a href="{{ route('admin.articles.edit', $article) }}" class="flex items-center justify-between gap-3 group">
+                            <span class="text-xs text-slate-200 group-hover:text-amber-400 line-clamp-1">{{ $article->title }}</span>
+                            <span class="shrink-0 text-xs text-slate-400"><span class="font-mono text-white">{{ number_format($article->views_count) }}</span> مشاهدة</span>
+                        </a>
+                    @empty
+                        <p class="text-xs text-slate-400">لا توجد مقالات منشورة بعد.</p>
+                    @endforelse
+                </div>
+            </x-admin.card>
         </div>
 
         <!-- Quick Actions Row -->
