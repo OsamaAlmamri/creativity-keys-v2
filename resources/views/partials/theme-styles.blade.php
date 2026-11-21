@@ -1079,8 +1079,15 @@
 
 <!-- Immediate Theme Mode Initialization (Zero Flicker) -->
 <script>
+    // Storage can throw (blocked cookies, some private modes); the theme must still apply and toggle.
+    window.siteThemeStorage = {
+        get: function (key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } },
+        set: function (key, value) { try { window.localStorage.setItem(key, value); } catch (e) {} }
+    };
+
     (function () {
-        var stored = localStorage.getItem('keyshop_theme_mode');
+        // Visitors' saved choice only counts while the visitor toggle is enabled; admins always keep theirs.
+        var stored = @json($visitorToggle || request()->is('admin', 'admin/*')) ? window.siteThemeStorage.get('keyshop_theme_mode') : null;
         var defaultMode = '{{ $themeMode }}';
         var mode = stored || defaultMode;
 
@@ -1102,11 +1109,11 @@
         if (isLight) {
             document.documentElement.classList.remove('theme-light');
             document.documentElement.classList.add('dark');
-            localStorage.setItem('keyshop_theme_mode', 'dark');
+            window.siteThemeStorage.set('keyshop_theme_mode', 'dark');
         } else {
             document.documentElement.classList.add('theme-light');
             document.documentElement.classList.remove('dark');
-            localStorage.setItem('keyshop_theme_mode', 'light');
+            window.siteThemeStorage.set('keyshop_theme_mode', 'light');
         }
     };
 </script>

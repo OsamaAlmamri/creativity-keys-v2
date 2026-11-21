@@ -542,46 +542,11 @@
         </div>
     @endif
 
-    <!-- Scripts (Mobile Menu & Back to Top) -->
     <script>
-        (function () {
-            // Mobile Menu Drawer Toggle
-            document.getElementById('mobile-menu-toggle')?.addEventListener('click', function () {
-                const menu = document.getElementById('mobile-menu');
-                menu?.classList.toggle('hidden');
-            });
-
-            // Back to Top Button Visibility and Smooth Scroll (Optimized with RAF)
-            const backToTopBtn = document.getElementById('backToTop');
-            if (backToTopBtn) {
-                let ticking = false;
-                const updateBackToTop = function () {
-                    const scrollY = window.pageYOffset || document.documentElement.scrollTop;
-                    if (scrollY > 300) {
-                        backToTopBtn.classList.remove('opacity-0', 'invisible', 'pointer-events-none');
-                        backToTopBtn.classList.add('opacity-100', 'visible', 'pointer-events-auto');
-                    } else {
-                        backToTopBtn.classList.add('opacity-0', 'invisible', 'pointer-events-none');
-                        backToTopBtn.classList.remove('opacity-100', 'visible', 'pointer-events-auto');
-                    }
-                };
-
-                window.addEventListener('scroll', function () {
-                    if (!ticking) {
-                        window.requestAnimationFrame(function () {
-                            updateBackToTop();
-                            ticking = false;
-                        });
-                        ticking = true;
-                    }
-                }, { passive: true });
-                updateBackToTop();
-
-                backToTopBtn.addEventListener('click', function () {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                });
-            }
-        })();
+        // Mobile menu toggle (moves to resources/js with the header rework).
+        document.getElementById('mobile-menu-toggle')?.addEventListener('click', function () {
+            document.getElementById('mobile-menu')?.classList.toggle('hidden');
+        });
     </script>
 </body>
 

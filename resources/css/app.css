@@ -178,6 +178,13 @@ html {
         linear-gradient(180deg, #020617, #0f172a);
 }
 
+/* Back-to-top button: shown by resources/js/public/back-to-top.js */
+#backToTop.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
 /* Gallery Lightbox Preview Modal matching competitor reference */
 .gallery-lightbox {
     position: fixed;
