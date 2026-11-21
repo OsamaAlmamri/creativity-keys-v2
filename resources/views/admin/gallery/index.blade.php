@@ -92,12 +92,26 @@
                         description="أضف صوراً من أعمالك لتظهر في معرض الأعمال بالموقع." />
                 </x-admin.card>
             @else
+                <div x-data="bulkSelect(@js($items->pluck('id')))" class="space-y-4">
+                <x-admin.bulk-bar resource="gallery" noun="صورة" :actions="[
+                    'show' => ['إظهار في المعرض', 'eye', 'success'],
+                    'hide' => ['إخفاء', 'close', 'secondary'],
+                    'delete' => ['حذف', 'trash', 'danger'],
+                ]" />
+                <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-400 cursor-pointer">
+                    <x-admin.bulk-checkbox />
+                    تحديد كل الصور في هذه الصفحة
+                </label>
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                     @foreach($items as $item)
-                        <article class="relative bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-lg group flex flex-col">
+                        <article class="relative bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-lg group flex flex-col"
+                            :class="selected.includes('{{ $item->id }}') && 'ring-2 ring-amber-400'">
                             <div class="relative h-48 overflow-hidden bg-slate-950">
                                 <img src="{{ $item->image_url }}" alt="{{ $item->title }}" loading="lazy"
                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 {{ $item->is_active ? '' : 'opacity-50 grayscale' }}">
+                                <span class="absolute top-3 end-3 p-1.5 rounded-lg bg-slate-950/80 backdrop-blur-sm">
+                                    <x-admin.bulk-checkbox :value="$item->id" label="تحديد {{ $item->title }}" class="block" />
+                                </span>
                                 @unless($item->is_active)
                                     <x-badge variant="slate" size="xs" class="absolute top-3 start-3">مخفية</x-badge>
                                 @endunless
@@ -130,6 +144,7 @@
                     @endforeach
                 </div>
 
+                </div>
                 @if($items->hasPages())
                     <div class="pt-2">{{ $items->links() }}</div>
                 @endif

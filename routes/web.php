@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\BulkActionController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\GalleryController;
@@ -72,6 +73,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
     // مسارات لوحة التحكم المحمية
     Route::middleware(['auth', 'admin'])->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        // إجراءات جماعية على العناصر المحددة في القوائم
+        Route::post('/bulk/{resource}', BulkActionController::class)
+            ->whereIn('resource', array_keys(BulkActionController::RESOURCES))
+            ->name('bulk');
 
         // إدارة الخدمات وأصنافها
         Route::resource('service-categories', ServiceCategoryController::class)->except(['show'])->names('service-categories');

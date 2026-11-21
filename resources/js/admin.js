@@ -331,6 +331,31 @@ Alpine.data('tabbedForm', (initialTab, state = {}) => ({
 }));
 
 /* ------------------------------------------------------------------ */
+/* Bulk selection for list pages: x-data="bulkSelect(@js($ids))"       */
+/* Row checkboxes: x-model="selected" :value="id".                     */
+/* ------------------------------------------------------------------ */
+Alpine.data('bulkSelect', (ids = []) => ({
+    ids: ids.map(String),
+    selected: [],
+
+    get allSelected() {
+        return this.ids.length > 0 && this.selected.length === this.ids.length;
+    },
+
+    get someSelected() {
+        return this.selected.length > 0 && !this.allSelected;
+    },
+
+    toggleAll() {
+        this.selected = this.allSelected ? [] : [...this.ids];
+    },
+
+    clear() {
+        this.selected = [];
+    },
+}));
+
+/* ------------------------------------------------------------------ */
 /* Settings page tabs with shareable URLs (/admin/settings/{tab}) and   */
 /* browser back/forward support.                                       */
 /* ------------------------------------------------------------------ */

@@ -77,70 +77,80 @@
             <x-admin.filter-select name="rating" label="النجوم:" :options="[5 => '5 نجوم', 4 => '4 نجوم', 3 => '3 نجوم', 2 => 'نجمتان', 1 => 'نجمة واحدة']" />
         </x-admin.filter-bar>
 
+        <div x-data="bulkSelect(@js($reviews->pluck('id')))" class="space-y-3">
+            <x-admin.bulk-bar resource="reviews" noun="تقييم" :actions="[
+                'approve' => ['اعتماد ونشر', 'check', 'success'],
+                'unapprove' => ['إخفاء', 'eye', 'secondary'],
+                'delete' => ['حذف', 'trash', 'danger'],
+            ]" />
+
         <x-admin.card :title="'التقييمات المسجلة ('.$reviews->total().')'" :padding="false">
-            @if($reviews->isEmpty() && request()->hasAny(['q', 'status', 'rating']))
-                <x-admin.empty-state icon="search" title="لا توجد تقييمات مطابقة للبحث" description="جرّب كلمات أخرى أو امسح التصفية." />
-            @elseif($reviews->isEmpty())
-                <x-admin.empty-state icon="star" title="لا توجد تقييمات مسجلة بعد"
-                    description="أضف آراء عملائك لتظهر في قسم آراء العملاء بالصفحة الرئيسية." />
-            @else
-                <x-admin.table>
-                    <x-slot:head>
-                        <th scope="col" class="px-6 py-4">الحالة</th>
-                        <th scope="col" class="px-6 py-4">العميل</th>
-                        <th scope="col" class="px-6 py-4">التقييم</th>
-                        <th scope="col" class="px-6 py-4">الخدمة</th>
-                        <th scope="col" class="px-6 py-4">نص التقييم</th>
-                        <th scope="col" class="px-6 py-4 text-center">إجراءات</th>
-                    </x-slot:head>
-
-                    @foreach($reviews as $rev)
-                        <tr class="hover:bg-slate-800/40 transition-colors">
-                            <td data-label="الحالة" class="px-6 py-4 whitespace-nowrap">
-                                <form action="{{ route('admin.reviews.toggle', $rev) }}" method="POST">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit"
-                                        class="px-2.5 py-1 rounded-full text-xs font-bold transition-colors {{ $rev->is_approved ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20' : 'bg-slate-800 text-slate-400 hover:bg-slate-700' }}"
-                                        aria-label="{{ $rev->is_approved ? 'معتمد ومنشور، اضغط لإخفائه' : 'مخفي، اضغط لاعتماده ونشره' }}">
-                                        {{ $rev->is_approved ? 'معتمد ومنشور' : 'مخفي' }}
-                                    </button>
-                                </form>
-                            </td>
-                            <td data-label="العميل" class="px-6 py-4 whitespace-nowrap font-bold text-white">
-                                {{ $rev->client_name }}
-                                <div class="text-xs text-slate-400 font-normal">{{ $rev->client_title }}</div>
-                            </td>
-                            <td data-label="التقييم" class="px-6 py-4 text-amber-400 font-black whitespace-nowrap">
-                                <span aria-label="{{ $rev->rating }} من 5 نجوم">{{ str_repeat('★', $rev->rating) }}<span class="text-slate-700">{{ str_repeat('★', 5 - $rev->rating) }}</span></span>
-                            </td>
-                            <td data-label="الخدمة" class="px-6 py-4 text-slate-300 whitespace-nowrap">{{ $rev->service_rendered ?? '—' }}</td>
-                            <td data-label="نص التقييم" class="px-6 py-4 text-slate-300 max-w-xs">
-                                <p class="line-clamp-2">{{ $rev->comment }}</p>
-                            </td>
-                            <td data-label="" class="px-6 py-4 whitespace-nowrap">
-                                <div class="flex items-center justify-center gap-2">
-                                    <x-admin.icon-button icon="edit" label="تعديل تقييم {{ $rev->client_name }}"
-                                        x-on:click="$dispatch('open-modal', { name: 'edit-review', payload: {{ \Illuminate\Support\Js::from($editPayload($rev)) }} })" />
-                                    <form action="{{ route('admin.reviews.destroy', $rev) }}" method="POST"
-                                        data-confirm-title="تأكيد حذف التقييم"
-                                        data-item-name="تقييم: {{ $rev->client_name }} ({{ $rev->rating }} نجوم)"
-                                        data-confirm-message="هل أنت متأكد من حذف تقييم العميل؟ سيتم حذفه من الموقع بشكل نهائي.">
+                @if($reviews->isEmpty() && request()->hasAny(['q', 'status', 'rating']))
+                    <x-admin.empty-state icon="search" title="لا توجد تقييمات مطابقة للبحث" description="جرّب كلمات أخرى أو امسح التصفية." />
+                @elseif($reviews->isEmpty())
+                    <x-admin.empty-state icon="star" title="لا توجد تقييمات مسجلة بعد"
+                        description="أضف آراء عملائك لتظهر في قسم آراء العملاء بالصفحة الرئيسية." />
+                @else
+                    <x-admin.table>
+                        <x-slot:head>
+                            <th scope="col" class="ps-6 py-4 w-10"><x-admin.bulk-checkbox /></th>
+                            <th scope="col" class="px-6 py-4">الحالة</th>
+                            <th scope="col" class="px-6 py-4">العميل</th>
+                            <th scope="col" class="px-6 py-4">التقييم</th>
+                            <th scope="col" class="px-6 py-4">الخدمة</th>
+                            <th scope="col" class="px-6 py-4">نص التقييم</th>
+                            <th scope="col" class="px-6 py-4 text-center">إجراءات</th>
+                        </x-slot:head>
+    
+                        @foreach($reviews as $rev)
+                            <tr class="hover:bg-slate-800/40 transition-colors">
+                                    <td data-label="تحديد" class="ps-6 py-4"><x-admin.bulk-checkbox :value="$rev->id" label="تحديد تقييم {{ $rev->client_name }}" /></td>
+                                <td data-label="الحالة" class="px-6 py-4 whitespace-nowrap">
+                                    <form action="{{ route('admin.reviews.toggle', $rev) }}" method="POST">
                                         @csrf
-                                        @method('DELETE')
-                                        <x-admin.icon-button type="submit" icon="trash" variant="danger" label="حذف تقييم {{ $rev->client_name }}" class="btn-delete" />
+                                        @method('PATCH')
+                                        <button type="submit"
+                                            class="px-2.5 py-1 rounded-full text-xs font-bold transition-colors {{ $rev->is_approved ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20' : 'bg-slate-800 text-slate-400 hover:bg-slate-700' }}"
+                                            aria-label="{{ $rev->is_approved ? 'معتمد ومنشور، اضغط لإخفائه' : 'مخفي، اضغط لاعتماده ونشره' }}">
+                                            {{ $rev->is_approved ? 'معتمد ومنشور' : 'مخفي' }}
+                                        </button>
                                     </form>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforeach
-                </x-admin.table>
-
-                @if($reviews->hasPages())
-                    <div class="p-6 border-t border-slate-800">{{ $reviews->links() }}</div>
+                                </td>
+                                <td data-label="العميل" class="px-6 py-4 whitespace-nowrap font-bold text-white">
+                                    {{ $rev->client_name }}
+                                    <div class="text-xs text-slate-400 font-normal">{{ $rev->client_title }}</div>
+                                </td>
+                                <td data-label="التقييم" class="px-6 py-4 text-amber-400 font-black whitespace-nowrap">
+                                    <span aria-label="{{ $rev->rating }} من 5 نجوم">{{ str_repeat('★', $rev->rating) }}<span class="text-slate-700">{{ str_repeat('★', 5 - $rev->rating) }}</span></span>
+                                </td>
+                                <td data-label="الخدمة" class="px-6 py-4 text-slate-300 whitespace-nowrap">{{ $rev->service_rendered ?? '—' }}</td>
+                                <td data-label="نص التقييم" class="px-6 py-4 text-slate-300 max-w-xs">
+                                    <p class="line-clamp-2">{{ $rev->comment }}</p>
+                                </td>
+                                <td data-label="" class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <x-admin.icon-button icon="edit" label="تعديل تقييم {{ $rev->client_name }}"
+                                            x-on:click="$dispatch('open-modal', { name: 'edit-review', payload: {{ \Illuminate\Support\Js::from($editPayload($rev)) }} })" />
+                                        <form action="{{ route('admin.reviews.destroy', $rev) }}" method="POST"
+                                            data-confirm-title="تأكيد حذف التقييم"
+                                            data-item-name="تقييم: {{ $rev->client_name }} ({{ $rev->rating }} نجوم)"
+                                            data-confirm-message="هل أنت متأكد من حذف تقييم العميل؟ سيتم حذفه من الموقع بشكل نهائي.">
+                                            @csrf
+                                            @method('DELETE')
+                                            <x-admin.icon-button type="submit" icon="trash" variant="danger" label="حذف تقييم {{ $rev->client_name }}" class="btn-delete" />
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </x-admin.table>
+    
+                    @if($reviews->hasPages())
+                        <div class="p-6 border-t border-slate-800">{{ $reviews->links() }}</div>
+                    @endif
                 @endif
-            @endif
-        </x-admin.card>
+            </x-admin.card>
+        </div>
 
     </div>
 
