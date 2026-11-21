@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ContactMessage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -117,7 +118,7 @@ class AdminAuthAndDashboardTest extends TestCase
     public function test_top_bar_shows_unread_requests_and_account_menu(): void
     {
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true, 'email' => 'owner@example.com']);
-        \App\Models\ContactMessage::factory()->create(['name' => 'عميل ينتظر الرد', 'is_read' => false, 'is_emergency' => true]);
+        ContactMessage::factory()->create(['name' => 'عميل ينتظر الرد', 'is_read' => false, 'is_emergency' => true]);
 
         $this->actingAs($admin)->get(route('admin.messages.index'))
             ->assertOk()
