@@ -39,7 +39,7 @@
 
     <div class="relative h-full w-full flex items-start justify-center p-4 pt-[12vh]" x-on:click.self="hide()">
         <div x-show="open" x-trap="open" x-transition
-            class="w-full max-w-xl rounded-2xl bg-surface border border-line shadow-(--admin-shadow-pop) overflow-hidden">
+            class="w-full max-w-xl rounded-2xl bg-surface border border-line shadow-(--ui-shadow-pop) overflow-hidden">
             <div class="flex items-center gap-3 px-4 border-b border-line">
                 <x-admin.icon name="search" class="w-5 h-5 text-ink-subtle shrink-0" />
                 <input x-ref="input" type="search" x-model="query" x-on:input="search()"

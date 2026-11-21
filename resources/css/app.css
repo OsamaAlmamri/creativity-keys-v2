@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './tokens.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -15,16 +16,17 @@
     --color-yellow-300: var(--brand-300, #fde047);
     --color-yellow-400: var(--brand-400, #facc15);
     --color-yellow-500: var(--brand-500, #eab308);
-    /* Admin semantic tokens: values live in resources/css/admin.css (dark default + light mode). */
-    --color-canvas: var(--admin-canvas, #020617);
-    --color-surface: var(--admin-surface, #0f172a);
-    --color-surface-raised: var(--admin-surface-raised, #020617);
-    --color-surface-hover: var(--admin-surface-hover, #1e293b);
-    --color-line: var(--admin-line, #1e293b);
-    --color-line-strong: var(--admin-line-strong, #334155);
-    --color-ink: var(--admin-ink, #f8fafc);
-    --color-ink-muted: var(--admin-ink-muted, #94a3b8);
-    --color-ink-subtle: var(--admin-ink-subtle, #64748b);
+    /* Semantic tokens (public + admin): values live in resources/css/tokens.css (dark default + light mode). */
+    --color-canvas: var(--ui-canvas, #020617);
+    --color-surface: var(--ui-surface, #0f172a);
+    --color-surface-raised: var(--ui-surface-raised, #020617);
+    --color-surface-hover: var(--ui-surface-hover, #1e293b);
+    --color-line: var(--ui-line, #1e293b);
+    --color-line-strong: var(--ui-line-strong, #334155);
+    --color-ink: var(--ui-ink, #f8fafc);
+    --color-ink-muted: var(--ui-ink-muted, #94a3b8);
+    --color-ink-subtle: var(--ui-ink-subtle, #64748b);
+    --color-accent: var(--ui-accent, #fbbf24);
     /* Intermediate slate shades used across admin/public views (not in Tailwind's default palette) */
     --color-slate-750: #283548;
     --color-slate-850: #172033;

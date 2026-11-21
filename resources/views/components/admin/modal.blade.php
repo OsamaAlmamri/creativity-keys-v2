@@ -38,7 +38,7 @@
         <div x-show="open" x-trap.noscroll.inert="open"
             x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
             x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95"
-            {{ $attributes->merge(['class' => "relative w-full {$width} bg-surface border border-line rounded-3xl p-6 sm:p-8 shadow-(--admin-shadow-pop) space-y-6"]) }}>
+            {{ $attributes->merge(['class' => "relative w-full {$width} bg-surface border border-line rounded-3xl p-6 sm:p-8 shadow-(--ui-shadow-pop) space-y-6"]) }}>
 
             <div class="flex items-start justify-between gap-4">
                 <div class="min-w-0">

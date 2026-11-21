@@ -1,0 +1,42 @@
+/*
+ * Design tokens shared by the public site and the admin panel.
+ * Tailwind exposes them in app.css @theme as bg-surface, text-ink, border-line, text-accent, ...
+ * Dark is the default; html.theme-light (set by the theme script in partials/theme-styles) switches to light.
+ * .theme-preview-* re-scope them for the admin theme preview.
+ */
+:root,
+.theme-preview-dark {
+    --ui-canvas: #020617;
+    --ui-surface: #0f172a;
+    --ui-surface-raised: #020617;
+    --ui-surface-hover: #1e293b;
+    --ui-line: rgb(148 163 184 / 0.14);
+    --ui-line-strong: rgb(148 163 184 / 0.26);
+    --ui-ink: #f8fafc;
+    --ui-ink-muted: #94a3b8;
+    --ui-ink-subtle: #64748b;
+    --ui-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
+    --ui-shadow-pop: 0 20px 50px -12px rgb(0 0 0 / 0.6);
+    --ui-highlight: inset 0 1px 0 rgb(255 255 255 / 0.04);
+    /* Brand-coloured text that stays readable on the surface (links, kickers, icons). */
+    --ui-accent: var(--brand-400, #fbbf24);
+    color-scheme: dark;
+}
+
+html.theme-light,
+.theme-preview-light {
+    --ui-canvas: #f8fafc;
+    --ui-surface: #ffffff;
+    --ui-surface-raised: #f8fafc;
+    --ui-surface-hover: #f1f5f9;
+    --ui-line: #e2e8f0;
+    --ui-line-strong: #cbd5e1;
+    --ui-ink: #0f172a;
+    --ui-ink-muted: #475569;
+    --ui-ink-subtle: #64748b;
+    --ui-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -16px rgb(15 23 42 / 0.12);
+    --ui-shadow-pop: 0 20px 50px -12px rgb(15 23 42 / 0.25);
+    --ui-highlight: none;
+    --ui-accent: var(--brand-700, #b45309);
+    color-scheme: light;
+}

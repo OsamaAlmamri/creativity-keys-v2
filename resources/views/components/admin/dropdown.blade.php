@@ -16,7 +16,7 @@
     <div x-show="open" x-cloak
         x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0"
         x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
-        class="absolute top-full mt-2 {{ $align === 'start' ? 'start-0' : 'end-0' }} {{ $width }} z-50 rounded-2xl bg-surface border border-line shadow-(--admin-shadow-pop) overflow-hidden">
+        class="absolute top-full mt-2 {{ $align === 'start' ? 'start-0' : 'end-0' }} {{ $width }} z-50 rounded-2xl bg-surface border border-line shadow-(--ui-shadow-pop) overflow-hidden">
         {{ $slot }}
     </div>
 </div>

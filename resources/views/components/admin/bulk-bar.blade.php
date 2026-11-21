@@ -6,7 +6,7 @@
 
 {{-- Appears when rows are selected (inside an x-data="bulkSelect(...)" scope). --}}
 <div x-show="selected.length > 0" x-cloak x-transition.opacity
-    class="sticky top-20 z-20 flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-surface/95 border border-amber-500/40 shadow-(--admin-shadow-pop) backdrop-blur-md"
+    class="sticky top-20 z-20 flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-surface/95 border border-amber-500/40 shadow-(--ui-shadow-pop) backdrop-blur-md"
     role="region" aria-label="إجراءات العناصر المحددة">
     <div class="flex items-center gap-3 text-xs font-bold text-ink">
         <span aria-live="polite"><span x-text="selected.length"></span> {{ $noun }} محدد</span>

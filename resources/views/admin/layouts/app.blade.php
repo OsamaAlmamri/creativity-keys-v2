@@ -58,7 +58,7 @@
     </div>
 
     <aside id="mobile-sidebar"
-        class="admin-aside fixed top-0 bottom-0 start-0 w-72 max-w-[85vw] bg-surface border-e border-line z-50 flex flex-col duration-300 ease-in-out lg:hidden shadow-(--admin-shadow-pop)"
+        class="admin-aside fixed top-0 bottom-0 start-0 w-72 max-w-[85vw] bg-surface border-e border-line z-50 flex flex-col duration-300 ease-in-out lg:hidden shadow-(--ui-shadow-pop)"
         :class="$store.sidebar.mobileOpen ? 'translate-x-0 transition-transform' : 'translate-x-full invisible transition-[transform,visibility]'"
         x-trap.inert="$store.sidebar.mobileOpen"
         x-on:keydown.escape.window="$store.sidebar.closeMobile()"
