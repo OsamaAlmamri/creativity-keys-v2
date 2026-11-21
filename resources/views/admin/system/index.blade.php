@@ -6,35 +6,25 @@
 
     <div class="space-y-6">
 
-        <div>
-            <h2 class="text-xl font-black text-white">صيانة النظام</h2>
-            <p class="text-xs text-slate-400">أوامر صيانة آمنة ومحددة مسبقاً لتشغيلها على الاستضافة دون الحاجة لسطر الأوامر.</p>
-        </div>
+        <x-admin.page-header title="صيانة النظام"
+            subtitle="أوامر صيانة آمنة ومحددة مسبقاً لتشغيلها على الاستضافة دون الحاجة لسطر الأوامر." />
 
         @if(session('command_output'))
-            <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6">
-                <h3 class="text-sm font-bold text-white mb-3">مخرجات آخر أمر</h3>
+            <x-admin.card title="مخرجات آخر أمر">
                 <pre dir="ltr" class="text-left text-xs font-mono text-emerald-300 bg-slate-950 border border-slate-800 rounded-xl p-4 overflow-x-auto whitespace-pre-wrap">{{ session('command_output') }}</pre>
-            </div>
+            </x-admin.card>
         @endif
 
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             @foreach($commands as $key => $command)
-                <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6 flex flex-col justify-between gap-5">
-                    <div class="space-y-1.5">
-                        <h3 class="text-base font-bold text-white">{{ $command['label'] }}</h3>
-                        <p class="text-xs text-slate-400 leading-relaxed">{{ $command['description'] }}</p>
-                        <code dir="ltr" class="inline-block text-[11px] font-mono text-amber-400">php artisan {{ $command['command'] }}</code>
-                    </div>
+                <x-admin.card :title="$command['label']" :description="$command['description']" class="flex flex-col">
+                    <code dir="ltr" class="block text-xs font-mono text-amber-400">php artisan {{ $command['command'] }}</code>
 
                     <form action="{{ route('admin.system.run', $key) }}" method="POST">
                         @csrf
-                        <button type="submit"
-                            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-bold text-xs transition-colors">
-                            تنفيذ الأمر
-                        </button>
+                        <x-admin.button icon="refresh" class="w-full" loading-text="جاري التنفيذ...">تنفيذ الأمر</x-admin.button>
                     </form>
-                </div>
+                </x-admin.card>
             @endforeach
         </div>
 
