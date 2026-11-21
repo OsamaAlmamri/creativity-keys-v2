@@ -7,12 +7,31 @@
         <!-- Split Grid: Map on Right, Info Cards on Left (in RTL) -->
         <div class="mt-12 grid gap-6 lg:grid-cols-12 items-stretch">
 
-            <!-- Map Container (Right in RTL, 8 of 12 cols) -->
+            <!-- Map (Right in RTL, 8 of 12 cols). Google Maps loads only when asked (resources/js/public/map-facade.js). -->
             <div class="lg:col-span-8 glass-panel overflow-hidden rounded-card p-2 min-h-[420px] lg:min-h-[520px]">
-                <iframe title="موقع محل مفتاح الإبداع على خرائط جوجل" src="{{ $mapEmbedUrl }}"
-                    class="h-[420px] w-full rounded-tile border-0 lg:h-full lg:min-h-[500px]" allowfullscreen=""
-                    loading="lazy" referrerpolicy="no-referrer-when-downgrade">
-                </iframe>
+                <div data-map-facade data-src="{{ $mapEmbedUrl }}" data-title="موقع محل {{ $site->name() }} على خرائط جوجل"
+                    class="relative flex h-[420px] w-full flex-col items-center justify-center gap-4 overflow-hidden rounded-tile bg-surface-raised p-6 text-center lg:h-full lg:min-h-[500px]">
+                    <div class="absolute inset-0 opacity-40 [background-image:radial-gradient(circle_at_1px_1px,var(--ui-line-strong)_1px,transparent_0)] [background-size:22px_22px]" aria-hidden="true"></div>
+                    <span class="relative flex h-16 w-16 items-center justify-center rounded-full bg-brand text-on-brand shadow-brand">
+                        <x-icon name="pin" class="w-8 h-8" />
+                    </span>
+                    <p class="relative max-w-sm text-base font-bold text-ink">
+                        {{ filled($settings['address'] ?? null) ? $settings['address'] : $site->name().' — '.$cityName }}
+                    </p>
+                    <div class="relative flex flex-wrap items-center justify-center gap-3">
+                        <button type="button" data-map-load
+                            class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-6 text-sm font-bold text-ink transition-colors hover:border-brand">
+                            <x-icon name="map" class="w-4 h-4" />
+                            <span>اعرض الخريطة هنا</span>
+                        </button>
+                        <a href="{{ $directionsUrl }}" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-6 text-sm font-bold text-on-brand shadow-brand">
+                            <x-icon name="external" class="w-4 h-4" />
+                            <span>افتح في خرائط جوجل</span>
+                        </a>
+                    </div>
+                    <p class="relative text-xs text-ink-subtle">تُحمَّل الخريطة من Google عند الضغط فقط.</p>
+                </div>
             </div>
 
             <!-- 3 Stacked Info Cards (Left in RTL, 4 of 12 cols) -->
