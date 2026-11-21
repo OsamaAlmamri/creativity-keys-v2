@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BulkActionController;
@@ -157,6 +158,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
 
             // صيانة النظام: أوامر Artisan محددة مسبقاً فقط
+            Route::get('/activity', [ActivityLogController::class, 'index'])->name('activity.index');
             Route::get('/system', [SystemController::class, 'index'])->name('system.index');
             Route::post('/system/{command}', [SystemController::class, 'run'])->name('system.run');
         });

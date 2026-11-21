@@ -46,6 +46,7 @@ class AdminPagesRenderTest extends TestCase
             'users' => ['admin.users.index', []],
             'system' => ['admin.system.index', []],
             'profile' => ['admin.profile.edit', []],
+            'activity log' => ['admin.activity.index', []],
         ];
     }
 

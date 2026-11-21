@@ -98,4 +98,24 @@ class ActivityLogTest extends TestCase
 
         $this->assertSame(['auth.logout'], ActivityLog::pluck('action')->all());
     }
+
+    public function test_admins_can_browse_and_filter_the_log_and_managers_cannot(): void
+    {
+        $this->actingAs($this->admin);
+        $service = Service::factory()->create(['title' => 'خدمة للتدقيق']);
+        $service->update(['title' => 'خدمة بعد التعديل']);
+
+        $this->get(route('admin.activity.index', ['type' => 'service', 'action' => 'updated']))
+            ->assertOk()
+            ->assertSee('خدمة بعد التعديل')
+            ->assertSee('خدمة للتدقيق') // old value in the diff
+            ->assertSee('العنوان'); // Arabic field label
+
+        $this->get(route('admin.activity.index', ['action' => 'deleted']))
+            ->assertOk()
+            ->assertDontSee('خدمة بعد التعديل');
+
+        $manager = User::factory()->create(['role' => 'manager', 'is_active' => true]);
+        $this->actingAs($manager)->get(route('admin.activity.index'))->assertForbidden();
+    }
 }
