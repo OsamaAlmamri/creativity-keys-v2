@@ -3,17 +3,35 @@
 namespace App\Http\Controllers;
 
 use App\Models\Service;
+use App\Models\ServiceCategory;
 use App\Models\Setting;
 use App\Models\SlugRedirect;
 use App\Support\SiteInfo;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class ServiceController extends Controller
 {
-    public function index(): RedirectResponse
+    public function index(Request $request): View
     {
-        return redirect('/#services');
+        $categories = ServiceCategory::where('is_active', true)
+            ->whereHas('services', fn ($query) => $query->where('is_active', true))
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get(['id', 'name', 'slug']);
+
+        $activeCategory = $request->filled('category')
+            ? $categories->firstWhere('slug', $request->input('category'))
+            : null;
+
+        $services = Service::where('is_active', true)
+            ->when($activeCategory, fn ($query) => $query->where('category_id', $activeCategory->id))
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        return view('services.index', compact('services', 'categories', 'activeCategory'));
     }
 
     public function show(string $slug): View|RedirectResponse

@@ -17,6 +17,14 @@
         <priority>0.8</priority>
     </url>
 
+    <!-- صفحة جميع الخدمات -->
+    <url>
+        <loc>{{ route('services.index') }}</loc>
+        <lastmod>{{ $latestDate }}</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.9</priority>
+    </url>
+
     <!-- خدمات المحل الفنية المتميزة -->
     @if(isset($services))
     @foreach($services as $service)

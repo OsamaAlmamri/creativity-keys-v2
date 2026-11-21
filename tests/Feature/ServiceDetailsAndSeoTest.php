@@ -142,10 +142,35 @@ class ServiceDetailsAndSeoTest extends TestCase
         $response->assertStatus(404);
     }
 
-    public function test_services_index_redirects_to_homepage_services_section(): void
+    public function test_services_index_lists_active_services_and_filters_by_category(): void
     {
-        $response = $this->get(route('services.index'));
-        $response->assertRedirect('/#services');
+        $cars = ServiceCategory::create(['name' => 'مفاتيح السيارات', 'slug' => 'cars', 'is_active' => true]);
+        $homes = ServiceCategory::create(['name' => 'أقفال المنازل', 'slug' => 'homes', 'is_active' => true]);
+        Service::factory()->create(['title' => 'برمجة بصمة', 'category_id' => $cars->id, 'is_active' => true]);
+        Service::factory()->create(['title' => 'تغيير قفل باب', 'category_id' => $homes->id, 'is_active' => true]);
+        Service::factory()->create(['title' => 'خدمة موقوفة', 'category_id' => $cars->id, 'is_active' => false]);
+
+        $this->get(route('services.index'))
+            ->assertOk()
+            ->assertSee('برمجة بصمة')
+            ->assertSee('تغيير قفل باب')
+            ->assertDontSee('خدمة موقوفة')
+            ->assertSee('aria-label="تصنيفات الخدمات"', false)
+            ->assertSee('"@type":"BreadcrumbList"', false);
+
+        $html = $this->get(route('services.index', ['category' => 'cars']))->assertOk()->getContent();
+        $main = substr($html, strpos($html, '<main'), strpos($html, '</main>') - strpos($html, '<main'));
+
+        $this->assertStringContainsString('برمجة بصمة', $main);
+        $this->assertStringNotContainsString('تغيير قفل باب', $main);
+    }
+
+    public function test_services_index_shows_a_contact_option_when_empty(): void
+    {
+        $this->get(route('services.index'))
+            ->assertOk()
+            ->assertSee('لا توجد خدمات معروضة')
+            ->assertSee('tel:+966', false);
     }
 
     public function test_sitemap_includes_active_services(): void

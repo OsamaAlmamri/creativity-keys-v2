@@ -9,10 +9,19 @@
             @forelse($services as $service)
                 <x-service-card :service="$service" />
             @empty
-                <div class="col-span-3 text-center py-12 text-ink-subtle">
-                    جاري تحديث قائمة الخدمات...
+                <div class="col-span-full rounded-card border border-line bg-surface p-10 text-center">
+                    <p class="font-bold text-ink">تواصل معنا لمعرفة الخدمات المتاحة</p>
+                    <x-cta-buttons class="mt-5 justify-center" whatsapp-text="السلام عليكم، أحتاج خدمة مفاتيح" />
                 </div>
             @endforelse
+        </div>
+
+        <div class="mt-12 text-center">
+            <a href="{{ route('services.index') }}"
+                class="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-surface px-7 text-sm font-bold text-ink transition-colors hover:border-brand hover:text-accent">
+                <span>عرض كل الخدمات</span>
+                <x-icon name="chevron-left" class="w-4 h-4" />
+            </a>
         </div>
 
     </div>
