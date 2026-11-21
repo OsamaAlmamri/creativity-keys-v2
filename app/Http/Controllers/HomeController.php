@@ -29,6 +29,7 @@ class HomeController extends Controller
         $reviews = Review::where('is_approved', true)
             ->orderBy('sort_order')
             ->orderBy('id', 'desc')
+            ->take(6)
             ->get();
 
         $latestArticles = Article::published()

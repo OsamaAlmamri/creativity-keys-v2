@@ -100,11 +100,12 @@
                     {{ $article->title }}
                 </h1>
 
-                <!-- Excerpt Highlight Box -->
-                <div
-                    class="p-5 rounded-2xl bg-slate-900 border-r-4 border-amber-400 text-slate-300 text-sm sm:text-base leading-relaxed italic">
-                    {{ $article->excerpt }}
-                </div>
+                @if(filled($article->excerpt))
+                    <!-- Excerpt Highlight Box -->
+                    <p class="p-5 rounded-2xl bg-slate-900 border-s-4 border-amber-400 text-slate-300 text-sm sm:text-base leading-relaxed">
+                        {{ $article->excerpt }}
+                    </p>
+                @endif
             </header>
 
             <!-- Featured Cover Image -->

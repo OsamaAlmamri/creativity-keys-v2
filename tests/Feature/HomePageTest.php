@@ -64,6 +64,19 @@ class HomePageTest extends TestCase
         $this->get(route('home'))->assertSee('srcset="/images/logo.webp"', false);
     }
 
+    public function test_reviews_show_real_ratings_without_invented_dates(): void
+    {
+        Setting::set('google_review_rating', '4.6');
+        Review::factory()->create(['client_name' => 'ريم', 'client_title' => null, 'rating' => 4, 'is_approved' => true]);
+
+        $response = $this->get(route('home'));
+
+        $response->assertDontSee('قبل شهر');
+        $response->assertSee('aria-label="التقييم 4 من 5"', false);
+        $response->assertSee('aria-label="التقييم العام 4.6 من 5"', false);
+        $response->assertSee('width: 92%', false);
+    }
+
     public function test_coverage_section_is_hidden_from_home_page(): void
     {
         Setting::set('coverage_areas', 'الروضة • السلامة • الزهراء • المروة • الصفا • أبحر');

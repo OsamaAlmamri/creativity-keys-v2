@@ -342,6 +342,7 @@
                     </div>
                 </div>
 
+                @if($relatedServices->isNotEmpty())
                 <!-- Related Services Links -->
                 <div class="glass-panel rounded-[2.2rem] p-6 space-y-4 shadow-sm">
                     <h3 class="text-base font-bold text-slate-900 dark:text-white">
@@ -364,6 +365,7 @@
                         @endforeach
                     </ul>
                 </div>
+                @endif
 
             </aside>
 
