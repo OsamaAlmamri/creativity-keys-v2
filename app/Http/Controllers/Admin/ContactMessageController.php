@@ -43,7 +43,13 @@ class ContactMessageController extends Controller
         $message->is_read = ! $message->is_read;
         $message->save();
 
-        return back()->with('success', 'تم تعديل حالة القراءة للرسالة.');
+        // Opening a message marks it read, so going back to its page would undo "mark as unread".
+        if (! $message->is_read) {
+            return redirect()->route('admin.messages.index')
+                ->with('success', 'تم تحديد رسالة '.$message->name.' كغير مقروءة.');
+        }
+
+        return back()->with('success', 'تم تحديد الرسالة كمقروءة.');
     }
 
     public function updateNotes(Request $request, ContactMessage $message): RedirectResponse

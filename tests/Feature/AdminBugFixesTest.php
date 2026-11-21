@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ContactMessage;
 use App\Models\GalleryItem;
 use App\Models\Review;
 use App\Models\Service;
@@ -182,6 +183,23 @@ class AdminBugFixesTest extends TestCase
 
         $this->assertFalse(Review::where('client_name', 'عميل')->value('is_approved'));
         $this->assertTrue(Review::where('client_name', 'عميل معتمد')->value('is_approved'));
+    }
+
+    public function test_marking_a_message_unread_from_its_page_sticks(): void
+    {
+        $message = ContactMessage::factory()->create(['is_read' => false]);
+
+        // Opening the message marks it read.
+        $this->actingAs($this->admin)->get(route('admin.messages.show', $message))->assertOk();
+        $this->assertTrue($message->fresh()->is_read);
+
+        // Marking it unread from that page must not bounce back to the page (which would re-mark it read).
+        $this->actingAs($this->admin)
+            ->from(route('admin.messages.show', $message))
+            ->patch(route('admin.messages.read', $message))
+            ->assertRedirect(route('admin.messages.index'));
+
+        $this->assertFalse($message->fresh()->is_read);
     }
 
     public function test_setting_default_value_is_not_cached(): void
