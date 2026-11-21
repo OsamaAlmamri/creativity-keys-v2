@@ -85,6 +85,24 @@ class AdminBugFixesTest extends TestCase
         $this->assertCount(0, $service->fresh()->faqs);
     }
 
+    public function test_repeater_rows_are_saved_in_submitted_order(): void
+    {
+        $service = Service::factory()->create();
+
+        // Dragging rows in the form reorders the inputs, so keys arrive out of numeric order.
+        $this->actingAs($this->admin)->put(route('admin.services.update', $service), $this->servicePayload([
+            'faqs' => [
+                7 => ['question' => 'السؤال الثاني أصلاً؟', 'answer' => 'ب'],
+                3 => ['question' => 'السؤال الأول أصلاً؟', 'answer' => 'أ'],
+            ],
+        ]));
+
+        $this->assertSame(
+            ['السؤال الثاني أصلاً؟', 'السؤال الأول أصلاً؟'],
+            $service->fresh()->faqs()->orderBy('sort_order')->pluck('question')->all()
+        );
+    }
+
     public function test_repeaters_are_kept_when_form_marker_is_absent(): void
     {
         $service = Service::factory()->create();

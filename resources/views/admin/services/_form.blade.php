@@ -1,726 +1,442 @@
 @php
     $isEdit = isset($service) && $service->exists;
-    $featuresList = old('sub_features', $isEdit ? $service->featuresList->toArray() : []);
-    $pricingTiers = old('pricing_tiers', $isEdit ? $service->pricingTiers->toArray() : []);
-    $faqs = old('faqs', $isEdit ? $service->faqs->toArray() : []);
-    $steps = old('steps', $isEdit && is_array($service->steps) ? $service->steps : []);
-@endphp
+    $service ??= new \App\Models\Service;
 
-{{-- يخبر الخادم أن صفوف المكررات أُرسلت، حتى يُعتبر حذف جميع الصفوف تفريغاً مقصوداً --}}
-<input type="hidden" name="repeaters_submitted" value="1">
+    // Normalise repeater rows (old input wins) into a fixed shape for Alpine.
+    $rowsFrom = fn (string $key, iterable $fallback, array $shape) => collect(old($key, $fallback))
+        ->values()
+        ->map(fn ($row) => collect($shape)->mapWithKeys(fn ($default, $field) => [$field => $row[$field] ?? $default])->all())
+        ->all();
 
-<!-- Navigation Tabs -->
-<div class="flex items-center gap-2 border-b border-slate-800 pb-4 overflow-x-auto admin-scrollbar mb-6">
-    <button type="button" onclick="switchServiceTab('basic')" id="tab-btn-basic"
-        class="service-tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 bg-amber-500 text-white shadow-md">
-        1. البيانات الأساسية والكرت
-    </button>
-    <button type="button" onclick="switchServiceTab('content')" id="tab-btn-content"
-        class="service-tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800">
-        2. الشرح والمحتوى الموسع
-    </button>
-    <button type="button" onclick="switchServiceTab('features-steps')" id="tab-btn-features-steps"
-        class="service-tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800">
-        3. البطاقات الفرعية والخطوات
-    </button>
-    <button type="button" onclick="switchServiceTab('pricing-faqs')" id="tab-btn-pricing-faqs"
-        class="service-tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800">
-        4. الأسعار والأسئلة الشائعة
-    </button>
-    <button type="button" onclick="switchServiceTab('seo')" id="tab-btn-seo"
-        class="service-tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800">
-        5. إعدادات محركات البحث (SEO)
-    </button>
-</div>
+    $featureShape = ['title' => '', 'badge' => '', 'icon' => 'sparkles', 'description' => ''];
+    $stepShape = ['title' => '', 'desc' => ''];
+    $pricingShape = ['name' => '', 'price' => '', 'note' => ''];
+    $faqShape = ['question' => '', 'answer' => ''];
 
-<!-- ==================== TAB 1: BASIC INFORMATION ==================== -->
-<div id="service-tab-basic" class="service-tab-pane space-y-6">
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <!-- Title -->
-        <div class="space-y-1.5">
-            <label for="title" class="block text-xs font-bold text-slate-300">اسم أو عنوان الخدمة <span
-                    class="text-amber-400">*</span></label>
-            <input type="text" id="title" name="title" value="{{ old('title', $service->title ?? '') }}" required
-                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none"
-                placeholder="مثال: برمجة مفاتيح وبصمات السيارات المشفرة" oninput="updateGooglePreview()">
-        </div>
+    $featureRows = $rowsFrom('sub_features', $isEdit ? $service->featuresList->toArray() : [], $featureShape);
+    $stepRows = $rowsFrom('steps', $isEdit && is_array($service->steps) ? $service->steps : [], $stepShape);
+    $pricingRows = $rowsFrom('pricing_tiers', $isEdit ? $service->pricingTiers->toArray() : [], $pricingShape);
+    $faqRows = $rowsFrom('faqs', $isEdit ? $service->faqs->toArray() : [], $faqShape);
 
-        <!-- Category -->
-        <div class="space-y-1.5">
-            <label for="category_id" class="block text-xs font-bold text-slate-300">صنف أو تصنيف الخدمة</label>
-            <select id="category_id" name="category_id"
-                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none">
-                <option value="">-- بدون صنف (عام) --</option>
-                @foreach($categories as $category)
-                    <option value="{{ $category->id }}" {{ old('category_id', $service->category_id ?? '') == $category->id ? 'selected' : '' }}>
-                        {{ $category->name }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-    </div>
+    $tabs = [
+        'basic' => '1. البيانات الأساسية والكرت',
+        'content' => '2. الشرح والمحتوى الموسع',
+        'features-steps' => '3. البطاقات الفرعية والخطوات',
+        'pricing-faqs' => '4. الأسعار والأسئلة الشائعة',
+        'seo' => '5. إعدادات محركات البحث (SEO)',
+    ];
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <!-- Slug -->
-        <div class="space-y-1.5">
-            <label for="slug" class="block text-xs font-bold text-slate-300">الرابط الدائم (Slug)</label>
-            <input type="text" id="slug" name="slug" value="{{ old('slug', $service->slug ?? '') }}"
-                placeholder="مثال: car-keys-programming"
-                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm font-mono focus:border-amber-400 focus:outline-none"
-                dir="ltr" oninput="updateGooglePreview()">
-            <span class="text-[10px] text-slate-500">اتركه فارغاً ليتم توليده آلياً من العنوان</span>
-        </div>
+    $tabFields = [
+        'basic' => ['title', 'category_id', 'slug', 'badge', 'price_starting_at', 'icon', 'sort_order', 'short_description', 'features', 'is_emergency', 'is_active'],
+        'content' => ['hero_subtitle', 'overview_title', 'overview_content', 'features_title', 'process_title', 'pricing_title', 'pricing_note'],
+        'features-steps' => ['sub_features', 'steps'],
+        'pricing-faqs' => ['pricing_tiers', 'faqs'],
+        'seo' => ['meta_title', 'meta_description', 'meta_keywords'],
+    ];
 
-        <!-- Badge -->
-        <div class="space-y-1.5">
-            <label for="badge" class="block text-xs font-bold text-slate-300">الوسم الترويجي (Badge)</label>
-            <input type="text" id="badge" name="badge" value="{{ old('badge', $service->badge ?? '') }}"
-                placeholder="مثال: تقنية ذكية / طوارئ سريعة"
-                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none">
-        </div>
-
-        <!-- Starting price -->
-        <div class="space-y-1.5">
-            <label for="price_starting_at" class="block text-xs font-bold text-slate-300">السعر التقديري (يظهر في
-                الكرت)</label>
-            <input type="text" id="price_starting_at" name="price_starting_at"
-                value="{{ old('price_starting_at', $service->price_starting_at ?? '') }}"
-                placeholder="مثال: يبدأ من 150 ر.س"
-                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none">
-        </div>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <!-- Icon select -->
-        <div class="space-y-1.5">
-            <label for="icon" class="block text-xs font-bold text-slate-300">نوع الأيقونة</label>
-            <select id="icon" name="icon"
-                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none">
-                <option value="cpu-chip" {{ old('icon', $service->icon ?? '') === 'cpu-chip' ? 'selected' : '' }}>شريحة
-                    ذكية (Smart Chip / Keyless)</option>
-                <option value="car-key" {{ old('icon', $service->icon ?? '') === 'car-key' ? 'selected' : '' }}>مفتاح
-                    سيارة وريموت (Car Key)</option>
-                <option value="lock-open" {{ old('icon', $service->icon ?? '') === 'lock-open' ? 'selected' : '' }}>قفل
-                    مفتوح طوارئ (Door Unlock)</option>
-                <option value="shield-check" {{ old('icon', $service->icon ?? '') === 'shield-check' ? 'selected' : '' }}>
-                    أمان وخزائن (Security / Safes)</option>
-                <option value="key" {{ old('icon', $service->icon ?? '') === 'key' ? 'selected' : '' }}>مفتاح وقص ليزر
-                    (Laser Cut Key)</option>
-                <option value="truck" {{ old('icon', $service->icon ?? '') === 'truck' ? 'selected' : '' }}>ورشة متنقلة
-                    (Mobile Workshop)</option>
-            </select>
-        </div>
-
-        <!-- Sort Order -->
-        <div class="space-y-1.5">
-            <label for="sort_order" class="block text-xs font-bold text-slate-300">ترتيب الظهور في الموقع</label>
-            <input type="number" id="sort_order" name="sort_order"
-                value="{{ old('sort_order', $service->sort_order ?? 0) }}"
-                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none">
-        </div>
-    </div>
-
-    <!-- Short Description -->
-    <div class="space-y-1.5">
-        <label for="short_description" class="block text-xs font-bold text-slate-300">الوصف المختصر (يظهر في كرت الصفحة
-            الرئيسية) <span class="text-amber-400">*</span></label>
-        <textarea id="short_description" name="short_description" rows="3" required
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none leading-relaxed"
-            placeholder="شرح موجز لا يتجاوز سطرين أو ثلاثة عن ماهية الخدمة">{{ old('short_description', $service->short_description ?? '') }}</textarea>
-    </div>
-
-    <!-- Quick Features bullet points -->
-    <div class="space-y-1.5">
-        <label for="features" class="block text-xs font-bold text-slate-300">النقاط السريعة للكرت (ضع كل ميزة في سطر
-            جديد)</label>
-        <textarea id="features" name="features" rows="4"
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none font-sans"
-            placeholder="قص ليزر مطابق للوكالة بدقة 100%&#10;استخراج كود السيارة السري Pin Code&#10;ضمان معتمد على دقة البرمجة">{{ old('features', isset($service) && is_array($service->features) ? implode("\n", $service->features) : '') }}</textarea>
-    </div>
-
-    <!-- Emergency & Active Toggles -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-800">
-        <x-modern-switch name="is_emergency" :checked="(bool) old('is_emergency', $service->is_emergency ?? false)"
-            label="خدمة طوارئ 24 ساعة" subtitle="تمييزها ببطاقة حمراء وبادج طوارئ 24/7" color="red"
-            activeBadge="طوارئ" />
-
-        <x-modern-switch name="is_active" :checked="(bool) old('is_active', $service->is_active ?? true)"
-            label="حالة الخدمة: نشطة" subtitle="تظهر للزوار في الموقع وخريطة الـ Sitemap" color="emerald"
-            activeBadge="نشطة" inactiveBadge="معطلة" />
-    </div>
-</div>
-
-<!-- ==================== TAB 2: EXTENDED CONTENT ==================== -->
-<div id="service-tab-content" class="service-tab-pane space-y-6 hidden">
-    <!-- Hero Subtitle -->
-    <div class="space-y-1.5">
-        <label for="hero_subtitle" class="block text-xs font-bold text-slate-300">العبارة الترويجية البارزة في هيدر صفحة
-            الخدمة</label>
-        <input type="text" id="hero_subtitle" name="hero_subtitle"
-            value="{{ old('hero_subtitle', $service->hero_subtitle ?? '') }}"
-            placeholder="مثال: برمجة وتوليف أحدث مفاتيح وبصمات السيارات بأحدث أجهزة الكمبيوتر دون سحب السيارة"
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none">
-    </div>
-
-    <!-- Overview Section Title -->
-    <div class="space-y-1.5">
-        <label for="overview_title" class="block text-xs font-bold text-slate-300">عنوان قسم الشرح التفصيلي</label>
-        <input type="text" id="overview_title" name="overview_title"
-            value="{{ old('overview_title', $service->overview_title ?? '') }}"
-            placeholder="مثال: التكنولوجيا الحديثة في برمجة المفاتيح المشفرة"
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none">
-    </div>
-
-    <!-- Overview Content -->
-    <div class="space-y-1.5">
-        <label for="overview_content" class="block text-xs font-bold text-slate-300">المحتوى والشرح التفصيلي الموسع
-            (فقرات متعددة تثري الصفحة وتدعم الـ SEO)</label>
-        <textarea id="overview_content" name="overview_content" rows="6"
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none leading-relaxed"
-            placeholder="اكتب شرحاً وافياً ومقنعاً عن كيفية تنفيذ الخدمة، التجهيزات المستخدمة، والمميزات التنافسية لورشة مفتاح الإبداع...">{{ old('overview_content', $service->overview_content ?? '') }}</textarea>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 border-t border-slate-800">
-        <div class="space-y-1.5">
-            <label for="features_title" class="block text-xs font-bold text-slate-300">عنوان قسم الخيارات
-                والأنواع</label>
-            <input type="text" id="features_title" name="features_title"
-                value="{{ old('features_title', $service->features_title ?? '') }}"
-                placeholder="مثال: أنواع المفاتيح التي نبرمجها"
-                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none">
-        </div>
-
-        <div class="space-y-1.5">
-            <label for="process_title" class="block text-xs font-bold text-slate-300">عنوان قسم خطوات التنفيذ</label>
-            <input type="text" id="process_title" name="process_title"
-                value="{{ old('process_title', $service->process_title ?? '') }}"
-                placeholder="مثال: خطوات برمجة المفتاح"
-                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none">
-        </div>
-
-        <div class="space-y-1.5">
-            <label for="pricing_title" class="block text-xs font-bold text-slate-300">عنوان جدول الأسعار والعروض</label>
-            <input type="text" id="pricing_title" name="pricing_title"
-                value="{{ old('pricing_title', $service->pricing_title ?? '') }}"
-                placeholder="مثال: الأسعار والعروض التقديرية"
-                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none">
-        </div>
-    </div>
-
-    <!-- Pricing Note -->
-    <div class="space-y-1.5">
-        <label for="pricing_note" class="block text-xs font-bold text-slate-300">ملاحظة أسفل جدول الأسعار</label>
-        <input type="text" id="pricing_note" name="pricing_note"
-            value="{{ old('pricing_note', $service->pricing_note ?? '') }}"
-            placeholder="مثال: * الأسعار تقريبية وتعتمد على موديل السيارة ونوع الشريحة الإلكترونية."
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none">
-    </div>
-</div>
-
-<!-- ==================== TAB 3: SUB-FEATURES & STEPS ==================== -->
-<div id="service-tab-features-steps" class="service-tab-pane space-y-8 hidden">
-    <!-- Sub-Features Repeater -->
-    <div class="space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-            <div>
-                <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    <span>بطاقات المزايا والأنواع (Sub-Features)</span>
-                </h3>
-                <p class="text-xs text-slate-400">تظهر في شبكة كروت أنيقة مثل "أنواع المفاتيح"، "أسباب تعطل الريموت"، أو
-                    "لماذا تختارنا"</p>
-            </div>
-            <button type="button" onclick="addSubFeatureRow()"
-                class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                </svg>
-                <span>إضافة بطاقة ميزة</span>
-            </button>
-        </div>
-
-        <div id="sub-features-container" class="space-y-3">
-            @forelse($featuresList as $idx => $feat)
-                <div class="sub-feature-row p-4 rounded-2xl bg-slate-950 border border-slate-800 relative space-y-3">
-                    <div class="flex items-center justify-between gap-3">
-                        <span class="text-xs font-bold text-amber-400 row-number">بطاقة #{{ $loop->iteration }}</span>
-                        <button type="button" onclick="this.closest('.sub-feature-row').remove()"
-                            class="text-red-400 hover:text-red-300 text-xs font-bold p-1">
-                            حذف البطاقة ✕
-                        </button>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <input type="text" name="sub_features[{{ $idx }}][title]" value="{{ $feat['title'] ?? '' }}"
-                            placeholder="عنوان الميزة (مثال: المفاتيح الذكية)"
-                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-xs focus:border-amber-400 focus:outline-none font-bold">
-
-                        <input type="text" name="sub_features[{{ $idx }}][badge]" value="{{ $feat['badge'] ?? '' }}"
-                            placeholder="الوسم الفرعي (مثال: الأكثر طلباً)"
-                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-xs focus:border-amber-400 focus:outline-none">
-
-                        <select name="sub_features[{{ $idx }}][icon]"
-                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-xs focus:border-amber-400 focus:outline-none">
-                            <option value="cpu-chip" {{ ($feat['icon'] ?? '') === 'cpu-chip' ? 'selected' : '' }}>شريحة ذكية
-                                (cpu-chip)</option>
-                            <option value="sparkles" {{ ($feat['icon'] ?? '') === 'sparkles' ? 'selected' : '' }}>بريق ولمعان
-                                (sparkles)</option>
-                            <option value="shield-check" {{ ($feat['icon'] ?? '') === 'shield-check' ? 'selected' : '' }}>درع
-                                أمان (shield-check)</option>
-                            <option value="lock-open" {{ ($feat['icon'] ?? '') === 'lock-open' ? 'selected' : '' }}>قفل مفتوح
-                                (lock-open)</option>
-                            <option value="battery" {{ ($feat['icon'] ?? '') === 'battery' ? 'selected' : '' }}>بطارية
-                                (battery)</option>
-                            <option value="wrench" {{ ($feat['icon'] ?? '') === 'wrench' ? 'selected' : '' }}>مفتاح صيانة
-                                (wrench)</option>
-                            <option value="clock" {{ ($feat['icon'] ?? '') === 'clock' ? 'selected' : '' }}>ساعة وسرعة (clock)
-                            </option>
-                            <option value="key" {{ ($feat['icon'] ?? '') === 'key' ? 'selected' : '' }}>مفتاح (key)</option>
-                        </select>
-                    </div>
-
-                    <textarea name="sub_features[{{ $idx }}][description]" rows="2"
-                        placeholder="شرح موجز للميزة وتأثيرها للعميل..."
-                        class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-white text-xs focus:border-amber-400 focus:outline-none leading-relaxed">{{ $feat['description'] ?? '' }}</textarea>
-                </div>
-            @empty
-                <!-- Default empty message / placeholder -->
-                <div id="no-sub-features-hint"
-                    class="text-center py-6 text-slate-500 text-xs border border-dashed border-slate-800 rounded-2xl">
-                    لا توجد بطاقات فرعية مضافة حتى الآن. اضغط "إضافة بطاقة ميزة" لإضافة كروت تفاعلية لصفحة الخدمة.
-                </div>
-            @endforelse
-        </div>
-    </div>
-
-    <!-- Work Process Steps Repeater -->
-    <div class="space-y-4 pt-6 border-t border-slate-800">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-            <div>
-                <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span>خطوات تنفيذ الخدمة (Work Process Steps)</span>
-                </h3>
-                <p class="text-xs text-slate-400">تظهر للعميل لتبسيط الخطوات وطمأنته حول سرعة واحترافية الإنجاز</p>
-            </div>
-            <button type="button" onclick="addStepRow()"
-                class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                </svg>
-                <span>إضافة خطوة عمل</span>
-            </button>
-        </div>
-
-        <div id="steps-container" class="space-y-3">
-            @forelse($steps as $idx => $st)
-                <div class="step-row p-4 rounded-2xl bg-slate-950 border border-slate-800 relative space-y-2">
-                    <div class="flex items-center justify-between gap-3">
-                        <span class="text-xs font-bold text-emerald-400 step-number">الخطوة
-                            {{ $st['step'] ?? ($idx + 1) }}</span>
-                        <button type="button" onclick="this.closest('.step-row').remove(); reindexSteps();"
-                            class="text-red-400 hover:text-red-300 text-xs font-bold p-1">
-                            حذف الخطوة ✕
-                        </button>
-                    </div>
-
-                    <input type="text" name="steps[{{ $idx }}][title]" value="{{ $st['title'] ?? '' }}"
-                        placeholder="عنوان الخطوة (مثال: فحص النظام / الوصول السريع)"
-                        class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-xs focus:border-emerald-400 focus:outline-none font-bold">
-
-                    <textarea name="steps[{{ $idx }}][desc]" rows="2" placeholder="شرح الخطوة بإيجاز..."
-                        class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-white text-xs focus:border-emerald-400 focus:outline-none leading-relaxed">{{ $st['desc'] ?? '' }}</textarea>
-                </div>
-            @empty
-                <div id="no-steps-hint"
-                    class="text-center py-6 text-slate-500 text-xs border border-dashed border-slate-800 rounded-2xl">
-                    لا توجد خطوات عمل مضافة. اضغط "إضافة خطوة عمل" لترتيب مراحل تقديم الخدمة.
-                </div>
-            @endforelse
-        </div>
-    </div>
-</div>
-
-<!-- ==================== TAB 4: PRICING TIERS & FAQS ==================== -->
-<div id="service-tab-pricing-faqs" class="service-tab-pane space-y-8 hidden">
-    <!-- Pricing Tiers Table Repeater -->
-    <div class="space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-            <div>
-                <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    <span>صفوف جدول الأسعار والعروض (Pricing Tiers)</span>
-                </h3>
-                <p class="text-xs text-slate-400">تظهر في جدول الأسعار الشفاف في صفحة الخدمة</p>
-            </div>
-            <button type="button" onclick="addPricingRow()"
-                class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                </svg>
-                <span>إضافة صف سعر</span>
-            </button>
-        </div>
-
-        <div id="pricing-container" class="space-y-3">
-            @forelse($pricingTiers as $idx => $tier)
-                <div
-                    class="pricing-row p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row items-center gap-3">
-                    <div class="flex-1 w-full space-y-1">
-                        <label class="text-[10px] text-slate-400">نوع الخدمة / موديل السيارة</label>
-                        <input type="text" name="pricing_tiers[{{ $idx }}][name]" value="{{ $tier['name'] ?? '' }}"
-                            placeholder="مثال: برمجة مفتاح ذكي (بصمة Smart Key)"
-                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-xs focus:border-amber-400 focus:outline-none font-bold">
-                    </div>
-
-                    <div class="w-full sm:w-44 space-y-1">
-                        <label class="text-[10px] text-slate-400">السعر التقديري</label>
-                        <input type="text" name="pricing_tiers[{{ $idx }}][price]" value="{{ $tier['price'] ?? '' }}"
-                            placeholder="مثال: يبدأ من 250 ر.س"
-                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-emerald-400 text-xs font-mono focus:border-amber-400 focus:outline-none font-bold">
-                    </div>
-
-                    <div class="flex-1 w-full space-y-1">
-                        <label class="text-[10px] text-slate-400">ملاحظة إضافية (اختياري)</label>
-                        <input type="text" name="pricing_tiers[{{ $idx }}][note]" value="{{ $tier['note'] ?? '' }}"
-                            placeholder="مثال: شامل فحص الكمبيوتر وبرمجة الشريحة"
-                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-xs focus:border-amber-400 focus:outline-none">
-                    </div>
-
-                    <button type="button" onclick="this.closest('.pricing-row').remove()"
-                        class="text-red-400 hover:text-red-300 text-xs font-bold p-2 mt-4 sm:mt-5 self-end sm:self-center">
-                        ✕
-                    </button>
-                </div>
-            @empty
-                <div id="no-pricing-hint"
-                    class="text-center py-6 text-slate-500 text-xs border border-dashed border-slate-800 rounded-2xl">
-                    لا توجد صفوف أسعار مضافة. اضغط "إضافة صف سعر" لعرض جدول شفاف بالأسعار التقديرية.
-                </div>
-            @endforelse
-        </div>
-    </div>
-
-    <!-- Frequently Asked Questions (FAQs) Repeater -->
-    <div class="space-y-4 pt-6 border-t border-slate-800">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-            <div>
-                <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-                    <span>الأسئلة الشائعة الخاصة بالخدمة (FAQ Items)</span>
-                </h3>
-                <p class="text-xs text-slate-400">تظهر في أكورديون تفاعلي وتولد كود Schema.org FAQPage لمحركات البحث
-                    تلقائياً</p>
-            </div>
-            <button type="button" onclick="addFaqRow()"
-                class="px-3.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                </svg>
-                <span>إضافة سؤال شائع</span>
-            </button>
-        </div>
-
-        <div id="faqs-container" class="space-y-3">
-            @forelse($faqs as $idx => $q)
-                <div class="faq-row p-4 rounded-2xl bg-slate-950 border border-slate-800 relative space-y-2">
-                    <div class="flex items-center justify-between gap-3">
-                        <span class="text-xs font-bold text-cyan-400">سؤال #{{ $loop->iteration }}</span>
-                        <button type="button" onclick="this.closest('.faq-row').remove()"
-                            class="text-red-400 hover:text-red-300 text-xs font-bold p-1">
-                            حذف السؤال ✕
-                        </button>
-                    </div>
-
-                    <input type="text" name="faqs[{{ $idx }}][question]" value="{{ $q['question'] ?? '' }}"
-                        placeholder="نص السؤال (مثال: هل سيتم كسر زجاج السيارة لفتحها؟)"
-                        class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-xs focus:border-cyan-400 focus:outline-none font-bold">
-
-                    <textarea name="faqs[{{ $idx }}][answer]" rows="2" placeholder="الإجابة الشافية والمعتمدة..."
-                        class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-white text-xs focus:border-cyan-400 focus:outline-none leading-relaxed">{{ $q['answer'] ?? '' }}</textarea>
-                </div>
-            @empty
-                <div id="no-faqs-hint"
-                    class="text-center py-6 text-slate-500 text-xs border border-dashed border-slate-800 rounded-2xl">
-                    لا توجد أسئلة شائعة مضافة. اضغط "إضافة سؤال شائع" لرفع تصنيف الصفحة في جوجل ومساعدة العملاء.
-                </div>
-            @endforelse
-        </div>
-    </div>
-</div>
-
-<!-- ==================== TAB 5: SEO META TAGS ==================== -->
-<div id="service-tab-seo" class="service-tab-pane space-y-6 hidden">
-    <!-- Meta Title -->
-    <div class="space-y-1.5">
-        <div class="flex items-center justify-between">
-            <label for="meta_title" class="block text-xs font-bold text-slate-300">عنوان الصفحة المخصص لمحركات البحث
-                (Meta Title)</label>
-            <span id="meta_title_count" class="text-[11px] text-slate-500">0 / 60 حرف</span>
-        </div>
-        <input type="text" id="meta_title" name="meta_title" value="{{ old('meta_title', $service->meta_title ?? '') }}"
-            placeholder="مثال: برمجة مفاتيح وبصمات السيارات في جدة | مفتاح الإبداع"
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none"
-            oninput="updateGooglePreview()">
-        <span class="text-[10px] text-slate-500">العنوان المثالي يفضل أن يتراوح بين 45 و 60 حرفاً ويحتوي على الكلمة
-            المفتاحية واسم المدينة.</span>
-    </div>
-
-    <!-- Meta Description -->
-    <div class="space-y-1.5">
-        <div class="flex items-center justify-between">
-            <label for="meta_description" class="block text-xs font-bold text-slate-300">وصف محركات البحث (Meta
-                Description)</label>
-            <span id="meta_description_count" class="text-[11px] text-slate-500">0 / 160 حرف</span>
-        </div>
-        <textarea id="meta_description" name="meta_description" rows="3"
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none leading-relaxed"
-            placeholder="أفضل محل لبرمجة ونسخ مفاتيح وبصمات السيارات في جدة. فنيون متخصصون وأجهزة كمبيوتر ليزرية متطورة بالموقع..."
-            oninput="updateGooglePreview()">{{ old('meta_description', $service->meta_description ?? '') }}</textarea>
-        <span class="text-[10px] text-slate-500">الوصف المثالي يتراوح بين 120 و 155 حرفاً ويحفز الباحث على النقر.</span>
-    </div>
-
-    <!-- Meta Keywords -->
-    <div class="space-y-1.5">
-        <label for="meta_keywords" class="block text-xs font-bold text-slate-300">الكلمات المفتاحية (Meta Keywords -
-            مفصولة بفواصل)</label>
-        <input type="text" id="meta_keywords" name="meta_keywords"
-            value="{{ old('meta_keywords', $service->meta_keywords ?? '') }}"
-            placeholder="مثال: برمجة مفاتيح سيارات جدة, بصمة سيارة, مفتاح ذكي, فتح سيارات مقفلة"
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none">
-    </div>
-
-    <!-- Google SERP Live Snippet Preview Box -->
-    <div class="mt-8 p-6 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
-        <div class="flex items-center gap-2 text-xs font-bold text-slate-400 mb-2">
-            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-            </svg>
-            <span>معاينة حية لشكل ظهور الصفحة في نتائج بحث Google (Google SERP Preview):</span>
-        </div>
-
-        <div class="p-4 rounded-xl bg-[#202124] text-right font-sans text-sm space-y-1 shadow-inner border border-slate-800"
-            dir="ltr">
-            <div class="text-[12px] text-[#dadce0] truncate flex items-center gap-1.5">
-                <span
-                    class="w-4 h-4 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-[9px]">K</span>
-                <span>https://creativity-keys.com › services › <span
-                        id="serp-slug-preview">{{ $service->slug ?? 'car-keys-programming' }}</span></span>
-            </div>
-            <h4 id="serp-title-preview"
-                class="text-[#8ab4f8] text-base hover:underline cursor-pointer font-medium truncate" dir="rtl">
-                {{ $service->meta_title ?? ($service->title ?? 'عنوان الخدمة في نتائج البحث') }} | مفتاح الإبداع
-            </h4>
-            <p id="serp-desc-preview" class="text-[#bdc1c6] text-xs leading-relaxed line-clamp-2" dir="rtl">
-                {{ $service->meta_description ?? ($service->short_description ?? 'وصف الخدمة ومميزاتها سيظهر هنا لجذب العملاء في نتائج البحث...') }}
-            </p>
-        </div>
-    </div>
-</div>
-
-<!-- ==================== SUBMISSION ACTIONS ==================== -->
-<div class="pt-6 border-t border-slate-800 flex items-center justify-between">
-    <div class="text-xs text-slate-500">
-        تأكد من مراجعة التبويبات قبل الحفظ النهائي
-    </div>
-
-    <div class="flex items-center gap-3">
-        <a href="{{ route('admin.services.index') }}"
-            class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-750 text-white font-bold text-xs transition-colors">
-            إلغاء
-        </a>
-        <button type="submit"
-            class="px-7 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-black text-xs transition-colors shadow-lg shadow-amber-500/20 flex items-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-            </svg>
-            <span>{{ $isEdit ? 'حفظ التعديلات الشاملة' : 'حفظ ونشر الخدمة الجديدة' }}</span>
-        </button>
-    </div>
-</div>
-
-<!-- ==================== DYNAMIC REPEATER SCRIPTS ==================== -->
-<script>
-    let subFeatureCount = {{ count($featuresList) + 10 }};
-    let stepCount = {{ count($steps) + 10 }};
-    let pricingCount = {{ count($pricingTiers) + 10 }};
-    let faqCount = {{ count($faqs) + 10 }};
-
-    function switchServiceTab(tabName) {
-        document.querySelectorAll('.service-tab-pane').forEach(el => el.classList.add('hidden'));
-        document.querySelectorAll('.service-tab-btn').forEach(btn => {
-            btn.classList.remove('bg-amber-500', 'text-white', 'shadow-md');
-            btn.classList.add('bg-slate-900', 'text-slate-400', 'border', 'border-slate-800');
-        });
-
-        const activePane = document.getElementById('service-tab-' + tabName);
-        const activeBtn = document.getElementById('tab-btn-' + tabName);
-        if (activePane) activePane.classList.remove('hidden');
-        if (activeBtn) {
-            activeBtn.classList.remove('bg-slate-900', 'text-slate-400', 'border', 'border-slate-800');
-            activeBtn.classList.add('bg-amber-500', 'text-white', 'shadow-md');
+    // Open the first tab that contains a validation error, and flag every tab with errors.
+    $tabHasErrors = array_fill_keys(array_keys($tabs), false);
+    foreach ($errors->keys() as $errorKey) {
+        $root = explode('.', $errorKey)[0];
+        foreach ($tabFields as $tabKey => $fields) {
+            if (in_array($root, $fields, true)) {
+                $tabHasErrors[$tabKey] = true;
+            }
         }
     }
+    $initialTab = array_key_first(array_filter($tabHasErrors)) ?? 'basic';
 
-    // عند فشل التحقق من حقل مطلوب داخل تبويب مخفي، ننتقل لذلك التبويب ونركّز على الحقل
-    // (المتصفح لا يستطيع إظهار رسالة الخطأ لحقل مخفي فيفشل الإرسال بصمت).
-    let handlingInvalidField = false;
-    document.addEventListener('invalid', (event) => {
-        // نتعامل مع أول حقل غير صالح فقط في كل محاولة إرسال
-        if (handlingInvalidField) return;
-        handlingInvalidField = true;
-        setTimeout(() => { handlingInvalidField = false; }, 0);
+    $serviceIcons = [
+        'cpu-chip' => 'شريحة ذكية (Smart Chip / Keyless)',
+        'car-key' => 'مفتاح سيارة وريموت (Car Key)',
+        'lock-open' => 'قفل مفتوح طوارئ (Door Unlock)',
+        'shield-check' => 'أمان وخزائن (Security / Safes)',
+        'key' => 'مفتاح وقص ليزر (Laser Cut Key)',
+        'truck' => 'ورشة متنقلة (Mobile Workshop)',
+    ];
 
-        const pane = event.target.closest('.service-tab-pane');
-        if (!pane || !pane.classList.contains('hidden')) return;
+    $featureIcons = [
+        'cpu-chip' => 'شريحة ذكية',
+        'sparkles' => 'بريق ولمعان',
+        'shield-check' => 'درع أمان',
+        'lock-open' => 'قفل مفتوح',
+        'battery' => 'بطارية',
+        'wrench' => 'مفتاح صيانة',
+        'clock' => 'ساعة وسرعة',
+        'key' => 'مفتاح',
+    ];
 
-        switchServiceTab(pane.id.replace('service-tab-', ''));
-        requestAnimationFrame(() => event.target.reportValidity());
-    }, true);
+    $featuresText = is_array($service->features) ? implode("\n", $service->features) : '';
+    $featuresPlaceholder = implode("\n", ['قص ليزر مطابق للوكالة بدقة 100%', 'استخراج كود السيارة السري Pin Code', 'ضمان معتمد على دقة البرمجة']);
 
-    function addSubFeatureRow() {
-        const hint = document.getElementById('no-sub-features-hint');
-        if (hint) hint.remove();
+    $siteName = \App\Models\Setting::get('site_name', 'مفتاح الإبداع');
+    $siteHost = parse_url(url('/'), PHP_URL_HOST) ?: 'creativity-keys.com';
+    $rowInput = 'w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-xs focus:border-amber-400 focus:ring-1 focus:ring-amber-400 focus:outline-none';
+    $rowLabel = 'block text-xs text-slate-400 mb-1';
+@endphp
 
-        const container = document.getElementById('sub-features-container');
-        const idx = subFeatureCount++;
-        const row = document.createElement('div');
-        row.className = 'sub-feature-row p-4 rounded-2xl bg-slate-950 border border-slate-800 relative space-y-3';
-        row.innerHTML = `
-            <div class="flex items-center justify-between gap-3">
-                <span class="text-xs font-bold text-amber-400">بطاقة جديدة</span>
-                <button type="button" onclick="this.closest('.sub-feature-row').remove()" class="text-red-400 hover:text-red-300 text-xs font-bold p-1">
-                    حذف البطاقة ✕
-                </button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <input type="text" name="sub_features[${idx}][title]" placeholder="عنوان الميزة (مثال: المفاتيح الذكية)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-xs focus:border-amber-400 focus:outline-none font-bold" required>
-                <input type="text" name="sub_features[${idx}][badge]" placeholder="الوسم الفرعي (مثال: الأكثر طلباً)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-xs focus:border-amber-400 focus:outline-none">
-                <select name="sub_features[${idx}][icon]" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-xs focus:border-amber-400 focus:outline-none">
-                    <option value="cpu-chip">شريحة ذكية (cpu-chip)</option>
-                    <option value="sparkles">بريق ولمعان (sparkles)</option>
-                    <option value="shield-check">درع أمان (shield-check)</option>
-                    <option value="lock-open">قفل مفتوح (lock-open)</option>
-                    <option value="battery">بطارية (battery)</option>
-                    <option value="wrench">مفتاح صيانة (wrench)</option>
-                    <option value="clock">ساعة وسرعة (clock)</option>
-                    <option value="key">مفتاح (key)</option>
-                </select>
-            </div>
-            <textarea name="sub_features[${idx}][description]" rows="2" placeholder="شرح موجز للميزة وتأثيرها للعميل..." class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-white text-xs focus:border-amber-400 focus:outline-none leading-relaxed"></textarea>
-        `;
-        container.appendChild(row);
-    }
+<div x-data="tabbedForm(@js($initialTab), {
+        title: @js(old('title', $service->title ?? '')),
+        slug: @js(old('slug', $service->slug ?? '')),
+        shortDescription: @js(old('short_description', $service->short_description ?? '')),
+        metaTitle: @js(old('meta_title', $service->meta_title ?? '')),
+        metaDescription: @js(old('meta_description', $service->meta_description ?? '')),
+    })" x-on:invalid.capture="onInvalid($event)" class="space-y-6">
 
-    function addStepRow() {
-        const hint = document.getElementById('no-steps-hint');
-        if (hint) hint.remove();
+    {{-- يخبر الخادم أن صفوف المكررات أُرسلت، حتى يُعتبر حذف جميع الصفوف تفريغاً مقصوداً --}}
+    <input type="hidden" name="repeaters_submitted" value="1">
 
-        const container = document.getElementById('steps-container');
-        const idx = stepCount++;
-        const currentCount = container.querySelectorAll('.step-row').length + 1;
-        const row = document.createElement('div');
-        row.className = 'step-row p-4 rounded-2xl bg-slate-950 border border-slate-800 relative space-y-2';
-        row.innerHTML = `
-            <div class="flex items-center justify-between gap-3">
-                <span class="text-xs font-bold text-emerald-400 step-number">الخطوة ${currentCount}</span>
-                <button type="button" onclick="this.closest('.step-row').remove(); reindexSteps();" class="text-red-400 hover:text-red-300 text-xs font-bold p-1">
-                    حذف الخطوة ✕
-                </button>
-            </div>
-            <input type="text" name="steps[${idx}][title]" placeholder="عنوان الخطوة (مثال: فحص النظام / استخراج الكود السري)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-xs focus:border-emerald-400 focus:outline-none font-bold" required>
-            <textarea name="steps[${idx}][desc]" rows="2" placeholder="شرح تفاصيل هذه الخطوة..." class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-white text-xs focus:border-emerald-400 focus:outline-none leading-relaxed"></textarea>
-        `;
-        container.appendChild(row);
-    }
-
-    function reindexSteps() {
-        const rows = document.querySelectorAll('.step-row');
-        rows.forEach((r, i) => {
-            const badge = r.querySelector('.step-number');
-            if (badge) badge.innerText = 'الخطوة ' + (i + 1);
-        });
-    }
-
-    function addPricingRow() {
-        const hint = document.getElementById('no-pricing-hint');
-        if (hint) hint.remove();
-
-        const container = document.getElementById('pricing-container');
-        const idx = pricingCount++;
-        const row = document.createElement('div');
-        row.className = 'pricing-row p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row items-center gap-3';
-        row.innerHTML = `
-            <div class="flex-1 w-full space-y-1">
-                <label class="text-[10px] text-slate-400">نوع الخدمة / موديل السيارة</label>
-                <input type="text" name="pricing_tiers[${idx}][name]" placeholder="مثال: برمجة مفتاح ذكي (بصمة Smart Key)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-xs focus:border-amber-400 focus:outline-none font-bold" required>
-            </div>
-            <div class="w-full sm:w-44 space-y-1">
-                <label class="text-[10px] text-slate-400">السعر التقديري</label>
-                <input type="text" name="pricing_tiers[${idx}][price]" placeholder="مثال: يبدأ من 250 ر.س" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-emerald-400 text-xs font-mono focus:border-amber-400 focus:outline-none font-bold">
-            </div>
-            <div class="flex-1 w-full space-y-1">
-                <label class="text-[10px] text-slate-400">ملاحظة إضافية (اختياري)</label>
-                <input type="text" name="pricing_tiers[${idx}][note]" placeholder="مثال: شامل البرمجة وقص سن الطوارئ" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-xs focus:border-amber-400 focus:outline-none">
-            </div>
-            <button type="button" onclick="this.closest('.pricing-row').remove()" class="text-red-400 hover:text-red-300 text-xs font-bold p-2 mt-4 sm:mt-5 self-end sm:self-center">
-                ✕
+    <!-- Navigation Tabs -->
+    <div role="tablist" aria-label="أقسام نموذج الخدمة"
+        x-on:keydown.arrow-right.prevent="moveTab(-1, $el)" x-on:keydown.arrow-left.prevent="moveTab(1, $el)"
+        class="flex items-center gap-2 border-b border-slate-800 pb-4 overflow-x-auto admin-scrollbar">
+        @foreach($tabs as $tabKey => $tabLabel)
+            <button type="button" role="tab" id="service-tab-btn-{{ $tabKey }}" aria-controls="service-tab-{{ $tabKey }}"
+                :aria-selected="(tab === @js($tabKey)).toString()" :tabindex="tab === @js($tabKey) ? 0 : -1"
+                x-on:click="select(@js($tabKey))"
+                class="relative shrink-0 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-colors border"
+                :class="tab === @js($tabKey) ? 'bg-amber-500 text-white shadow-md border-amber-500' : 'bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border-slate-800'">
+                {{ $tabLabel }}
+                @if($tabHasErrors[$tabKey])
+                    <span class="absolute -top-1 -end-1 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-slate-900" aria-hidden="true"></span>
+                    <span class="sr-only">(يحتوي على أخطاء)</span>
+                @endif
             </button>
-        `;
-        container.appendChild(row);
-    }
+        @endforeach
+    </div>
 
-    function addFaqRow() {
-        const hint = document.getElementById('no-faqs-hint');
-        if (hint) hint.remove();
+    <!-- ==================== TAB 1: BASIC INFORMATION ==================== -->
+    <section id="service-tab-basic" role="tabpanel" aria-labelledby="service-tab-btn-basic" data-tab="basic"
+        x-show="tab === 'basic'" @if($initialTab !== 'basic') x-cloak @endif class="space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <x-admin.form.input name="title" label="اسم أو عنوان الخدمة" :value="$service->title" required
+                placeholder="مثال: برمجة مفاتيح وبصمات السيارات المشفرة" x-model="title" />
 
-        const container = document.getElementById('faqs-container');
-        const idx = faqCount++;
-        const currentCount = container.querySelectorAll('.faq-row').length + 1;
-        const row = document.createElement('div');
-        row.className = 'faq-row p-4 rounded-2xl bg-slate-950 border border-slate-800 relative space-y-2';
-        row.innerHTML = `
-            <div class="flex items-center justify-between gap-3">
-                <span class="text-xs font-bold text-cyan-400">سؤال جديد #${currentCount}</span>
-                <button type="button" onclick="this.closest('.faq-row').remove()" class="text-red-400 hover:text-red-300 text-xs font-bold p-1">
-                    حذف السؤال ✕
-                </button>
+            <x-admin.form.select name="category_id" label="صنف أو تصنيف الخدمة" placeholder="-- بدون صنف (عام) --"
+                :options="$categories->pluck('name', 'id')" :value="$service->category_id" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <x-admin.form.input name="slug" label="الرابط الدائم (Slug)" :value="$service->slug" dir="ltr"
+                class="font-mono" placeholder="مثال: car-keys-programming" x-model="slug"
+                hint="اتركه فارغاً ليتم توليده آلياً من العنوان" />
+
+            <x-admin.form.input name="badge" label="الوسم الترويجي (Badge)" :value="$service->badge"
+                placeholder="مثال: تقنية ذكية / طوارئ سريعة" />
+
+            <x-admin.form.input name="price_starting_at" label="السعر التقديري (يظهر في الكرت)"
+                :value="$service->price_starting_at" placeholder="مثال: يبدأ من 150 ر.س" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <x-admin.form.select name="icon" label="نوع الأيقونة" :options="$serviceIcons" :value="$service->icon ?? 'key'" />
+
+            <x-admin.form.input type="number" name="sort_order" label="ترتيب الظهور في الموقع" :value="$service->sort_order ?? 0" />
+        </div>
+
+        <x-admin.form.textarea name="short_description" label="الوصف المختصر (يظهر في كرت الصفحة الرئيسية)" rows="3"
+            :value="$service->short_description" required x-model="shortDescription"
+            placeholder="شرح موجز لا يتجاوز سطرين أو ثلاثة عن ماهية الخدمة" />
+
+        <x-admin.form.textarea name="features" label="النقاط السريعة للكرت (ضع كل ميزة في سطر جديد)" rows="4"
+            :value="$featuresText" :placeholder="$featuresPlaceholder" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-800">
+            <x-modern-switch name="is_emergency" :checked="(bool) old('is_emergency', $service->is_emergency ?? false)"
+                label="خدمة طوارئ 24 ساعة" subtitle="تمييزها ببطاقة حمراء وبادج طوارئ 24/7" color="red"
+                activeBadge="طوارئ" />
+
+            <x-modern-switch name="is_active" :checked="(bool) old('is_active', $service->is_active ?? true)"
+                label="حالة الخدمة: نشطة" subtitle="تظهر للزوار في الموقع وخريطة الـ Sitemap" color="emerald"
+                activeBadge="نشطة" inactiveBadge="معطلة" />
+        </div>
+    </section>
+
+    <!-- ==================== TAB 2: EXTENDED CONTENT ==================== -->
+    <section id="service-tab-content" role="tabpanel" aria-labelledby="service-tab-btn-content" data-tab="content"
+        x-show="tab === 'content'" @if($initialTab !== 'content') x-cloak @endif class="space-y-6">
+        <x-admin.form.input name="hero_subtitle" label="العبارة الترويجية البارزة في هيدر صفحة الخدمة"
+            :value="$service->hero_subtitle"
+            placeholder="مثال: برمجة وتوليف أحدث مفاتيح وبصمات السيارات بأحدث أجهزة الكمبيوتر دون سحب السيارة" />
+
+        <x-admin.form.input name="overview_title" label="عنوان قسم الشرح التفصيلي" :value="$service->overview_title"
+            placeholder="مثال: التكنولوجيا الحديثة في برمجة المفاتيح المشفرة" />
+
+        <x-admin.form.textarea name="overview_content" label="المحتوى والشرح التفصيلي الموسع (فقرات متعددة تثري الصفحة وتدعم الـ SEO)"
+            rows="6" :value="$service->overview_content"
+            placeholder="اكتب شرحاً وافياً ومقنعاً عن كيفية تنفيذ الخدمة، التجهيزات المستخدمة، والمميزات التنافسية..." />
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 border-t border-slate-800">
+            <x-admin.form.input name="features_title" label="عنوان قسم الخيارات والأنواع" :value="$service->features_title"
+                placeholder="مثال: أنواع المفاتيح التي نبرمجها" />
+            <x-admin.form.input name="process_title" label="عنوان قسم خطوات التنفيذ" :value="$service->process_title"
+                placeholder="مثال: خطوات برمجة المفتاح" />
+            <x-admin.form.input name="pricing_title" label="عنوان جدول الأسعار والعروض" :value="$service->pricing_title"
+                placeholder="مثال: الأسعار والعروض التقديرية" />
+        </div>
+
+        <x-admin.form.input name="pricing_note" label="ملاحظة أسفل جدول الأسعار" :value="$service->pricing_note"
+            placeholder="مثال: * الأسعار تقريبية وتعتمد على موديل السيارة ونوع الشريحة الإلكترونية." />
+    </section>
+
+    <!-- ==================== TAB 3: SUB-FEATURES & STEPS ==================== -->
+    <section id="service-tab-features-steps" role="tabpanel" aria-labelledby="service-tab-btn-features-steps"
+        data-tab="features-steps" x-show="tab === 'features-steps'" @if($initialTab !== 'features-steps') x-cloak @endif
+        class="space-y-8">
+
+        <!-- Sub-Features Repeater -->
+        <div x-data="repeater(@js($featureRows), @js($featureShape))" class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                <div>
+                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-400" aria-hidden="true"></span>
+                        بطاقات المزايا والأنواع (Sub-Features)
+                    </h3>
+                    <p class="text-xs text-slate-400">تظهر في شبكة كروت مثل "أنواع المفاتيح"، "أسباب تعطل الريموت"، أو "لماذا تختارنا". اسحب البطاقات لإعادة ترتيبها.</p>
+                </div>
+                <x-admin.button type="button" size="sm" icon="plus" x-on:click="add()">إضافة بطاقة ميزة</x-admin.button>
             </div>
-            <input type="text" name="faqs[${idx}][question]" placeholder="نص السؤال (مثال: كم يستغرق وقت وصول الفني؟)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-xs focus:border-cyan-400 focus:outline-none font-bold" required>
-            <textarea name="faqs[${idx}][answer]" rows="2" placeholder="الإجابة الشافية والمعتمدة..." class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-white text-xs focus:border-cyan-400 focus:outline-none leading-relaxed" required></textarea>
-        `;
-        container.appendChild(row);
-    }
 
-    function updateGooglePreview() {
-        const titleInput = document.getElementById('meta_title');
-        const mainTitleInput = document.getElementById('title');
-        const descInput = document.getElementById('meta_description');
-        const shortDescInput = document.getElementById('short_description');
-        const slugInput = document.getElementById('slug');
+            <p x-show="rows.length === 0" class="text-center py-6 text-slate-400 text-xs border border-dashed border-slate-800 rounded-2xl">
+                لا توجد بطاقات فرعية مضافة حتى الآن. اضغط "إضافة بطاقة ميزة" لإضافة كروت تفاعلية لصفحة الخدمة.
+            </p>
 
-        const titleText = (titleInput && titleInput.value.trim()) || (mainTitleInput && mainTitleInput.value.trim()) || 'عنوان الخدمة في نتائج البحث';
-        const descText = (descInput && descInput.value.trim()) || (shortDescInput && shortDescInput.value.trim()) || 'وصف الخدمة ومميزاتها سيظهر هنا لجذب العملاء في نتائج البحث...';
-        const slugText = (slugInput && slugInput.value.trim()) || 'service-slug';
+            <div x-ref="list" x-sort="sortTo($item, $position)" class="space-y-3">
+                <template x-for="(row, index) in rows" :key="row._key">
+                    <div data-repeater-row x-sort:item="row._key" class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <button type="button" x-sort:handle class="p-1 cursor-grab text-slate-400 hover:text-white" aria-label="اسحب لإعادة ترتيب البطاقة">
+                                    <x-admin.icon name="grip" />
+                                </button>
+                                <span class="text-xs font-bold text-amber-400" x-text="`بطاقة #${index + 1}`"></span>
+                            </div>
+                            <button type="button" x-on:click="remove(index)" class="text-red-400 hover:text-red-300 text-xs font-bold p-1">
+                                حذف البطاقة ✕
+                            </button>
+                        </div>
 
-        const serpTitle = document.getElementById('serp-title-preview');
-        const serpDesc = document.getElementById('serp-desc-preview');
-        const serpSlug = document.getElementById('serp-slug-preview');
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <label class="block">
+                                <span class="{{ $rowLabel }}">عنوان الميزة</span>
+                                <input type="text" :name="`sub_features[${row._key}][title]`" x-model="row.title" required
+                                    placeholder="مثال: المفاتيح الذكية" class="{{ $rowInput }} font-bold">
+                            </label>
+                            <label class="block">
+                                <span class="{{ $rowLabel }}">الوسم الفرعي</span>
+                                <input type="text" :name="`sub_features[${row._key}][badge]`" x-model="row.badge"
+                                    placeholder="مثال: الأكثر طلباً" class="{{ $rowInput }}">
+                            </label>
+                            <label class="block">
+                                <span class="{{ $rowLabel }}">الأيقونة</span>
+                                <select :name="`sub_features[${row._key}][icon]`" x-model="row.icon" class="{{ $rowInput }}">
+                                    @foreach($featureIcons as $iconValue => $iconLabel)
+                                        <option value="{{ $iconValue }}">{{ $iconLabel }} ({{ $iconValue }})</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                        </div>
 
-        if (serpTitle) serpTitle.innerText = titleText + ' | مفتاح الإبداع';
-        if (serpDesc) serpDesc.innerText = descText;
-        if (serpSlug) serpSlug.innerText = slugText;
+                        <label class="block">
+                            <span class="{{ $rowLabel }}">وصف الميزة</span>
+                            <textarea :name="`sub_features[${row._key}][description]`" x-model="row.description" rows="2"
+                                placeholder="شرح موجز للميزة وتأثيرها للعميل..." class="{{ $rowInput }} leading-relaxed"></textarea>
+                        </label>
+                    </div>
+                </template>
+            </div>
+        </div>
 
-        const titleCounter = document.getElementById('meta_title_count');
-        const descCounter = document.getElementById('meta_description_count');
-        if (titleCounter && titleInput) titleCounter.innerText = titleInput.value.length + ' / 60 حرف';
-        if (descCounter && descInput) descCounter.innerText = descInput.value.length + ' / 160 حرف';
-    }
+        <!-- Work Process Steps Repeater -->
+        <div x-data="repeater(@js($stepRows), @js($stepShape))" class="space-y-4 pt-6 border-t border-slate-800">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                <div>
+                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
+                        خطوات تنفيذ الخدمة (Work Process Steps)
+                    </h3>
+                    <p class="text-xs text-slate-400">تظهر للعميل لتبسيط الخطوات وطمأنته حول سرعة واحترافية الإنجاز.</p>
+                </div>
+                <x-admin.button type="button" size="sm" variant="success" icon="plus" x-on:click="add()">إضافة خطوة عمل</x-admin.button>
+            </div>
 
-    document.addEventListener('DOMContentLoaded', function () {
-        updateGooglePreview();
-    });
-</script>
+            <p x-show="rows.length === 0" class="text-center py-6 text-slate-400 text-xs border border-dashed border-slate-800 rounded-2xl">
+                لا توجد خطوات عمل مضافة. اضغط "إضافة خطوة عمل" لترتيب مراحل تقديم الخدمة.
+            </p>
+
+            <div x-ref="list" x-sort="sortTo($item, $position)" class="space-y-3">
+                <template x-for="(row, index) in rows" :key="row._key">
+                    <div data-repeater-row x-sort:item="row._key" class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <button type="button" x-sort:handle class="p-1 cursor-grab text-slate-400 hover:text-white" aria-label="اسحب لإعادة ترتيب الخطوة">
+                                    <x-admin.icon name="grip" />
+                                </button>
+                                <span class="text-xs font-bold text-emerald-400" x-text="`الخطوة ${index + 1}`"></span>
+                            </div>
+                            <button type="button" x-on:click="remove(index)" class="text-red-400 hover:text-red-300 text-xs font-bold p-1">
+                                حذف الخطوة ✕
+                            </button>
+                        </div>
+
+                        <label class="block">
+                            <span class="{{ $rowLabel }}">عنوان الخطوة</span>
+                            <input type="text" :name="`steps[${row._key}][title]`" x-model="row.title" required
+                                placeholder="مثال: فحص النظام / الوصول السريع" class="{{ $rowInput }} font-bold">
+                        </label>
+                        <label class="block">
+                            <span class="{{ $rowLabel }}">شرح الخطوة</span>
+                            <textarea :name="`steps[${row._key}][desc]`" x-model="row.desc" rows="2"
+                                placeholder="شرح الخطوة بإيجاز..." class="{{ $rowInput }} leading-relaxed"></textarea>
+                        </label>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TAB 4: PRICING TIERS & FAQS ==================== -->
+    <section id="service-tab-pricing-faqs" role="tabpanel" aria-labelledby="service-tab-btn-pricing-faqs"
+        data-tab="pricing-faqs" x-show="tab === 'pricing-faqs'" @if($initialTab !== 'pricing-faqs') x-cloak @endif
+        class="space-y-8">
+
+        <!-- Pricing Tiers Repeater -->
+        <div x-data="repeater(@js($pricingRows), @js($pricingShape))" class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                <div>
+                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-400" aria-hidden="true"></span>
+                        صفوف جدول الأسعار والعروض (Pricing Tiers)
+                    </h3>
+                    <p class="text-xs text-slate-400">تظهر في جدول الأسعار الشفاف في صفحة الخدمة.</p>
+                </div>
+                <x-admin.button type="button" size="sm" icon="plus" x-on:click="add()">إضافة صف سعر</x-admin.button>
+            </div>
+
+            <p x-show="rows.length === 0" class="text-center py-6 text-slate-400 text-xs border border-dashed border-slate-800 rounded-2xl">
+                لا توجد صفوف أسعار مضافة. اضغط "إضافة صف سعر" لعرض جدول شفاف بالأسعار التقديرية.
+            </p>
+
+            <div x-ref="list" x-sort="sortTo($item, $position)" class="space-y-3">
+                <template x-for="(row, index) in rows" :key="row._key">
+                    <div data-repeater-row x-sort:item="row._key"
+                        class="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-end gap-3">
+                        <button type="button" x-sort:handle class="p-1 cursor-grab text-slate-400 hover:text-white self-start sm:self-center" aria-label="اسحب لإعادة ترتيب الصف">
+                            <x-admin.icon name="grip" />
+                        </button>
+                        <label class="block flex-1 w-full">
+                            <span class="{{ $rowLabel }}">نوع الخدمة / موديل السيارة</span>
+                            <input type="text" :name="`pricing_tiers[${row._key}][name]`" x-model="row.name" required
+                                placeholder="مثال: برمجة مفتاح ذكي (بصمة Smart Key)" class="{{ $rowInput }} font-bold">
+                        </label>
+                        <label class="block w-full sm:w-44">
+                            <span class="{{ $rowLabel }}">السعر التقديري</span>
+                            <input type="text" :name="`pricing_tiers[${row._key}][price]`" x-model="row.price"
+                                placeholder="مثال: يبدأ من 250 ر.س" class="{{ $rowInput }} font-mono font-bold">
+                        </label>
+                        <label class="block flex-1 w-full">
+                            <span class="{{ $rowLabel }}">ملاحظة إضافية (اختياري)</span>
+                            <input type="text" :name="`pricing_tiers[${row._key}][note]`" x-model="row.note"
+                                placeholder="مثال: شامل فحص الكمبيوتر وبرمجة الشريحة" class="{{ $rowInput }}">
+                        </label>
+                        <x-admin.icon-button icon="trash" variant="danger" label="حذف صف السعر" x-on:click="remove(index)" class="self-end sm:self-auto" />
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- FAQs Repeater -->
+        <div x-data="repeater(@js($faqRows), @js($faqShape))" class="space-y-4 pt-6 border-t border-slate-800">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                <div>
+                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400" aria-hidden="true"></span>
+                        الأسئلة الشائعة الخاصة بالخدمة (FAQ Items)
+                    </h3>
+                    <p class="text-xs text-slate-400">تظهر في أكورديون تفاعلي وتولد كود Schema.org FAQPage لمحركات البحث تلقائياً.</p>
+                </div>
+                <x-admin.button type="button" size="sm" variant="secondary" icon="plus" x-on:click="add()">إضافة سؤال شائع</x-admin.button>
+            </div>
+
+            <p x-show="rows.length === 0" class="text-center py-6 text-slate-400 text-xs border border-dashed border-slate-800 rounded-2xl">
+                لا توجد أسئلة شائعة مضافة. اضغط "إضافة سؤال شائع" لرفع تصنيف الصفحة في جوجل ومساعدة العملاء.
+            </p>
+
+            <div x-ref="list" x-sort="sortTo($item, $position)" class="space-y-3">
+                <template x-for="(row, index) in rows" :key="row._key">
+                    <div data-repeater-row x-sort:item="row._key" class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <button type="button" x-sort:handle class="p-1 cursor-grab text-slate-400 hover:text-white" aria-label="اسحب لإعادة ترتيب السؤال">
+                                    <x-admin.icon name="grip" />
+                                </button>
+                                <span class="text-xs font-bold text-cyan-400" x-text="`سؤال #${index + 1}`"></span>
+                            </div>
+                            <button type="button" x-on:click="remove(index)" class="text-red-400 hover:text-red-300 text-xs font-bold p-1">
+                                حذف السؤال ✕
+                            </button>
+                        </div>
+
+                        <label class="block">
+                            <span class="{{ $rowLabel }}">نص السؤال</span>
+                            <input type="text" :name="`faqs[${row._key}][question]`" x-model="row.question" required
+                                placeholder="مثال: هل سيتم كسر زجاج السيارة لفتحها؟" class="{{ $rowInput }} font-bold">
+                        </label>
+                        <label class="block">
+                            <span class="{{ $rowLabel }}">الإجابة</span>
+                            <textarea :name="`faqs[${row._key}][answer]`" x-model="row.answer" rows="2" required
+                                placeholder="الإجابة الشافية والمعتمدة..." class="{{ $rowInput }} leading-relaxed"></textarea>
+                        </label>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TAB 5: SEO META TAGS ==================== -->
+    <section id="service-tab-seo" role="tabpanel" aria-labelledby="service-tab-btn-seo" data-tab="seo"
+        x-show="tab === 'seo'" @if($initialTab !== 'seo') x-cloak @endif class="space-y-6">
+        <x-admin.form.input name="meta_title" label="عنوان الصفحة المخصص لمحركات البحث (Meta Title)"
+            :value="$service->meta_title" :counter="60" x-model="metaTitle"
+            placeholder="مثال: برمجة مفاتيح وبصمات السيارات في جدة | مفتاح الإبداع"
+            hint="العنوان المثالي بين 45 و 60 حرفاً ويحتوي على الكلمة المفتاحية واسم المدينة." />
+
+        <x-admin.form.textarea name="meta_description" label="وصف محركات البحث (Meta Description)" rows="3"
+            :value="$service->meta_description" :counter="160" x-model="metaDescription"
+            placeholder="أفضل محل لبرمجة ونسخ مفاتيح وبصمات السيارات في جدة..."
+            hint="الوصف المثالي بين 120 و 155 حرفاً ويحفز الباحث على النقر." />
+
+        <x-admin.form.input name="meta_keywords" label="الكلمات المفتاحية (مفصولة بفواصل)" :value="$service->meta_keywords"
+            placeholder="مثال: برمجة مفاتيح سيارات جدة, بصمة سيارة, مفتاح ذكي" />
+
+        <!-- Google SERP Live Preview -->
+        <div class="p-6 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-400">
+                <x-admin.icon name="eye" class="w-4 h-4 text-emerald-400" />
+                <span>معاينة حية لشكل ظهور الصفحة في نتائج بحث Google:</span>
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#202124] font-sans text-sm space-y-1 shadow-inner border border-slate-800" dir="ltr">
+                <div class="text-xs text-[#dadce0] truncate">
+                    https://{{ $siteHost }} › services › <span x-text="slug.trim() || @js($service->slug ?: 'service-slug')"></span>
+                </div>
+                <p class="text-[#8ab4f8] text-base font-medium truncate" dir="rtl"
+                    x-text="(metaTitle.trim() || title.trim() || 'عنوان الخدمة في نتائج البحث') + ' | ' + @js($siteName)"></p>
+                <p class="text-[#bdc1c6] text-xs leading-relaxed line-clamp-2" dir="rtl"
+                    x-text="metaDescription.trim() || shortDescription.trim() || 'وصف الخدمة ومميزاتها سيظهر هنا لجذب العملاء في نتائج البحث...'"></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SUBMISSION ACTIONS ==================== -->
+    <div class="pt-6 border-t border-slate-800 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-4">
+        <p class="text-xs text-slate-400">تأكد من مراجعة التبويبات قبل الحفظ النهائي</p>
+
+        <div class="flex items-center gap-3">
+            <x-admin.button variant="secondary" :href="route('admin.services.index')">إلغاء</x-admin.button>
+            <x-admin.button icon="check" loading-text="جاري الحفظ...">
+                {{ $isEdit ? 'حفظ التعديلات الشاملة' : 'حفظ ونشر الخدمة الجديدة' }}
+            </x-admin.button>
+        </div>
+    </div>
+</div>

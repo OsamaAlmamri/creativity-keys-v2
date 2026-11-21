@@ -268,9 +268,65 @@ Alpine.data('repeater', (rows = [], blank = {}) => ({
         this.rows.splice(index, 1);
     },
 
-    move(fromIndex, toIndex) {
-        const [row] = this.rows.splice(fromIndex, 1);
-        this.rows.splice(toIndex, 0, row);
+    /**
+     * x-sort handler: x-sort="sortTo($item, $position)" with x-sort:item="row._key"
+     * on each row and x-ref="list" on the sortable container.
+     *
+     * SortableJS has already moved the DOM node; put it back where it was so
+     * Alpine's keyed x-for stays the single owner of the DOM, then reorder data.
+     */
+    sortTo(key, position) {
+        const from = this.rows.findIndex((row) => row._key === key);
+        if (from === -1 || from === position) return;
+
+        const list = this.$refs.list;
+        const items = () => [...list.children].filter((child) => child.tagName !== 'TEMPLATE');
+        const moved = items().find((child) => child._x_sort_key === key);
+        if (moved) {
+            moved.remove();
+            list.insertBefore(moved, items()[from] ?? null);
+        }
+
+        const [row] = this.rows.splice(from, 1);
+        this.rows.splice(position, 0, row);
+    },
+}));
+
+/* ------------------------------------------------------------------ */
+/* Tabbed form: x-data="tabbedForm('basic', { extra state })"          */
+/* Panels: <div data-tab="basic" x-show="tab === 'basic'">             */
+/* When the browser rejects a required field inside a hidden tab, the  */
+/* form switches to that tab and reports the field instead of failing  */
+/* silently.                                                           */
+/* ------------------------------------------------------------------ */
+Alpine.data('tabbedForm', (initialTab, state = {}) => ({
+    ...state,
+    tab: initialTab,
+    handlingInvalid: false,
+
+    select(tab) {
+        this.tab = tab;
+    },
+
+    // Arrow-key navigation inside a role="tablist" (RTL: right = previous).
+    moveTab(step, tablist) {
+        const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+        const current = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
+        const next = tabs[(current + step + tabs.length) % tabs.length];
+        next?.click();
+        next?.focus();
+    },
+
+    onInvalid(event) {
+        if (this.handlingInvalid) return;
+        this.handlingInvalid = true;
+        setTimeout(() => { this.handlingInvalid = false; }, 0);
+
+        const pane = event.target.closest('[data-tab]');
+        if (pane && pane.dataset.tab !== this.tab) {
+            this.tab = pane.dataset.tab;
+            this.$nextTick(() => event.target.reportValidity());
+        }
     },
 }));
 
