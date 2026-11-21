@@ -40,7 +40,7 @@
             <x-admin.form.file-input name="image_file" :label="$isEdit ? 'رفع صورة جديدة من جهازك' : 'رفع صورة الغلاف (من جهازك)'"
                 :current="$article->image_url" hint="JPG أو PNG أو WEBP، بحد أقصى 5 ميجابايت." />
 
-            <x-admin.form.input type="url" name="image_url" label="أو رابط صورة مباشر (URL)" :value="$article->image_url"
+            <x-admin.form.input inputmode="url" name="image_url" label="أو رابط صورة مباشر (URL)" :value="$article->image_url"
                 dir="ltr" placeholder="https://images.unsplash.com/..." hint="يُستخدم الرابط فقط إذا لم ترفع ملفاً." />
         </div>
     </fieldset>

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\GalleryItem;
 use App\Models\Review;
 use App\Models\Service;
 use App\Models\ServiceCategory;
@@ -141,6 +142,35 @@ class AdminBugFixesTest extends TestCase
             ->get(route('admin.reviews.index'))
             ->assertOk()
             ->assertSee('تقييم: أبو فهد العتيبي', false);
+    }
+
+    public function test_gallery_item_with_site_relative_image_can_be_edited(): void
+    {
+        $item = GalleryItem::factory()->create(['image_url' => '/images/store/shop-front.webp']);
+
+        $this->actingAs($this->admin)->put(route('admin.gallery.update', $item), [
+            '_bag' => 'edit',
+            'title' => 'عنوان معدل',
+            'category' => 'مفاتيح سيارات',
+            'image_url' => '/images/store/shop-front.webp',
+            'is_active' => 1,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('عنوان معدل', $item->fresh()->title);
+    }
+
+    public function test_unsafe_image_urls_are_rejected(): void
+    {
+        $item = GalleryItem::factory()->create();
+
+        foreach (['javascript:alert(1)', '//evil.example/x.png', 'images/no-leading-slash.png'] as $url) {
+            $this->actingAs($this->admin)->put(route('admin.gallery.update', $item), [
+                '_bag' => 'edit',
+                'title' => 'عنوان',
+                'category' => 'مفاتيح سيارات',
+                'image_url' => $url,
+            ])->assertSessionHasErrorsIn('edit', 'image_url');
+        }
     }
 
     public function test_setting_default_value_is_not_cached(): void

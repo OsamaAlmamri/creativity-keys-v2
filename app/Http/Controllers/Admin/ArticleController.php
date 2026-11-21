@@ -50,13 +50,14 @@ class ArticleController extends Controller
             'excerpt' => 'required|string|max:1000',
             'content' => 'required|string',
             'image_file' => 'nullable|image|max:5120',
-            'image_url' => 'nullable|url|max:500',
+            'image_url' => ['nullable', 'string', 'max:500', 'regex:#^(https?://|/(?!/))\S+$#'],
             'read_time' => 'nullable|string|max:50',
             'is_published' => 'nullable|boolean',
         ], [
             'title.required' => 'عنوان المقال مطلوب',
             'excerpt.required' => 'المقدمة المختصرة للمقال مطلوبة',
             'content.required' => 'نص ومحتوى المقال مطلوب',
+            'image_url.regex' => 'رابط الصورة يجب أن يبدأ بـ https:// أو بمسار داخل الموقع مثل /images/...',
         ]);
 
         $imageUrl = $validated['image_url'] ?? null;
@@ -98,13 +99,14 @@ class ArticleController extends Controller
             'excerpt' => 'required|string|max:1000',
             'content' => 'required|string',
             'image_file' => 'nullable|image|max:5120',
-            'image_url' => 'nullable|url|max:500',
+            'image_url' => ['nullable', 'string', 'max:500', 'regex:#^(https?://|/(?!/))\S+$#'],
             'read_time' => 'nullable|string|max:50',
             'is_published' => 'nullable|boolean',
         ], [
             'title.required' => 'عنوان المقال مطلوب',
             'excerpt.required' => 'المقدمة المختصرة للمقال مطلوبة',
             'content.required' => 'نص ومحتوى المقال مطلوب',
+            'image_url.regex' => 'رابط الصورة يجب أن يبدأ بـ https:// أو بمسار داخل الموقع مثل /images/...',
         ]);
 
         if ($request->hasFile('image_file')) {

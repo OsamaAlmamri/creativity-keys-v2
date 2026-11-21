@@ -25,12 +25,13 @@ class GalleryController extends Controller
             'title' => 'required|string|max:190',
             'category' => 'required|string|max:100',
             'image_file' => 'nullable|image|max:5120',
-            'image_url' => 'nullable|url|max:500',
+            'image_url' => ['nullable', 'string', 'max:500', 'regex:#^(https?://|/(?!/))\S+$#'],
             'description' => 'nullable|string|max:500',
             'sort_order' => 'nullable|integer',
         ], [
             'title.required' => 'يرجى إدخال عنوان الصورة',
             'category.required' => 'يرجى تحديد التصنيف',
+            'image_url.regex' => 'رابط الصورة يجب أن يبدأ بـ https:// أو بمسار داخل الموقع مثل /images/...',
         ]);
 
         $imageUrl = $validated['image_url'] ?? null;
@@ -62,13 +63,14 @@ class GalleryController extends Controller
             'title' => 'required|string|max:190',
             'category' => 'required|string|max:100',
             'image_file' => 'nullable|image|max:5120',
-            'image_url' => 'nullable|url|max:500',
+            'image_url' => ['nullable', 'string', 'max:500', 'regex:#^(https?://|/(?!/))\S+$#'],
             'description' => 'nullable|string|max:500',
             'sort_order' => 'nullable|integer',
             'is_active' => 'nullable|boolean',
         ], [
             'title.required' => 'يرجى إدخال عنوان الصورة',
             'category.required' => 'يرجى تحديد التصنيف',
+            'image_url.regex' => 'رابط الصورة يجب أن يبدأ بـ https:// أو بمسار داخل الموقع مثل /images/...',
         ]);
 
         if ($request->hasFile('image_file')) {
