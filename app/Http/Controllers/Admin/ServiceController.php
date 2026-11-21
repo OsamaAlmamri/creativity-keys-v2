@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ServiceRequest;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\ServiceFaq;
@@ -30,36 +31,9 @@ class ServiceController extends Controller
         return view('admin.services.create', compact('categories'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(ServiceRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'category_id' => 'nullable|exists:service_categories,id',
-            'title' => 'required|string|max:190',
-            'slug' => 'nullable|string|max:190|unique:services,slug',
-            'icon' => 'nullable|string|max:50',
-            'badge' => 'nullable|string|max:100',
-            'hero_subtitle' => 'nullable|string|max:255',
-            'short_description' => 'required|string',
-            'full_description' => 'nullable|string',
-            'overview_title' => 'nullable|string|max:255',
-            'overview_content' => 'nullable|string',
-            'features_title' => 'nullable|string|max:255',
-            'process_title' => 'nullable|string|max:255',
-            'pricing_title' => 'nullable|string|max:255',
-            'pricing_note' => 'nullable|string|max:255',
-            'price_starting_at' => 'nullable|string|max:100',
-            'features' => 'nullable|string',
-            'meta_title' => 'nullable|string|max:190',
-            'meta_description' => 'nullable|string',
-            'meta_keywords' => 'nullable|string',
-            'is_emergency' => 'nullable|boolean',
-            'is_active' => 'nullable|boolean',
-            'sort_order' => 'nullable|integer',
-            'steps' => 'nullable|array',
-            'sub_features' => 'nullable|array',
-            'pricing_tiers' => 'nullable|array',
-            'faqs' => 'nullable|array',
-        ]);
+        $validated = $request->validated();
 
         DB::transaction(function () use ($request, $validated) {
             $service = new Service;
@@ -88,36 +62,9 @@ class ServiceController extends Controller
         return view('admin.services.edit', compact('service', 'categories'));
     }
 
-    public function update(Request $request, Service $service): RedirectResponse
+    public function update(ServiceRequest $request, Service $service): RedirectResponse
     {
-        $validated = $request->validate([
-            'category_id' => 'nullable|exists:service_categories,id',
-            'title' => 'required|string|max:190',
-            'slug' => 'nullable|string|max:190|unique:services,slug,'.$service->id,
-            'icon' => 'nullable|string|max:50',
-            'badge' => 'nullable|string|max:100',
-            'hero_subtitle' => 'nullable|string|max:255',
-            'short_description' => 'required|string',
-            'full_description' => 'nullable|string',
-            'overview_title' => 'nullable|string|max:255',
-            'overview_content' => 'nullable|string',
-            'features_title' => 'nullable|string|max:255',
-            'process_title' => 'nullable|string|max:255',
-            'pricing_title' => 'nullable|string|max:255',
-            'pricing_note' => 'nullable|string|max:255',
-            'price_starting_at' => 'nullable|string|max:100',
-            'features' => 'nullable|string',
-            'meta_title' => 'nullable|string|max:190',
-            'meta_description' => 'nullable|string',
-            'meta_keywords' => 'nullable|string',
-            'is_emergency' => 'nullable|boolean',
-            'is_active' => 'nullable|boolean',
-            'sort_order' => 'nullable|integer',
-            'steps' => 'nullable|array',
-            'sub_features' => 'nullable|array',
-            'pricing_tiers' => 'nullable|array',
-            'faqs' => 'nullable|array',
-        ]);
+        $validated = $request->validated();
 
         DB::transaction(function () use ($request, $validated, $service) {
             if (! empty($validated['slug'])) {

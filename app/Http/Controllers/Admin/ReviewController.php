@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ReviewRequest;
 use App\Models\Review;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 class ReviewController extends Controller
 {
@@ -17,22 +17,9 @@ class ReviewController extends Controller
         return view('admin.reviews.index', compact('reviews'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(ReviewRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'client_name' => 'required|string|max:100',
-            'client_title' => 'nullable|string|max:100',
-            'rating' => 'required|integer|min:1|max:5',
-            'service_rendered' => 'nullable|string|max:150',
-            'comment' => 'required|string|max:1000',
-            'is_approved' => 'nullable|boolean',
-        ], [
-            'client_name.required' => 'اسم العميل مطلوب',
-            'rating.required' => 'يرجى اختيار عدد النجوم',
-            'rating.min' => 'التقييم يجب أن يكون بين نجمة و 5 نجوم',
-            'rating.max' => 'التقييم يجب أن يكون بين نجمة و 5 نجوم',
-            'comment.required' => 'نص التقييم مطلوب',
-        ]);
+        $validated = $request->validated();
 
         $validated['is_approved'] = $request->boolean('is_approved');
 
@@ -41,22 +28,9 @@ class ReviewController extends Controller
         return redirect()->route('admin.reviews.index')->with('success', 'تمت إضافة التقييم بنجاح.');
     }
 
-    public function update(Request $request, Review $review): RedirectResponse
+    public function update(ReviewRequest $request, Review $review): RedirectResponse
     {
-        $validated = $request->validateWithBag('edit', [
-            'client_name' => 'required|string|max:100',
-            'client_title' => 'nullable|string|max:100',
-            'rating' => 'required|integer|min:1|max:5',
-            'service_rendered' => 'nullable|string|max:150',
-            'comment' => 'required|string|max:1000',
-            'is_approved' => 'nullable|boolean',
-        ], [
-            'client_name.required' => 'اسم العميل مطلوب',
-            'rating.required' => 'يرجى اختيار عدد النجوم',
-            'rating.min' => 'التقييم يجب أن يكون بين نجمة و 5 نجوم',
-            'rating.max' => 'التقييم يجب أن يكون بين نجمة و 5 نجوم',
-            'comment.required' => 'نص التقييم مطلوب',
-        ]);
+        $validated = $request->validated();
 
         $validated['is_approved'] = $request->boolean('is_approved');
 

@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\GalleryItemRequest;
 use App\Models\GalleryItem;
 use App\Services\ImageUploadService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 class GalleryController extends Controller
 {
@@ -21,29 +21,14 @@ class GalleryController extends Controller
         return view('admin.gallery.index', compact('items', 'categories'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(GalleryItemRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:190',
-            'category' => 'required|string|max:100',
-            'image_file' => 'nullable|image|max:5120',
-            'image_url' => ['nullable', 'string', 'max:500', 'regex:#^(https?://|/(?!/))\S+$#'],
-            'description' => 'nullable|string|max:500',
-            'sort_order' => 'nullable|integer',
-        ], [
-            'title.required' => 'يرجى إدخال عنوان الصورة',
-            'category.required' => 'يرجى تحديد التصنيف',
-            'image_url.regex' => 'رابط الصورة يجب أن يبدأ بـ https:// أو بمسار داخل الموقع مثل /images/...',
-        ]);
+        $validated = $request->validated();
 
         $imageUrl = $validated['image_url'] ?? null;
 
         if ($request->hasFile('image_file')) {
             $imageUrl = $this->images->store($request->file('image_file'), 'gallery');
-        }
-
-        if (empty($imageUrl)) {
-            return back()->withErrors(['image_url' => 'يرجى إما رفع ملف صورة أو تزويد رابط صورة مباشر.'])->withInput();
         }
 
         GalleryItem::create([
@@ -58,21 +43,9 @@ class GalleryController extends Controller
         return redirect()->route('admin.gallery.index')->with('success', 'تمت إضافة العمل إلى معرض الصور بنجاح.');
     }
 
-    public function update(Request $request, GalleryItem $gallery): RedirectResponse
+    public function update(GalleryItemRequest $request, GalleryItem $gallery): RedirectResponse
     {
-        $validated = $request->validateWithBag('edit', [
-            'title' => 'required|string|max:190',
-            'category' => 'required|string|max:100',
-            'image_file' => 'nullable|image|max:5120',
-            'image_url' => ['nullable', 'string', 'max:500', 'regex:#^(https?://|/(?!/))\S+$#'],
-            'description' => 'nullable|string|max:500',
-            'sort_order' => 'nullable|integer',
-            'is_active' => 'nullable|boolean',
-        ], [
-            'title.required' => 'يرجى إدخال عنوان الصورة',
-            'category.required' => 'يرجى تحديد التصنيف',
-            'image_url.regex' => 'رابط الصورة يجب أن يبدأ بـ https:// أو بمسار داخل الموقع مثل /images/...',
-        ]);
+        $validated = $request->validated();
 
         if ($request->hasFile('image_file')) {
             $gallery->image_url = $this->images->replace($gallery->image_url, $request->file('image_file'), 'gallery');

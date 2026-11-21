@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ServiceCategoryRequest;
 use App\Models\ServiceCategory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class ServiceCategoryController extends Controller
@@ -21,19 +21,9 @@ class ServiceCategoryController extends Controller
         return view('admin.services.categories', compact('categories'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(ServiceCategoryRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:100',
-            'slug' => 'nullable|string|max:100|unique:service_categories,slug',
-            'icon' => 'nullable|string|max:50',
-            'description' => 'nullable|string|max:500',
-            'sort_order' => 'nullable|integer',
-            'is_active' => 'nullable|boolean',
-        ], [
-            'name.required' => 'اسم صنف الخدمة مطلوب',
-            'slug.unique' => 'الاسم اللطيف (slug) مستخدم مسبقاً',
-        ]);
+        $validated = $request->validated();
 
         ServiceCategory::create([
             'name' => $validated['name'],
@@ -47,19 +37,9 @@ class ServiceCategoryController extends Controller
         return redirect()->route('admin.service-categories.index')->with('success', 'تمت إضافة صنف الخدمة بنجاح.');
     }
 
-    public function update(Request $request, ServiceCategory $serviceCategory): RedirectResponse
+    public function update(ServiceCategoryRequest $request, ServiceCategory $serviceCategory): RedirectResponse
     {
-        $validated = $request->validateWithBag('edit', [
-            'name' => 'required|string|max:100',
-            'slug' => 'nullable|string|max:100|unique:service_categories,slug,'.$serviceCategory->id,
-            'icon' => 'nullable|string|max:50',
-            'description' => 'nullable|string|max:500',
-            'sort_order' => 'nullable|integer',
-            'is_active' => 'nullable|boolean',
-        ], [
-            'name.required' => 'اسم صنف الخدمة مطلوب',
-            'slug.unique' => 'الاسم اللطيف (slug) مستخدم مسبقاً',
-        ]);
+        $validated = $request->validated();
 
         $serviceCategory->name = $validated['name'];
         if (! empty($validated['slug'])) {

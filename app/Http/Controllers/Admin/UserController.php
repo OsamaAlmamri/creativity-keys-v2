@@ -3,12 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UserRequest;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -19,23 +18,9 @@ class UserController extends Controller
         return view('admin.users.index', compact('users'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(UserRequest $request): RedirectResponse
     {
-        $validated = $request->validateWithBag('create', [
-            'name' => 'required|string|max:100',
-            'email' => 'required|email|max:190|unique:users,email',
-            'password' => 'required|string|min:8|confirmed',
-            'role' => 'required|in:admin,manager',
-            'phone' => 'nullable|string|max:20',
-            'is_active' => 'nullable|boolean',
-        ], [
-            'name.required' => 'اسم المستخدم مطلوب',
-            'email.required' => 'البريد الإلكتروني مطلوب',
-            'email.unique' => 'هذا البريد الإلكتروني مسجل مسبقاً لمستخدم آخر',
-            'password.required' => 'كلمة المرور مطلوبة',
-            'password.min' => 'يجب أن لا تقل كلمة المرور عن 8 خانات',
-            'password.confirmed' => 'تأكيد كلمة المرور غير مطابق',
-        ]);
+        $validated = $request->validated();
 
         User::create([
             'name' => $validated['name'],
@@ -49,22 +34,9 @@ class UserController extends Controller
         return redirect()->route('admin.users.index')->with('success', 'تم إنشاء المستخدم بنجاح.');
     }
 
-    public function update(Request $request, User $user): RedirectResponse
+    public function update(UserRequest $request, User $user): RedirectResponse
     {
-        $validated = $request->validateWithBag('edit', [
-            'name' => 'required|string|max:100',
-            'email' => ['required', 'email', 'max:190', Rule::unique('users')->ignore($user->id)],
-            'password' => 'nullable|string|min:8|confirmed',
-            'role' => 'required|in:admin,manager',
-            'phone' => 'nullable|string|max:20',
-            'is_active' => 'nullable|boolean',
-        ], [
-            'name.required' => 'اسم المستخدم مطلوب',
-            'email.required' => 'البريد الإلكتروني مطلوب',
-            'email.unique' => 'هذا البريد الإلكتروني مسجل مسبقاً لمستخدم آخر',
-            'password.min' => 'يجب أن لا تقل كلمة المرور عن 8 خانات',
-            'password.confirmed' => 'تأكيد كلمة المرور غير مطابق',
-        ]);
+        $validated = $request->validated();
 
         $user->name = $validated['name'];
         $user->email = $validated['email'];
