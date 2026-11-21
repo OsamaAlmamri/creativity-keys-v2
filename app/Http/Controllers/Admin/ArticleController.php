@@ -17,21 +17,15 @@ class ArticleController extends Controller
 
     public function index(Request $request): View
     {
-        $query = Article::orderBy('created_at', 'desc');
+        $articles = Article::query()
+            ->search($request->query('q'))
+            ->when($request->query('status') === 'published', fn ($query) => $query->where('is_published', true))
+            ->when($request->query('status') === 'draft', fn ($query) => $query->where('is_published', false))
+            ->when($request->filled('category'), fn ($query) => $query->where('category', $request->query('category')))
+            ->orderBy('created_at', 'desc')
+            ->paginate(12)
+            ->withQueryString();
 
-        if ($request->filled('status')) {
-            if ($request->status === 'published') {
-                $query->where('is_published', true);
-            } elseif ($request->status === 'draft') {
-                $query->where('is_published', false);
-            }
-        }
-
-        if ($request->filled('category')) {
-            $query->where('category', $request->category);
-        }
-
-        $articles = $query->paginate(12);
         $categories = Article::select('category')->distinct()->pluck('category');
 
         return view('admin.articles.index', compact('articles', 'categories'));

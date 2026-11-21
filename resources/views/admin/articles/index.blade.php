@@ -16,35 +16,23 @@
         </x-admin.page-header>
 
         <!-- Filters -->
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-col gap-3">
             <nav class="flex flex-wrap items-center gap-2" aria-label="تصفية حسب حالة النشر">
-                <x-admin.filter-pill :href="route('admin.articles.index', request()->only('category'))" :active="! $status">جميع المقالات</x-admin.filter-pill>
-                <x-admin.filter-pill :href="route('admin.articles.index', ['status' => 'published'] + request()->only('category'))" :active="$status === 'published'" variant="emerald">المنشورة فقط</x-admin.filter-pill>
-                <x-admin.filter-pill :href="route('admin.articles.index', ['status' => 'draft'] + request()->only('category'))" :active="$status === 'draft'">المسودات المخفية</x-admin.filter-pill>
+                <x-admin.filter-pill :href="route('admin.articles.index', request()->only(['category', 'q']))" :active="! $status">جميع المقالات</x-admin.filter-pill>
+                <x-admin.filter-pill :href="route('admin.articles.index', ['status' => 'published'] + request()->only(['category', 'q']))" :active="$status === 'published'" variant="emerald">المنشورة فقط</x-admin.filter-pill>
+                <x-admin.filter-pill :href="route('admin.articles.index', ['status' => 'draft'] + request()->only(['category', 'q']))" :active="$status === 'draft'">المسودات المخفية</x-admin.filter-pill>
             </nav>
 
-            @if($categories->filter()->isNotEmpty())
-                <form method="GET" action="{{ route('admin.articles.index') }}" class="flex items-center gap-2" data-no-loading>
-                    @if($status)
-                        <input type="hidden" name="status" value="{{ $status }}">
-                    @endif
-                    <label for="article-category-filter" class="text-xs font-bold text-slate-400">التصنيف:</label>
-                    <select id="article-category-filter" name="category" x-on:change="$el.form.requestSubmit()"
-                        class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white text-xs focus:border-amber-400 focus:outline-none">
-                        <option value="">كل التصنيفات</option>
-                        @foreach($categories->filter() as $category)
-                            <option value="{{ $category }}" @selected(request('category') === $category)>{{ $category }}</option>
-                        @endforeach
-                    </select>
-                    <noscript><x-admin.button size="sm" variant="secondary">تطبيق</x-admin.button></noscript>
-                </form>
-            @endif
+            <x-admin.filter-bar :action="route('admin.articles.index')" :keep="['status']" placeholder="ابحث بعنوان المقال أو ملخصه...">
+                <x-admin.filter-select name="category" label="التصنيف:" placeholder="كل التصنيفات"
+                    :options="$categories->filter()->mapWithKeys(fn ($category) => [$category => $category])" />
+            </x-admin.filter-bar>
         </div>
 
         <x-admin.card :padding="false">
             @if($articles->isEmpty())
                 <x-admin.empty-state icon="document"
-                    :title="request()->hasAny(['status', 'category']) ? 'لا توجد مقالات مطابقة للتصفية الحالية' : 'لا توجد مقالات مضافة حالياً'"
+                    :title="request()->hasAny(['status', 'category', 'q']) ? 'لا توجد مقالات مطابقة للتصفية الحالية' : 'لا توجد مقالات مضافة حالياً'"
                     description="المقالات التوعوية تساعد العملاء وتحسن ظهور الموقع في نتائج البحث.">
                     <x-admin.button :href="route('admin.articles.create')" icon="plus">كتابة مقال جديد</x-admin.button>
                 </x-admin.empty-state>

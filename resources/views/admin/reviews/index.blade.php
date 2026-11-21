@@ -71,8 +71,16 @@
         </x-admin.card>
 
         <!-- Reviews List -->
+        <x-admin.filter-bar :action="route('admin.reviews.index')" placeholder="ابحث باسم العميل أو نص التقييم...">
+            <x-admin.filter-select name="status" label="الحالة:"
+                :options="['pending' => 'بانتظار الاعتماد ('.$pendingCount.')', 'approved' => 'معتمدة ومنشورة']" />
+            <x-admin.filter-select name="rating" label="النجوم:" :options="[5 => '5 نجوم', 4 => '4 نجوم', 3 => '3 نجوم', 2 => 'نجمتان', 1 => 'نجمة واحدة']" />
+        </x-admin.filter-bar>
+
         <x-admin.card :title="'التقييمات المسجلة ('.$reviews->total().')'" :padding="false">
-            @if($reviews->isEmpty())
+            @if($reviews->isEmpty() && request()->hasAny(['q', 'status', 'rating']))
+                <x-admin.empty-state icon="search" title="لا توجد تقييمات مطابقة للبحث" description="جرّب كلمات أخرى أو امسح التصفية." />
+            @elseif($reviews->isEmpty())
                 <x-admin.empty-state icon="star" title="لا توجد تقييمات مسجلة بعد"
                     description="أضف آراء عملائك لتظهر في قسم آراء العملاء بالصفحة الرئيسية." />
             @else

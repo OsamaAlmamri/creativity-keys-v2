@@ -17,11 +17,21 @@ use Illuminate\Support\Str;
 
 class ServiceController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $services = Service::with('category')->orderBy('sort_order')->orderBy('id')->paginate(15);
+        $services = Service::with('category')
+            ->search($request->query('q'))
+            ->when($request->filled('category'), fn ($query) => $query->where('category_id', $request->integer('category')))
+            ->when($request->query('status') === 'active', fn ($query) => $query->where('is_active', true))
+            ->when($request->query('status') === 'inactive', fn ($query) => $query->where('is_active', false))
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->paginate(15)
+            ->withQueryString();
 
-        return view('admin.services.index', compact('services'));
+        $categories = ServiceCategory::orderBy('sort_order')->pluck('name', 'id');
+
+        return view('admin.services.index', compact('services', 'categories'));
     }
 
     public function create(): View

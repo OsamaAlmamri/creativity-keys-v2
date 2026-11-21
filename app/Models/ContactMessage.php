@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Searchable;
 use Database\Factories\ContactMessageFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,11 @@ class ContactMessage extends Model
 {
     /** @use HasFactory<ContactMessageFactory> */
     use HasFactory;
+
+    use Searchable;
+
+    /** @var list<string> */
+    protected array $searchable = ['name', 'phone', 'message', 'service_needed', 'city_district'];
 
     protected $fillable = [
         'name',

@@ -7,14 +7,25 @@ use App\Http\Requests\Admin\ReviewRequest;
 use App\Models\Review;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class ReviewController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $reviews = Review::orderBy('sort_order')->orderBy('id', 'desc')->paginate(15);
+        $reviews = Review::query()
+            ->search($request->query('q'))
+            ->when($request->query('status') === 'approved', fn ($query) => $query->where('is_approved', true))
+            ->when($request->query('status') === 'pending', fn ($query) => $query->where('is_approved', false))
+            ->when($request->filled('rating'), fn ($query) => $query->where('rating', $request->integer('rating')))
+            ->orderBy('sort_order')
+            ->orderBy('id', 'desc')
+            ->paginate(15)
+            ->withQueryString();
 
-        return view('admin.reviews.index', compact('reviews'));
+        $pendingCount = Review::where('is_approved', false)->count();
+
+        return view('admin.reviews.index', compact('reviews', 'pendingCount'));
     }
 
     public function store(ReviewRequest $request): RedirectResponse

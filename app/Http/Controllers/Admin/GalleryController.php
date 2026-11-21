@@ -8,14 +8,24 @@ use App\Models\GalleryItem;
 use App\Services\ImageUploadService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class GalleryController extends Controller
 {
     public function __construct(private readonly ImageUploadService $images) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        $items = GalleryItem::orderBy('sort_order')->orderBy('id', 'desc')->paginate(12);
+        $items = GalleryItem::query()
+            ->search($request->query('q'))
+            ->when($request->filled('category'), fn ($query) => $query->where('category', $request->query('category')))
+            ->when($request->query('status') === 'active', fn ($query) => $query->where('is_active', true))
+            ->when($request->query('status') === 'hidden', fn ($query) => $query->where('is_active', false))
+            ->orderBy('sort_order')
+            ->orderBy('id', 'desc')
+            ->paginate(12)
+            ->withQueryString();
+
         $categories = GalleryItem::select('category')->distinct()->pluck('category');
 
         return view('admin.gallery.index', compact('items', 'categories'));

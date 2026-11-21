@@ -7,13 +7,19 @@ use App\Http\Requests\Admin\UserRequest;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $users = User::orderBy('id', 'desc')->paginate(10);
+        $users = User::query()
+            ->search($request->query('q'))
+            ->when(in_array($request->query('role'), ['admin', 'manager'], true), fn ($query) => $query->where('role', $request->query('role')))
+            ->orderBy('id', 'desc')
+            ->paginate(10)
+            ->withQueryString();
 
         return view('admin.users.index', compact('users'));
     }

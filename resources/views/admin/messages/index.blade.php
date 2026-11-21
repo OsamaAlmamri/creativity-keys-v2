@@ -12,21 +12,34 @@
             subtitle="الطلبات الواردة مباشرة من نموذج «اتصل بنا» في واجهة الموقع">
             <x-slot:actions>
                 <nav class="flex flex-wrap items-center gap-2" aria-label="تصفية الرسائل">
-                    <x-admin.filter-pill :href="route('admin.messages.index')" :active="! $filter">جميع الرسائل</x-admin.filter-pill>
-                    <x-admin.filter-pill :href="route('admin.messages.index', ['filter' => 'unread'])" :active="$filter === 'unread'">
+                    <x-admin.filter-pill :href="route('admin.messages.index', request()->only(['q', 'from', 'to']))" :active="! $filter">جميع الرسائل</x-admin.filter-pill>
+                    <x-admin.filter-pill :href="route('admin.messages.index', ['filter' => 'unread'] + request()->only(['q', 'from', 'to']))" :active="$filter === 'unread'">
                         غير المقروءة ({{ $unreadCount }})
                     </x-admin.filter-pill>
-                    <x-admin.filter-pill :href="route('admin.messages.index', ['filter' => 'emergency'])" :active="$filter === 'emergency'" variant="red">
+                    <x-admin.filter-pill :href="route('admin.messages.index', ['filter' => 'emergency'] + request()->only(['q', 'from', 'to']))" :active="$filter === 'emergency'" variant="red">
                         طلبات الطوارئ فقط
                     </x-admin.filter-pill>
                 </nav>
             </x-slot:actions>
         </x-admin.page-header>
 
+        <x-admin.filter-bar :action="route('admin.messages.index')" :keep="['filter']" placeholder="ابحث بالاسم أو الجوال أو نص الرسالة...">
+            <div class="flex items-center gap-2">
+                <label for="filter-from" class="text-xs font-bold text-slate-400">من:</label>
+                <input type="date" id="filter-from" name="from" value="{{ request('from') }}" max="{{ now()->toDateString() }}"
+                    class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-white text-xs focus:border-amber-400 focus:outline-none">
+            </div>
+            <div class="flex items-center gap-2">
+                <label for="filter-to" class="text-xs font-bold text-slate-400">إلى:</label>
+                <input type="date" id="filter-to" name="to" value="{{ request('to') }}" max="{{ now()->toDateString() }}"
+                    class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-white text-xs focus:border-amber-400 focus:outline-none">
+            </div>
+        </x-admin.filter-bar>
+
         <x-admin.card :padding="false">
             @if($messages->isEmpty())
                 <x-admin.empty-state icon="inbox"
-                    :title="$filter ? 'لا توجد رسائل مطابقة لهذا التصنيف' : 'لا توجد رسائل مسجلة بعد'"
+                    :title="request()->hasAny(['filter', 'q', 'from', 'to']) ? 'لا توجد رسائل مطابقة لهذا التصنيف أو البحث' : 'لا توجد رسائل مسجلة بعد'"
                     description="ستظهر هنا طلبات العملاء فور إرسالها من نموذج التواصل في الموقع." />
             @else
                 <x-admin.table>

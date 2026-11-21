@@ -76,7 +76,17 @@
         <section class="space-y-4" aria-labelledby="gallery-items-title">
             <h3 id="gallery-items-title" class="text-base font-bold text-white">الصور المعروضة حالياً ({{ $items->total() }})</h3>
 
-            @if($items->isEmpty())
+            <x-admin.filter-bar :action="route('admin.gallery.index')" placeholder="ابحث بعنوان الصورة أو وصفها...">
+                <x-admin.filter-select name="category" label="التصنيف:"
+                    :options="$categories->filter()->mapWithKeys(fn ($category) => [$category => $category])" />
+                <x-admin.filter-select name="status" label="الحالة:" :options="['active' => 'ظاهرة', 'hidden' => 'مخفية']" />
+            </x-admin.filter-bar>
+
+            @if($items->isEmpty() && request()->hasAny(['q', 'category', 'status']))
+                <x-admin.card :padding="false">
+                    <x-admin.empty-state icon="search" title="لا توجد صور مطابقة للبحث" description="جرّب كلمات أخرى أو امسح التصفية." />
+                </x-admin.card>
+            @elseif($items->isEmpty())
                 <x-admin.card :padding="false">
                     <x-admin.empty-state icon="image" title="لا توجد صور في المعرض حالياً"
                         description="أضف صوراً من أعمالك لتظهر في معرض الأعمال بالموقع." />

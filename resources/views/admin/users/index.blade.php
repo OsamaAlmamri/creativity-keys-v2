@@ -44,6 +44,10 @@
             </x-slot:actions>
         </x-admin.page-header>
 
+        <x-admin.filter-bar :action="route('admin.users.index')" placeholder="ابحث بالاسم أو البريد أو الجوال...">
+            <x-admin.filter-select name="role" label="الصلاحية:" :options="['admin' => 'مدير النظام', 'manager' => 'مشرف فرع']" />
+        </x-admin.filter-bar>
+
         <x-admin.card :padding="false">
             <x-admin.table>
                 <x-slot:head>

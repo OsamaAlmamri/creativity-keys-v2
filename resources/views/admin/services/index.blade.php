@@ -14,7 +14,16 @@
             </x-slot:actions>
         </x-admin.page-header>
 
-        @if($services->isEmpty())
+        <x-admin.filter-bar :action="route('admin.services.index')" placeholder="ابحث باسم الخدمة أو وصفها...">
+            <x-admin.filter-select name="category" label="الصنف:" :options="$categories" />
+            <x-admin.filter-select name="status" label="الحالة:" :options="['active' => 'نشطة', 'inactive' => 'معطلة']" />
+        </x-admin.filter-bar>
+
+        @if($services->isEmpty() && request()->hasAny(['q', 'category', 'status']))
+            <x-admin.card :padding="false">
+                <x-admin.empty-state icon="search" title="لا توجد خدمات مطابقة للبحث" description="جرّب كلمات أخرى أو امسح التصفية." />
+            </x-admin.card>
+        @elseif($services->isEmpty())
             <x-admin.card :padding="false">
                 <x-admin.empty-state icon="key" title="لا توجد خدمات مضافة حتى الآن"
                     description="أضف أول خدمة لتظهر لزوار الموقع في الصفحة الرئيسية وصفحة الخدمات.">
