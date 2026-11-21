@@ -114,4 +114,14 @@ class AdminBugFixesTest extends TestCase
 
         $this->assertSame($category->id, $service->fresh()->category_id);
     }
+
+    public function test_reviews_delete_label_uses_client_name(): void
+    {
+        Review::factory()->create(['client_name' => 'أبو فهد العتيبي']);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.reviews.index'))
+            ->assertOk()
+            ->assertSee('تقييم: أبو فهد العتيبي', false);
+    }
 }

@@ -149,7 +149,7 @@
                                     </button>
                                     <form action="{{ route('admin.reviews.destroy', $rev) }}" method="POST" class="inline"
                                         data-confirm-title="تأكيد حذف التقييم"
-                                        data-item-name="تقييم: {{ $rev->customer_name }} ({{ $rev->rating }} نجوم)"
+                                        data-item-name="تقييم: {{ $rev->client_name }} ({{ $rev->rating }} نجوم)"
                                         data-confirm-message="هل أنت متأكد من حذف تقييم العميل؟ سيتم حذفه من الموقع بشكل نهائي.">
                                         @csrf
                                         @method('DELETE')
