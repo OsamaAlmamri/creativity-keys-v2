@@ -126,8 +126,10 @@ html.sidebar-is-collapsed #admin-sidebar .sidebar-user-card {
     .admin-table tbody > tr > td[data-label]::before {
         content: attr(data-label);
         flex-shrink: 0;
+        font-family: var(--brand-font, system-ui, sans-serif);
         font-size: 0.75rem;
         font-weight: 700;
+        letter-spacing: normal;
         color: rgb(148 163 184);
     }
 

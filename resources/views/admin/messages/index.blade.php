@@ -4,118 +4,92 @@
 
 @section('content')
 
+    @php($filter = request('filter'))
+
     <div class="space-y-6">
 
-        <!-- Header & Filters -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <h2 class="text-xl font-black text-white">صندوق طلبات واستفسارات الزوار</h2>
-                <p class="text-xs text-slate-400">الطلبات الواردة مباشرة من نموذج "اتصل بنا" في واجهة الموقع</p>
-            </div>
+        <x-admin.page-header title="صندوق طلبات واستفسارات الزوار"
+            subtitle="الطلبات الواردة مباشرة من نموذج «اتصل بنا» في واجهة الموقع">
+            <x-slot:actions>
+                <nav class="flex flex-wrap items-center gap-2" aria-label="تصفية الرسائل">
+                    <x-admin.filter-pill :href="route('admin.messages.index')" :active="! $filter">جميع الرسائل</x-admin.filter-pill>
+                    <x-admin.filter-pill :href="route('admin.messages.index', ['filter' => 'unread'])" :active="$filter === 'unread'">
+                        غير المقروءة ({{ $unreadCount }})
+                    </x-admin.filter-pill>
+                    <x-admin.filter-pill :href="route('admin.messages.index', ['filter' => 'emergency'])" :active="$filter === 'emergency'" variant="red">
+                        طلبات الطوارئ فقط
+                    </x-admin.filter-pill>
+                </nav>
+            </x-slot:actions>
+        </x-admin.page-header>
 
-            <!-- Filter tabs -->
-            <div class="flex items-center gap-2">
-                <a href="{{ route('admin.messages.index') }}"
-                    class="px-3.5 py-2 rounded-xl text-xs font-bold transition-colors {{ !request()->filled('filter') ? 'bg-amber-500 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-750' }}">
-                    جميع الرسائل
-                </a>
-                <a href="{{ route('admin.messages.index', ['filter' => 'unread']) }}"
-                    class="px-3.5 py-2 rounded-xl text-xs font-bold transition-colors {{ request('filter') === 'unread' ? 'bg-amber-500 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-750' }}">
-                    غير المقروءة ({{ $unreadCount }})
-                </a>
-                <a href="{{ route('admin.messages.index', ['filter' => 'emergency']) }}"
-                    class="px-3.5 py-2 rounded-xl text-xs font-bold transition-colors {{ request('filter') === 'emergency' ? 'bg-red-500 text-white' : 'bg-slate-800 text-red-400 hover:bg-slate-750' }}">
-                    طلبات الطوارئ فقط
-                </a>
-            </div>
-        </div>
+        <x-admin.card :padding="false">
+            @if($messages->isEmpty())
+                <x-admin.empty-state icon="inbox"
+                    :title="$filter ? 'لا توجد رسائل مطابقة لهذا التصنيف' : 'لا توجد رسائل مسجلة بعد'"
+                    description="ستظهر هنا طلبات العملاء فور إرسالها من نموذج التواصل في الموقع." />
+            @else
+                <x-admin.table>
+                    <x-slot:head>
+                        <th scope="col" class="px-6 py-4">الحالة</th>
+                        <th scope="col" class="px-6 py-4">اسم العميل</th>
+                        <th scope="col" class="px-6 py-4">رقم الجوال</th>
+                        <th scope="col" class="px-6 py-4">الخدمة المطلوبة</th>
+                        <th scope="col" class="px-6 py-4">الحي / المنطقة</th>
+                        <th scope="col" class="px-6 py-4">تاريخ الإرسال</th>
+                        <th scope="col" class="px-6 py-4 text-center">إجراءات</th>
+                    </x-slot:head>
 
-        <!-- Messages Table Card -->
-        <div class="rounded-3xl bg-slate-900 border border-slate-800 overflow-hidden shadow-xl">
-            <div class="overflow-x-auto">
-                <table class="w-full text-right text-xs">
-                    <thead class="bg-slate-950/60 text-slate-400 font-bold border-b border-slate-800">
-                        <tr>
-                            <th class="px-6 py-4">الحالة</th>
-                            <th class="px-6 py-4">اسم العميل</th>
-                            <th class="px-6 py-4">رقم الجوال</th>
-                            <th class="px-6 py-4">الخدمة المطلوبة</th>
-                            <th class="px-6 py-4">الحي / المنطقة</th>
-                            <th class="px-6 py-4">تاريخ الإرسال</th>
-                            <th class="px-6 py-4 text-center">إجراءات</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-800">
-                        @forelse($messages as $msg)
-                            <tr class="hover:bg-slate-800/40 transition-colors {{ !$msg->is_read ? 'bg-amber-500/5' : '' }}">
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="flex items-center gap-1.5">
-                                        @if($msg->is_emergency)
-                                            <x-badge variant="red" :ping="true">طوارئ</x-badge>
-                                        @endif
-                                        @if(!$msg->is_read)
-                                            <x-badge variant="amber" size="xs">جديدة</x-badge>
-                                        @else
-                                            <x-badge variant="slate" size="xs">تم الاطلاع</x-badge>
-                                        @endif
-                                    </div>
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap font-bold text-white">
-                                    {{ $msg->name }}
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap font-mono text-slate-300" dir="ltr">
-                                    {{ $msg->phone }}
-                                </td>
-                                <td class="px-6 py-4 text-slate-300">
-                                    {{ $msg->service_needed ?? 'طلب عام' }}
-                                </td>
-                                <td class="px-6 py-4 text-slate-400 whitespace-nowrap">
-                                    {{ $msg->city_district ?? '—' }}
-                                </td>
-                                <td class="px-6 py-4 font-mono text-slate-400 whitespace-nowrap">
-                                    {{ $msg->created_at->format('Y-m-d H:i') }}
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-center space-x-2 space-x-reverse">
-                                    <a href="{{ route('admin.messages.show', $msg) }}"
-                                        class="inline-flex items-center px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold transition-colors">
-                                        عرض وتفاصيل
-                                    </a>
-                                    <a href="https://wa.me/{{ preg_replace('/^0/', '966', preg_replace('/\D/', '', $msg->phone)) }}?text={{ urlencode('مرحباً أخي ' . $msg->name . '، بخصوص طلبك من مركز مفتاح الإبداع') }}"
-                                        target="_blank"
-                                        class="inline-flex items-center px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition-colors">
-                                        واتساب
-                                    </a>
-                                    <form action="{{ route('admin.messages.destroy', $msg) }}" method="POST" class="inline"
-                                        data-confirm-title="تأكيد حذف الرسالة"
-                                        data-item-name="{{ $msg->name }} ({{ $msg->phone }})"
+                    @foreach($messages as $msg)
+                        <tr class="hover:bg-slate-800/40 transition-colors {{ ! $msg->is_read ? 'bg-amber-500/5' : '' }}">
+                            <td data-label="الحالة" class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center gap-1.5">
+                                    @if($msg->is_emergency)
+                                        <x-badge variant="red" :ping="true">طوارئ</x-badge>
+                                    @endif
+                                    @if(! $msg->is_read)
+                                        <x-badge variant="amber" size="xs">جديدة</x-badge>
+                                    @else
+                                        <x-badge variant="slate" size="xs">تم الاطلاع</x-badge>
+                                    @endif
+                                </div>
+                            </td>
+                            <td data-label="اسم العميل" class="px-6 py-4 whitespace-nowrap font-bold text-white">
+                                <a href="{{ route('admin.messages.show', $msg) }}" class="hover:text-amber-400 transition-colors">{{ $msg->name }}</a>
+                            </td>
+                            <td data-label="رقم الجوال" class="px-6 py-4 whitespace-nowrap font-mono text-slate-300">
+                                <a href="tel:{{ $msg->phone }}" dir="ltr" class="hover:text-white">{{ $msg->phone }}</a>
+                            </td>
+                            <td data-label="الخدمة المطلوبة" class="px-6 py-4 text-slate-300">{{ $msg->service_needed ?? 'طلب عام' }}</td>
+                            <td data-label="الحي / المنطقة" class="px-6 py-4 text-slate-400 whitespace-nowrap">{{ $msg->city_district ?? '—' }}</td>
+                            <td data-label="تاريخ الإرسال" class="px-6 py-4 text-slate-400 whitespace-nowrap">
+                                <time datetime="{{ $msg->created_at->toIso8601String() }}" title="{{ $msg->created_at->format('Y-m-d H:i') }}">
+                                    {{ $msg->created_at->diffForHumans() }}
+                                </time>
+                            </td>
+                            <td data-label="" class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center justify-center gap-2">
+                                    <x-admin.button size="sm" variant="secondary" :href="route('admin.messages.show', $msg)">عرض وتفاصيل</x-admin.button>
+                                    <x-admin.button size="sm" variant="success" :href="$msg->whatsappUrl()" target="_blank" rel="noopener"
+                                        aria-label="مراسلة {{ $msg->name }} عبر واتساب">واتساب</x-admin.button>
+                                    <form action="{{ route('admin.messages.destroy', $msg) }}" method="POST"
+                                        data-confirm-title="تأكيد حذف الرسالة" data-item-name="{{ $msg->name }} ({{ $msg->phone }})"
                                         data-confirm-message="هل أنت متأكد من رغبتك في حذف طلب وتواصل العميل؟">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn-delete p-1.5 rounded-lg transition-all"
-                                            title="حذف الرسالة">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                            </svg>
-                                        </button>
+                                        <x-admin.icon-button type="submit" icon="trash" variant="danger" label="حذف رسالة {{ $msg->name }}" class="btn-delete" />
                                     </form>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="7" class="px-6 py-10 text-center text-slate-500">
-                                    لا توجد رسائل مسجلة مطابقة للفلتر.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </x-admin.table>
 
-            <div class="p-6 border-t border-slate-800">
-                {{ $messages->links() }}
-            </div>
-        </div>
+                @if($messages->hasPages())
+                    <div class="p-6 border-t border-slate-800">{{ $messages->withQueryString()->links() }}</div>
+                @endif
+            @endif
+        </x-admin.card>
 
     </div>
 
