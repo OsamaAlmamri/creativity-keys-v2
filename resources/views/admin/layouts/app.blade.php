@@ -101,7 +101,7 @@
                         class="absolute -bottom-0.5 -end-0.5 w-3 h-3 bg-emerald-500 border-2 border-slate-900 rounded-full"></span>
                 </div>
                 <div class="overflow-hidden flex-1">
-                    <div class="text-xs font-bold text-white truncate">{{ $adminUser->name }}</div>
+                    <a href="{{ route('admin.profile.edit') }}" class="block text-xs font-bold text-white truncate hover:text-amber-400" title="حسابي وكلمة المرور">{{ $adminUser->name }}</a>
                     <div class="text-xs text-amber-400 font-bold">{{ $adminRoleLabel }}</div>
                 </div>
             </div>
@@ -167,7 +167,7 @@
                         aria-hidden="true"></span>
                 </div>
                 <div class="sidebar-text overflow-hidden flex-1">
-                    <div class="text-xs font-bold text-white truncate">{{ $adminUser->name }}</div>
+                    <a href="{{ route('admin.profile.edit') }}" class="block text-xs font-bold text-white truncate hover:text-amber-400" title="حسابي وكلمة المرور">{{ $adminUser->name }}</a>
                     <div class="text-xs text-amber-400 font-bold">{{ $adminRoleLabel }}</div>
                 </div>
             </div>

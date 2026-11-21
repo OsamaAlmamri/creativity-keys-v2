@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\BulkActionController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\GalleryController;
+use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\ReorderController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\ServiceCategoryController;
@@ -75,6 +76,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
     // مسارات لوحة التحكم المحمية
     Route::middleware(['auth', 'admin'])->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        // الملف الشخصي للمستخدم الحالي
+        Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:6,1')->name('profile.password');
 
         // إجراءات جماعية على العناصر المحددة في القوائم
         Route::post('/bulk/{resource}', BulkActionController::class)

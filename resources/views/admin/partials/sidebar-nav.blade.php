@@ -84,6 +84,13 @@
         المظهر والثيم والخطوط
     </x-admin.sidebar-link>
 
+    <x-admin.sidebar-link :href="route('admin.profile.edit')" :active="request()->routeIs('admin.profile.*')" title="حسابي وكلمة المرور">
+        <x-slot:icon>
+            <x-admin.icon name="key" />
+        </x-slot:icon>
+        حسابي وكلمة المرور
+    </x-admin.sidebar-link>
+
     @if(auth()->user()->isAdmin())
         <x-admin.sidebar-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')" title="المستخدمين والصلاحيات">
             <x-slot:icon>
