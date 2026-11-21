@@ -173,6 +173,17 @@ class AdminBugFixesTest extends TestCase
         }
     }
 
+    public function test_new_review_respects_unchecked_approval_box(): void
+    {
+        $payload = ['client_name' => 'عميل', 'rating' => 2, 'comment' => 'تجربة متوسطة'];
+
+        $this->actingAs($this->admin)->post(route('admin.reviews.store'), $payload)->assertSessionHasNoErrors();
+        $this->actingAs($this->admin)->post(route('admin.reviews.store'), array_merge($payload, ['client_name' => 'عميل معتمد', 'is_approved' => 1]));
+
+        $this->assertFalse(Review::where('client_name', 'عميل')->value('is_approved'));
+        $this->assertTrue(Review::where('client_name', 'عميل معتمد')->value('is_approved'));
+    }
+
     public function test_setting_default_value_is_not_cached(): void
     {
         $this->assertSame('أولى', Setting::get('missing_key', 'أولى'));

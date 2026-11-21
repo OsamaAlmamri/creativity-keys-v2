@@ -26,9 +26,15 @@ class ReviewController extends Controller
             'service_rendered' => 'nullable|string|max:150',
             'comment' => 'required|string|max:1000',
             'is_approved' => 'nullable|boolean',
+        ], [
+            'client_name.required' => 'اسم العميل مطلوب',
+            'rating.required' => 'يرجى اختيار عدد النجوم',
+            'rating.min' => 'التقييم يجب أن يكون بين نجمة و 5 نجوم',
+            'rating.max' => 'التقييم يجب أن يكون بين نجمة و 5 نجوم',
+            'comment.required' => 'نص التقييم مطلوب',
         ]);
 
-        $validated['is_approved'] = $request->boolean('is_approved', true);
+        $validated['is_approved'] = $request->boolean('is_approved');
 
         Review::create($validated);
 
@@ -44,6 +50,12 @@ class ReviewController extends Controller
             'service_rendered' => 'nullable|string|max:150',
             'comment' => 'required|string|max:1000',
             'is_approved' => 'nullable|boolean',
+        ], [
+            'client_name.required' => 'اسم العميل مطلوب',
+            'rating.required' => 'يرجى اختيار عدد النجوم',
+            'rating.min' => 'التقييم يجب أن يكون بين نجمة و 5 نجوم',
+            'rating.max' => 'التقييم يجب أن يكون بين نجمة و 5 نجوم',
+            'comment.required' => 'نص التقييم مطلوب',
         ]);
 
         $validated['is_approved'] = $request->boolean('is_approved');
