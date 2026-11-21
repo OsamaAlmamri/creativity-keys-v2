@@ -377,7 +377,7 @@
                         <label class="text-[10px] text-slate-400">السعر التقديري</label>
                         <input type="text" name="pricing_tiers[{{ $idx }}][price]" value="{{ $tier['price'] ?? '' }}"
                             placeholder="مثال: يبدأ من 250 ر.س"
-                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-xs font-mono focus:border-amber-400 focus:outline-none font-bold text-[#588157]">
+                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-emerald-400 text-xs font-mono focus:border-amber-400 focus:outline-none font-bold">
                     </div>
 
                     <div class="flex-1 w-full space-y-1">
@@ -660,7 +660,7 @@
             </div>
             <div class="w-full sm:w-44 space-y-1">
                 <label class="text-[10px] text-slate-400">السعر التقديري</label>
-                <input type="text" name="pricing_tiers[${idx}][price]" placeholder="مثال: يبدأ من 250 ر.س" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-xs font-mono focus:border-amber-400 focus:outline-none font-bold text-[#588157]">
+                <input type="text" name="pricing_tiers[${idx}][price]" placeholder="مثال: يبدأ من 250 ر.س" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-emerald-400 text-xs font-mono focus:border-amber-400 focus:outline-none font-bold">
             </div>
             <div class="flex-1 w-full space-y-1">
                 <label class="text-[10px] text-slate-400">ملاحظة إضافية (اختياري)</label>
