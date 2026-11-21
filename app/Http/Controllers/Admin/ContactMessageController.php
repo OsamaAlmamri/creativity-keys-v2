@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ContactMessageController extends Controller
 {
@@ -21,6 +22,51 @@ class ContactMessageController extends Controller
         $unreadCount = ContactMessage::where('is_read', false)->count();
 
         return view('admin.messages.index', compact('messages', 'unreadCount'));
+    }
+
+    /**
+     * تصدير الرسائل (بنفس التصفية الحالية) كملف CSV يفتح في Excel مع دعم العربية.
+     */
+    public function export(Request $request): StreamedResponse
+    {
+        $query = $this->filteredMessages($request);
+        $filename = 'messages-'.now()->format('Y-m-d-His').'.csv';
+
+        return response()->streamDownload(function () use ($query) {
+            $output = fopen('php://output', 'w');
+            fwrite($output, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel shows Arabic correctly
+
+            fputcsv($output, ['#', 'التاريخ', 'الاسم', 'الجوال', 'الخدمة المطلوبة', 'الحي / المنطقة', 'طوارئ', 'مقروءة', 'الرسالة', 'ملاحظات داخلية']);
+
+            $query->chunk(500, function ($messages) use ($output) {
+                foreach ($messages as $message) {
+                    fputcsv($output, [
+                        $message->id,
+                        $message->created_at->format('Y-m-d H:i'),
+                        self::csvSafe($message->name),
+                        self::csvSafe($message->phone),
+                        self::csvSafe($message->service_needed),
+                        self::csvSafe($message->city_district),
+                        $message->is_emergency ? 'نعم' : 'لا',
+                        $message->is_read ? 'نعم' : 'لا',
+                        self::csvSafe($message->message),
+                        self::csvSafe($message->notes),
+                    ]);
+                }
+            });
+
+            fclose($output);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * Neutralise spreadsheet formulas in visitor-supplied text (CSV injection).
+     */
+    private static function csvSafe(?string $value): string
+    {
+        $value = (string) $value;
+
+        return preg_match('/^[=+\-@\t\r]/', $value) ? "'".$value : $value;
     }
 
     /**

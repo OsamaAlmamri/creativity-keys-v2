@@ -96,6 +96,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // إدارة رسائل واستفسارات العملاء
         Route::get('/messages', [ContactMessageController::class, 'index'])->name('messages.index');
+        Route::get('/messages/export', [ContactMessageController::class, 'export'])->name('messages.export');
         Route::get('/messages/{message}', [ContactMessageController::class, 'show'])->name('messages.show');
         Route::patch('/messages/{message}/read', [ContactMessageController::class, 'markAsRead'])->name('messages.read');
         Route::post('/messages/{message}/notes', [ContactMessageController::class, 'updateNotes'])->name('messages.notes');

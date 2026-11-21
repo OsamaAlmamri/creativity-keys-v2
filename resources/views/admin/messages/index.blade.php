@@ -11,6 +11,9 @@
         <x-admin.page-header title="صندوق طلبات واستفسارات الزوار"
             subtitle="الطلبات الواردة مباشرة من نموذج «اتصل بنا» في واجهة الموقع">
             <x-slot:actions>
+                <x-admin.button size="sm" variant="secondary" icon="download" :href="route('admin.messages.export', request()->query())">
+                    تصدير Excel (CSV)
+                </x-admin.button>
                 <nav class="flex flex-wrap items-center gap-2" aria-label="تصفية الرسائل">
                     <x-admin.filter-pill :href="route('admin.messages.index', request()->only(['q', 'from', 'to']))" :active="! $filter">جميع الرسائل</x-admin.filter-pill>
                     <x-admin.filter-pill :href="route('admin.messages.index', ['filter' => 'unread'] + request()->only(['q', 'from', 'to']))" :active="$filter === 'unread'">
