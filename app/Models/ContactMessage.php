@@ -41,6 +41,26 @@ class ContactMessage extends Model
         return Cache::remember(self::UNREAD_COUNT_CACHE_KEY, 60, fn () => static::where('is_read', false)->count());
     }
 
+    /**
+     * رابط محادثة واتساب مع العميل برسالة افتتاحية جاهزة.
+     * يحوّل الأرقام السعودية المحلية (05xxxxxxxx أو 5xxxxxxxx) إلى الصيغة الدولية 9665xxxxxxxx.
+     */
+    public function whatsappUrl(?string $greeting = null): string
+    {
+        $digits = preg_replace('/\D/', '', (string) $this->phone);
+        $digits = preg_replace('/^00/', '', $digits);
+
+        if (str_starts_with($digits, '0')) {
+            $digits = '966'.substr($digits, 1);
+        } elseif (strlen($digits) === 9 && str_starts_with($digits, '5')) {
+            $digits = '966'.$digits;
+        }
+
+        $greeting ??= 'السلام عليكم '.$this->name.'، بخصوص طلبك من '.Setting::get('site_name', 'مفتاح الإبداع');
+
+        return 'https://wa.me/'.$digits.'?text='.rawurlencode($greeting);
+    }
+
     protected function casts(): array
     {
         return [

@@ -141,7 +141,7 @@
                                 <div class="flex items-center justify-center gap-2">
                                     <x-admin.button size="sm" variant="secondary" :href="route('admin.messages.show', $msg)">عرض</x-admin.button>
                                     <x-admin.button size="sm" variant="success" target="_blank" rel="noopener"
-                                        :href="'https://wa.me/'.preg_replace('/^0/', '966', preg_replace('/\D/', '', $msg->phone)).'?text='.urlencode('السلام عليكم '.$msg->name.'، بخصوص طلبك من مفتاح الإبداع')"
+                                        :href="$msg->whatsappUrl()"
                                         aria-label="مراسلة {{ $msg->name }} عبر واتساب">
                                         واتساب
                                     </x-admin.button>
