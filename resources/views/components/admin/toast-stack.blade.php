@@ -14,7 +14,7 @@
             :class="{
                 'bg-emerald-950/90 border-emerald-500/40 text-emerald-300': toast.type === 'success',
                 'bg-red-950/90 border-red-500/40 text-red-300': toast.type === 'error',
-                'bg-slate-900/95 border-slate-700 text-slate-200': toast.type === 'info',
+                'bg-surface/95 border-line-strong text-ink': toast.type === 'info',
             }">
             <span class="shrink-0 mt-0.5">
                 <template x-if="toast.type === 'success'"><x-admin.icon name="check-circle" class="w-5 h-5" /></template>

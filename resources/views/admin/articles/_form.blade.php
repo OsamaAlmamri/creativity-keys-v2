@@ -34,8 +34,8 @@
         hint="استخدم العناوين والقوائم لتسهيل القراءة وتحسين الظهور في محركات البحث." />
 
     <!-- Cover image -->
-    <fieldset class="p-4 sm:p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
-        <legend class="px-2 text-xs font-bold text-slate-300">صورة الغلاف</legend>
+    <fieldset class="p-4 sm:p-5 rounded-2xl bg-surface-raised border border-line space-y-4">
+        <legend class="px-2 text-xs font-bold text-ink/85">صورة الغلاف</legend>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <x-admin.form.file-input name="image_file" :label="$isEdit ? 'رفع صورة جديدة من جهازك' : 'رفع صورة الغلاف (من جهازك)'"
                 :current="$article->image_url" hint="JPG أو PNG أو WEBP، بحد أقصى 5 ميجابايت." />
@@ -46,8 +46,8 @@
     </fieldset>
 
     <!-- SEO -->
-    <fieldset class="p-4 sm:p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
-        <legend class="px-2 text-xs font-bold text-slate-300">إعدادات محركات البحث (اختياري)</legend>
+    <fieldset class="p-4 sm:p-5 rounded-2xl bg-surface-raised border border-line space-y-4">
+        <legend class="px-2 text-xs font-bold text-ink/85">إعدادات محركات البحث (اختياري)</legend>
         <x-admin.form.input name="meta_title" label="عنوان الصفحة في نتائج البحث (Meta Title)" :value="$article->meta_title" :counter="60"
             hint="إن تُرك فارغاً يُستخدم عنوان المقال." />
         <x-admin.form.textarea name="meta_description" label="وصف الصفحة في نتائج البحث (Meta Description)" rows="2"
@@ -62,7 +62,7 @@
         :value="$article->published_at?->format('Y-m-d\TH:i')"
         hint="بتوقيت الرياض. اختر وقتاً مستقبلياً لجدولة النشر: يبقى المقال مخفياً عن الزوار حتى يحين الموعد (مع تفعيل حالة النشر)." />
 
-    <div class="pt-4 flex items-center justify-end gap-3 border-t border-slate-800">
+    <div class="pt-4 flex items-center justify-end gap-3 border-t border-line">
         <x-admin.button variant="secondary" :href="route('admin.articles.index')">إلغاء</x-admin.button>
         <x-admin.button icon="check" loading-text="جاري الحفظ...">{{ $isEdit ? 'حفظ التعديلات' : 'حفظ ونشر المقال' }}</x-admin.button>
     </div>

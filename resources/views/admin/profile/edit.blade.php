@@ -22,8 +22,8 @@
                     :value="$user->email" autocomplete="email" />
 
                 <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-                    <p class="text-xs text-slate-400">
-                        الصلاحية: <strong class="text-white">{{ $user->role === 'admin' ? 'مدير النظام' : 'مشرف فرع' }}</strong>
+                    <p class="text-xs text-ink-muted">
+                        الصلاحية: <strong class="text-ink">{{ $user->role === 'admin' ? 'مدير النظام' : 'مشرف فرع' }}</strong>
                         (يغيّرها مدير النظام فقط)
                     </p>
                     <x-admin.button icon="save" loading-text="جاري الحفظ...">حفظ البيانات</x-admin.button>

@@ -61,13 +61,13 @@
                 </x-slot:head>
 
                 @foreach($users as $user)
-                    <tr class="hover:bg-slate-800/40 transition-colors">
+                    <tr class="hover:bg-surface-hover transition-colors">
                         <td data-label="" class="px-6 py-4 whitespace-nowrap">
                             <div class="flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-amber-400" aria-hidden="true">
+                                <div class="w-9 h-9 rounded-full bg-surface-hover border border-line-strong flex items-center justify-center font-bold text-amber-400" aria-hidden="true">
                                     {{ mb_substr($user->name, 0, 1) }}
                                 </div>
-                                <div class="font-bold text-white flex items-center gap-2">
+                                <div class="font-bold text-ink flex items-center gap-2">
                                     <span>{{ $user->name }}</span>
                                     @if($user->id === auth()->id())
                                         <x-badge variant="amber" size="xs">حسابك الحالي</x-badge>
@@ -75,8 +75,8 @@
                                 </div>
                             </div>
                         </td>
-                        <td data-label="البريد الإلكتروني" class="px-6 py-4 whitespace-nowrap font-mono text-slate-300"><span dir="ltr">{{ $user->email }}</span></td>
-                        <td data-label="الجوال" class="px-6 py-4 whitespace-nowrap font-mono text-slate-400"><span dir="ltr">{{ $user->phone ?? '—' }}</span></td>
+                        <td data-label="البريد الإلكتروني" class="px-6 py-4 whitespace-nowrap font-mono text-ink/85"><span dir="ltr">{{ $user->email }}</span></td>
+                        <td data-label="الجوال" class="px-6 py-4 whitespace-nowrap font-mono text-ink-muted"><span dir="ltr">{{ $user->phone ?? '—' }}</span></td>
                         <td data-label="الصلاحية" class="px-6 py-4 whitespace-nowrap">
                             @if($user->role === 'admin')
                                 <x-badge variant="purple">مدير النظام الكامل (Admin)</x-badge>
@@ -87,7 +87,7 @@
                         <td data-label="الحالة" class="px-6 py-4 whitespace-nowrap">
                             <x-badge :variant="$user->is_active ? 'emerald' : 'red'">{{ $user->is_active ? 'نشط' : 'معطل' }}</x-badge>
                         </td>
-                        <td data-label="تاريخ الإنشاء" class="px-6 py-4 whitespace-nowrap text-slate-400 font-mono">{{ $user->created_at->format('Y-m-d') }}</td>
+                        <td data-label="تاريخ الإنشاء" class="px-6 py-4 whitespace-nowrap text-ink-muted font-mono">{{ $user->created_at->format('Y-m-d') }}</td>
                         <td data-label="" class="px-6 py-4 whitespace-nowrap">
                             <div class="flex items-center justify-center gap-2">
                                 <x-admin.icon-button icon="edit" label="تعديل المستخدم {{ $user->name }}"
@@ -108,7 +108,7 @@
             </x-admin.table>
 
             @if($users->hasPages())
-                <div class="p-6 border-t border-slate-800">{{ $users->links() }}</div>
+                <div class="p-6 border-t border-line">{{ $users->links() }}</div>
             @endif
         </x-admin.card>
 
@@ -130,7 +130,7 @@
                 dir="ltr" autocomplete="new-password" />
             <x-admin.form.checkbox bag="create" name="is_active" label="حساب نشط ومفعل فوراً" :checked="true" />
 
-            <div class="pt-4 flex justify-end gap-3 border-t border-slate-800">
+            <div class="pt-4 flex justify-end gap-3 border-t border-line">
                 <x-admin.button type="button" variant="secondary" x-on:click="hide()">إلغاء</x-admin.button>
                 <x-admin.button icon="plus" loading-text="جاري الإنشاء...">إنشاء المستخدم</x-admin.button>
             </div>
@@ -161,7 +161,7 @@
             </template>
             <p x-show="payload.is_self" class="text-xs text-amber-400">لا يمكنك تغيير صلاحية أو حالة حسابك الحالي.</p>
 
-            <div class="pt-4 flex justify-end gap-3 border-t border-slate-800">
+            <div class="pt-4 flex justify-end gap-3 border-t border-line">
                 <x-admin.button type="button" variant="secondary" x-on:click="hide()">إلغاء</x-admin.button>
                 <x-admin.button icon="check" loading-text="جاري الحفظ...">تحديث المستخدم</x-admin.button>
             </div>

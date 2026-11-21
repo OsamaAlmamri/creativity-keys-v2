@@ -28,14 +28,14 @@
 
         <x-admin.filter-bar :action="route('admin.messages.index')" :keep="['filter']" placeholder="ابحث بالاسم أو الجوال أو نص الرسالة...">
             <div class="flex items-center gap-2">
-                <label for="filter-from" class="text-xs font-bold text-slate-400">من:</label>
+                <label for="filter-from" class="text-xs font-bold text-ink-muted">من:</label>
                 <input type="date" id="filter-from" name="from" value="{{ request('from') }}" max="{{ now()->toDateString() }}"
-                    class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-white text-xs focus:border-amber-400 focus:outline-none">
+                    class="bg-surface border border-line rounded-xl px-3 py-1.5 text-ink text-xs focus:border-amber-400 focus:outline-none">
             </div>
             <div class="flex items-center gap-2">
-                <label for="filter-to" class="text-xs font-bold text-slate-400">إلى:</label>
+                <label for="filter-to" class="text-xs font-bold text-ink-muted">إلى:</label>
                 <input type="date" id="filter-to" name="to" value="{{ request('to') }}" max="{{ now()->toDateString() }}"
-                    class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-white text-xs focus:border-amber-400 focus:outline-none">
+                    class="bg-surface border border-line rounded-xl px-3 py-1.5 text-ink text-xs focus:border-amber-400 focus:outline-none">
             </div>
         </x-admin.filter-bar>
 
@@ -65,7 +65,7 @@
                         </x-slot:head>
     
                         @foreach($messages as $msg)
-                            <tr class="hover:bg-slate-800/40 transition-colors {{ ! $msg->is_read ? 'bg-amber-500/5' : '' }}">
+                            <tr class="hover:bg-surface-hover transition-colors {{ ! $msg->is_read ? 'bg-amber-500/5' : '' }}">
                                     <td data-label="تحديد" class="ps-6 py-4"><x-admin.bulk-checkbox :value="$msg->id" label="تحديد رسالة {{ $msg->name }}" /></td>
                                 <td data-label="الحالة" class="px-6 py-4 whitespace-nowrap">
                                     <div class="flex items-center gap-1.5">
@@ -79,15 +79,15 @@
                                         @endif
                                     </div>
                                 </td>
-                                <td data-label="اسم العميل" class="px-6 py-4 whitespace-nowrap font-bold text-white">
+                                <td data-label="اسم العميل" class="px-6 py-4 whitespace-nowrap font-bold text-ink">
                                     <a href="{{ route('admin.messages.show', $msg) }}" class="hover:text-amber-400 transition-colors">{{ $msg->name }}</a>
                                 </td>
-                                <td data-label="رقم الجوال" class="px-6 py-4 whitespace-nowrap font-mono text-slate-300">
-                                    <a href="tel:{{ $msg->phone }}" dir="ltr" class="hover:text-white">{{ $msg->phone }}</a>
+                                <td data-label="رقم الجوال" class="px-6 py-4 whitespace-nowrap font-mono text-ink/85">
+                                    <a href="tel:{{ $msg->phone }}" dir="ltr" class="hover:text-ink">{{ $msg->phone }}</a>
                                 </td>
-                                <td data-label="الخدمة المطلوبة" class="px-6 py-4 text-slate-300">{{ $msg->service_needed ?? 'طلب عام' }}</td>
-                                <td data-label="الحي / المنطقة" class="px-6 py-4 text-slate-400 whitespace-nowrap">{{ $msg->city_district ?? '—' }}</td>
-                                <td data-label="تاريخ الإرسال" class="px-6 py-4 text-slate-400 whitespace-nowrap">
+                                <td data-label="الخدمة المطلوبة" class="px-6 py-4 text-ink/85">{{ $msg->service_needed ?? 'طلب عام' }}</td>
+                                <td data-label="الحي / المنطقة" class="px-6 py-4 text-ink-muted whitespace-nowrap">{{ $msg->city_district ?? '—' }}</td>
+                                <td data-label="تاريخ الإرسال" class="px-6 py-4 text-ink-muted whitespace-nowrap">
                                     <time datetime="{{ $msg->created_at->toIso8601String() }}" title="{{ $msg->created_at->format('Y-m-d H:i') }}">
                                         {{ $msg->created_at->diffForHumans() }}
                                     </time>
@@ -113,7 +113,7 @@
                     </x-admin.table>
     
                     @if($messages->hasPages())
-                        <div class="p-6 border-t border-slate-800">{{ $messages->withQueryString()->links() }}</div>
+                        <div class="p-6 border-t border-line">{{ $messages->withQueryString()->links() }}</div>
                     @endif
                 @endif
             </x-admin.card>

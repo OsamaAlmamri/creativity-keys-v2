@@ -16,6 +16,6 @@
             </form>
 
             <p class="text-center text-xs">
-                <a href="{{ route('admin.login') }}" class="text-slate-400 hover:text-amber-400 font-bold">العودة لتسجيل الدخول</a>
+                <a href="{{ route('admin.login') }}" class="text-ink-muted hover:text-amber-400 font-bold">العودة لتسجيل الدخول</a>
             </p>
 @endsection

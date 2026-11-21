@@ -28,14 +28,14 @@
 </head>
 
 <body
-    class="admin-shell bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex items-center justify-center p-4 selection:bg-amber-500 selection:text-white">
+    class="admin-shell bg-surface-raised text-ink font-sans antialiased min-h-screen flex items-center justify-center p-4 selection:bg-amber-500 selection:text-white">
 
     <div class="w-full max-w-md">
         <!-- Logo & Title -->
         <div class="text-center mb-8 space-y-3">
             @if(!empty($loginLogo))
                 <div
-                    class="h-16 flex items-center justify-center p-2 rounded-3xl bg-slate-900 border border-slate-800 shadow-2xl max-w-[220px] mx-auto">
+                    class="h-16 flex items-center justify-center p-2 rounded-3xl bg-surface border border-line shadow-2xl max-w-[220px] mx-auto">
                     <img src="{{ $loginLogo }}" alt="{{ $siteName }}" class="max-h-full max-w-full object-contain">
                 </div>
             @else
@@ -47,12 +47,12 @@
                     </svg>
                 </div>
             @endif
-            <h1 class="text-2xl font-black text-white">لوحة تحكم {{ $siteName }}</h1>
-            <p class="text-xs text-slate-400">@yield('subtitle', 'سجل الدخول لإدارة الخدمات، الطلبات، ومعرض الأعمال')</p>
+            <h1 class="text-2xl font-black text-ink">لوحة تحكم {{ $siteName }}</h1>
+            <p class="text-xs text-ink-muted">@yield('subtitle', 'سجل الدخول لإدارة الخدمات، الطلبات، ومعرض الأعمال')</p>
         </div>
 
         <!-- Auth Card -->
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6">
+        <div class="bg-surface border border-line rounded-3xl p-8 shadow-2xl space-y-6">
 
             @yield('card')
 
@@ -60,7 +60,7 @@
             <!-- Back to site -->
             <div class="text-center pt-2">
                 <a href="{{ route('home') }}"
-                    class="text-xs text-slate-400 hover:text-white transition-colors inline-flex items-center gap-1">
+                    class="text-xs text-ink-muted hover:text-ink transition-colors inline-flex items-center gap-1">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M14 5l7 7m0 0l-7 7m7-7H3" />

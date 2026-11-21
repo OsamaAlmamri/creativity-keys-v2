@@ -17,7 +17,7 @@
             'light' => ['☀️', 'الوضع النهاري الفاتح (Light)', 'خلفيات بيضاء ناصعة ونظيفة مع تباين فائق للقراءة والوضوح في النهار.'],
             'system' => ['💻', 'تلقائي حسب جهاز الزائر (System)', 'يتبع تلقائياً تفضيل هاتف أو كمبيوتر العميل (Dark / Light).'],
         ];
-        $radioCard = 'h-full p-4 rounded-2xl bg-slate-950 border-2 border-slate-800 peer-checked:border-amber-400 peer-checked:bg-slate-900 group-hover:border-slate-700 transition-colors';
+        $radioCard = 'h-full p-4 rounded-2xl bg-surface-raised border-2 border-line peer-checked:border-amber-400 peer-checked:bg-surface group-hover:border-line-strong transition-colors';
     @endphp
 
     <div class="max-w-5xl mx-auto space-y-8 pb-12"
@@ -47,31 +47,31 @@
         <!-- Live Preview -->
         <x-admin.card :padding="false" class="shadow-2xl">
             <div class="p-6 sm:p-8 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
                     <span class="text-xs font-black text-amber-400 flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" aria-hidden="true"></span>
                         معاينة حية فورية للمظهر (تتغير مباشرة عند تحديد الخيارات أدناه)
                     </span>
-                    <span class="text-xs text-slate-400 font-mono" x-text="colorName" aria-live="polite"></span>
+                    <span class="text-xs text-ink-muted font-mono" x-text="colorName" aria-live="polite"></span>
                 </div>
 
-                <div class="theme-preview-mockup p-6 rounded-2xl bg-slate-950 border border-slate-800/80 space-y-6 transition-colors"
-                    :class="mode === 'light' ? 'theme-preview-light' : ''"
+                <div class="theme-preview-mockup p-6 rounded-2xl bg-surface-raised border border-line space-y-6 transition-colors"
+                    :class="mode === 'light' ? 'theme-preview-light' : 'theme-preview-dark'"
                     :style="`font-family: '${font}', sans-serif; --preview-radius: ${radiusValue}`">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center gap-3">
                             @if(!empty($previewLogo))
-                                <div class="h-10 p-1 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center shrink-0" data-preview-rounded>
+                                <div class="h-10 p-1 rounded-xl bg-surface border border-line flex items-center justify-center shrink-0" data-preview-rounded>
                                     <img src="{{ $previewLogo }}" alt="شعار الموقع" class="max-h-full max-w-[120px] object-contain">
                                 </div>
                             @else
-                                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-lg" data-preview-rounded
+                                <div class="badge-white-text w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-lg" data-preview-rounded
                                     :style="`background-color: ${color}`">
                                     <x-admin.icon name="key" class="w-5 h-5" />
                                 </div>
                             @endif
                             <div>
-                                <span class="text-sm font-black text-white block">{{ $siteName }}</span>
+                                <span class="text-sm font-black text-ink block">{{ $siteName }}</span>
                                 <span class="text-xs font-bold block" :style="`color: ${color}`">قص وبرمجة الأقفال 24/7</span>
                             </div>
                         </div>
@@ -81,7 +81,7 @@
                                 :style="`background-color: rgba(${rgb}, 0.12); color: ${color}; border-color: rgba(${rgb}, 0.3)`">
                                 طوارئ 24 ساعة
                             </span>
-                            <span class="px-4 py-2 rounded-xl text-xs font-black text-white shadow-md" data-preview-rounded
+                            <span class="badge-white-text px-4 py-2 rounded-xl text-xs font-black text-white shadow-md" data-preview-rounded
                                 :style="`background-color: ${color}`">
                                 طلب الخدمة الآن
                             </span>
@@ -89,18 +89,18 @@
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2" data-preview-rounded>
+                        <div class="p-4 rounded-xl bg-surface border border-line space-y-2" data-preview-rounded>
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-bold text-white">برمجة ريموت بصمة سيارة</span>
+                                <span class="text-xs font-bold text-ink">برمجة ريموت بصمة سيارة</span>
                                 <span class="text-xs font-mono font-bold" :style="`color: ${color}`">ابتداءً من 180 ر.س</span>
                             </div>
-                            <p class="text-xs text-slate-400">عينة توضيحية لخط الموقع: نستخدم أحدث أجهزة الليزر الرقمي لقص وبرمجة مفاتيح السيارات في موقعك.</p>
+                            <p class="text-xs text-ink-muted">عينة توضيحية لخط الموقع: نستخدم أحدث أجهزة الليزر الرقمي لقص وبرمجة مفاتيح السيارات في موقعك.</p>
                         </div>
 
-                        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between" data-preview-rounded>
+                        <div class="p-4 rounded-xl bg-surface border border-line flex items-center justify-between" data-preview-rounded>
                             <div class="space-y-1">
-                                <span class="text-xs font-bold text-white block">سرعة وصول الورشة المتنقلة</span>
-                                <span class="text-xs text-slate-400 block">فنيين معتمدين على مدار الساعة</span>
+                                <span class="text-xs font-bold text-ink block">سرعة وصول الورشة المتنقلة</span>
+                                <span class="text-xs text-ink-muted block">فنيين معتمدين على مدار الساعة</span>
                             </div>
                             <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black" data-preview-rounded aria-hidden="true"
                                 :style="`background-color: rgba(${rgb}, 0.15); color: ${color}`">⚡</div>
@@ -126,15 +126,15 @@
                                     <div>
                                         <div class="flex items-center justify-between mb-3">
                                             <div class="w-7 h-7 rounded-full shadow-md" style="background-color: {{ $preset['500'] }};"></div>
-                                            <span class="w-5 h-5 rounded-full border-2 border-slate-700 flex items-center justify-center" aria-hidden="true">
+                                            <span class="w-5 h-5 rounded-full border-2 border-line-strong flex items-center justify-center" aria-hidden="true">
                                                 <span class="w-2.5 h-2.5 rounded-full bg-amber-400 hidden group-has-[:checked]:block"></span>
                                             </span>
                                         </div>
-                                        <h4 class="text-sm font-bold text-white mb-1">{{ $preset['name'] }}</h4>
-                                        <p class="text-xs text-slate-400 leading-relaxed">{{ $preset['description'] }}</p>
+                                        <h4 class="text-sm font-bold text-ink mb-1">{{ $preset['name'] }}</h4>
+                                        <p class="text-xs text-ink-muted leading-relaxed">{{ $preset['description'] }}</p>
                                     </div>
-                                    <div class="mt-4 pt-3 border-t border-slate-800/80 space-y-2">
-                                        <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+                                    <div class="mt-4 pt-3 border-t border-line space-y-2">
+                                        <div class="flex items-center justify-between text-xs font-mono text-ink-muted">
                                             <span dir="ltr">{{ $preset['500'] }}</span>
                                             <span class="flex gap-1" aria-hidden="true">
                                                 <span class="w-2.5 h-2.5 rounded-full" style="background-color: {{ $preset['400'] }};"></span>
@@ -157,21 +157,21 @@
                                 <div>
                                     <div class="flex items-center justify-between mb-3">
                                         <div class="w-7 h-7 rounded-full shadow-md" :style="`background-color: ${customColor}`"></div>
-                                        <span class="w-5 h-5 rounded-full border-2 border-slate-700 flex items-center justify-center" aria-hidden="true">
+                                        <span class="w-5 h-5 rounded-full border-2 border-line-strong flex items-center justify-center" aria-hidden="true">
                                             <span class="w-2.5 h-2.5 rounded-full bg-amber-400 hidden group-has-[:checked]:block"></span>
                                         </span>
                                     </div>
-                                    <h4 class="text-sm font-bold text-white mb-1">تخصيص لون حر (Custom)</h4>
-                                    <p class="text-xs text-slate-400 leading-relaxed">اختر أي لون دقيق يناسب هويتك البصرية من خلال منتقي الألوان.</p>
+                                    <h4 class="text-sm font-bold text-ink mb-1">تخصيص لون حر (Custom)</h4>
+                                    <p class="text-xs text-ink-muted leading-relaxed">اختر أي لون دقيق يناسب هويتك البصرية من خلال منتقي الألوان.</p>
                                 </div>
 
-                                <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center gap-2">
+                                <div class="mt-4 pt-3 border-t border-line flex items-center gap-2">
                                     <input type="color" :value="customColor" x-on:input="setCustomColor($event.target.value)"
                                         aria-label="منتقي اللون المخصص" class="w-8 h-8 rounded-lg cursor-pointer bg-transparent border-0 p-0">
                                     <input type="text" name="theme_custom_color" dir="ltr" maxlength="7" aria-label="كود اللون المخصص (HEX)"
                                         value="{{ old('theme_custom_color', $current['theme_custom_color']) }}"
                                         x-on:input="setCustomColor($event.target.value)" :value="customColor"
-                                        class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white font-mono uppercase text-center focus:outline-none focus:border-amber-400">
+                                        class="w-full bg-surface border border-line-strong rounded-lg px-2 py-1 text-xs text-ink font-mono uppercase text-center focus:outline-none focus:border-amber-400">
                                 </div>
                             </div>
                         </label>
@@ -194,8 +194,8 @@
                                 <div class="{{ $radioCard }} p-5 flex flex-col items-center text-center gap-3">
                                     <span class="text-3xl" aria-hidden="true">{{ $emoji }}</span>
                                     <div>
-                                        <span class="text-sm font-black text-white block">{{ $title }}</span>
-                                        <span class="text-xs text-slate-400 mt-1 block">{{ $text }}</span>
+                                        <span class="text-sm font-black text-ink block">{{ $title }}</span>
+                                        <span class="text-xs text-ink-muted mt-1 block">{{ $text }}</span>
                                     </div>
                                 </div>
                             </label>
@@ -220,13 +220,13 @@
                                     @checked(old('theme_font', $current['theme_font']) === $fontKey)>
                                 <div class="{{ $radioCard }} p-5 space-y-3">
                                     <div class="flex items-center justify-between">
-                                        <span class="text-sm font-black text-white" style="font-family: '{{ $fontKey }}', sans-serif;">{{ $font['name'] }}</span>
-                                        <span class="w-5 h-5 rounded-full border-2 border-slate-700 flex items-center justify-center" aria-hidden="true">
+                                        <span class="text-sm font-black text-ink" style="font-family: '{{ $fontKey }}', sans-serif;">{{ $font['name'] }}</span>
+                                        <span class="w-5 h-5 rounded-full border-2 border-line-strong flex items-center justify-center" aria-hidden="true">
                                             <span class="w-2.5 h-2.5 rounded-full bg-amber-400 hidden group-has-[:checked]:block"></span>
                                         </span>
                                     </div>
-                                    <p class="text-xs text-slate-400 leading-relaxed">{{ $font['description'] }}</p>
-                                    <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-amber-300/90 leading-relaxed"
+                                    <p class="text-xs text-ink-muted leading-relaxed">{{ $font['description'] }}</p>
+                                    <div class="p-3 rounded-xl bg-surface border border-line text-xs text-amber-300/90 leading-relaxed"
                                         style="font-family: '{{ $fontKey }}', sans-serif;">{{ $font['sample'] }}</div>
                                 </div>
                             </label>
@@ -244,10 +244,10 @@
                             <label class="relative cursor-pointer group">
                                 <input type="radio" name="theme_radius" value="{{ $value }}" class="peer sr-only theme-radius-radio" x-model="radius"
                                     @checked(old('theme_radius', $current['theme_radius']) === $value)>
-                                <div class="h-full p-4 {{ $cardRadius }} bg-slate-950 border-2 border-slate-800 peer-checked:border-amber-400 peer-checked:bg-slate-900 group-hover:border-slate-700 transition-colors text-center space-y-2">
-                                    <span class="text-xs font-bold text-white block">{{ $title }}</span>
-                                    <span class="text-xs text-slate-400 font-mono block" dir="ltr">Radius: {{ $size }}</span>
-                                    <div class="w-full h-8 {{ $sampleRadius }} bg-slate-800 border border-slate-700 flex items-center justify-center text-xs text-slate-400">{{ $sampleText }}</div>
+                                <div class="h-full p-4 {{ $cardRadius }} bg-surface-raised border-2 border-line peer-checked:border-amber-400 peer-checked:bg-surface group-hover:border-line-strong transition-colors text-center space-y-2">
+                                    <span class="text-xs font-bold text-ink block">{{ $title }}</span>
+                                    <span class="text-xs text-ink-muted font-mono block" dir="ltr">Radius: {{ $size }}</span>
+                                    <div class="w-full h-8 {{ $sampleRadius }} bg-surface-hover border border-line-strong flex items-center justify-center text-xs text-ink-muted">{{ $sampleText }}</div>
                                 </div>
                             </label>
                         @endforeach
@@ -278,16 +278,16 @@
                         subtitle="عرض أحدث 3 مقالات ونصائح لتعزيز محركات البحث والثقة."
                         activeBadge="مفعل" inactiveBadge="معطل" />
 
-                    <fieldset class="p-4 sm:p-5 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <fieldset class="p-4 sm:p-5 rounded-2xl bg-surface-raised border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div class="space-y-1">
-                            <legend class="text-xs sm:text-sm font-bold text-white">نمط شريط التنقل (الهيدر)</legend>
-                            <span class="text-xs text-slate-400 block">هل يلتصق الهيدر بأعلى الشاشة عند التمرير لأسفل (Sticky) أم يبقى في أعلى الصفحة فقط؟</span>
+                            <legend class="text-xs sm:text-sm font-bold text-ink">نمط شريط التنقل (الهيدر)</legend>
+                            <span class="text-xs text-ink-muted block">هل يلتصق الهيدر بأعلى الشاشة عند التمرير لأسفل (Sticky) أم يبقى في أعلى الصفحة فقط؟</span>
                         </div>
-                        <div class="header-style-segmented inline-flex p-1 bg-slate-900 border border-slate-800 rounded-xl shrink-0 gap-1.5 self-start sm:self-auto">
+                        <div class="header-style-segmented inline-flex p-1 bg-surface border border-line rounded-xl shrink-0 gap-1.5 self-start sm:self-auto">
                             @foreach(['sticky' => 'ثابت (Sticky)', 'static' => 'عادي (Static)'] as $value => $label)
                                 <label class="cursor-pointer relative">
                                     <input type="radio" name="header_style" value="{{ $value }}" class="sr-only" @checked($current['header_style'] === $value)>
-                                    <span class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 flex items-center gap-1.5 transition-all">{{ $label }}</span>
+                                    <span class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-ink-muted flex items-center gap-1.5 transition-all">{{ $label }}</span>
                                 </label>
                             @endforeach
                         </div>
@@ -297,7 +297,7 @@
 
             <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-4 pt-4">
                 <a href="{{ route('home') }}" target="_blank" rel="noopener"
-                    class="text-xs font-bold text-slate-400 hover:text-white transition-colors inline-flex items-center gap-1.5">
+                    class="text-xs font-bold text-ink-muted hover:text-ink transition-colors inline-flex items-center gap-1.5">
                     <x-admin.icon name="external" class="w-3.5 h-3.5" />
                     معاينة الموقع الخارجي في تبويب جديد
                 </a>

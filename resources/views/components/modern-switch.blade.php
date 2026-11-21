@@ -32,23 +32,23 @@
     };
 @endphp
 
-<label for="{{ $inputId }}" {{ $attributes->merge(['class' => 'group p-4 sm:p-5 rounded-2xl bg-slate-950 border border-slate-800 hover:border-slate-700 transition-all flex items-center justify-between gap-4 cursor-pointer select-none ' . $colorStyles['container']]) }}>
+<label for="{{ $inputId }}" {{ $attributes->merge(['class' => 'group p-4 sm:p-5 rounded-2xl bg-surface-raised border border-line hover:border-line-strong transition-all flex items-center justify-between gap-4 cursor-pointer select-none ' . $colorStyles['container']]) }}>
     <div class="space-y-1 flex-1">
         <div class="flex items-center gap-2">
-            <span class="text-xs sm:text-sm font-bold text-white block">{{ $label }}</span>
+            <span class="text-xs sm:text-sm font-bold text-ink block">{{ $label }}</span>
             @if($activeBadge)
                 <span class="hidden group-has-[:checked]:inline-flex text-[10px] font-black px-2 py-0.5 rounded-full {{ $colorStyles['badge'] }} border">
                     {{ $activeBadge }}
                 </span>
             @endif
             @if($inactiveBadge)
-                <span class="inline-flex group-has-[:checked]:hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700/60">
+                <span class="inline-flex group-has-[:checked]:hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-hover text-ink-muted border border-line-strong">
                     {{ $inactiveBadge }}
                 </span>
             @endif
         </div>
         @if($subtitle)
-            <span class="text-[11px] text-slate-400 block">{{ $subtitle }}</span>
+            <span class="text-[11px] text-ink-muted block">{{ $subtitle }}</span>
         @endif
     </div>
     <div class="{{ $colorStyles['switch'] }} shrink-0">

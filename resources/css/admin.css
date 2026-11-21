@@ -8,7 +8,8 @@
 /* Light values match the html.theme-light overrides in theme-styles so  */
 /* token-based components and older slate-* markup look the same.       */
 /* ------------------------------------------------------------------ */
-:root {
+:root,
+.theme-preview-dark {
     --admin-canvas: #020617;
     --admin-surface: #0f172a;
     --admin-surface-raised: #020617;
@@ -23,7 +24,8 @@
     --admin-highlight: inset 0 1px 0 rgb(255 255 255 / 0.04);
 }
 
-html.theme-light {
+html.theme-light,
+.theme-preview-light {
     --admin-canvas: #f8fafc;
     --admin-surface: #ffffff;
     --admin-surface-raised: #f8fafc;
@@ -197,24 +199,23 @@ html.sidebar-is-collapsed #admin-sidebar .sidebar-user-card {
 }
 
 /* ------------------------------------------------------------------ */
-/* Theme page: light-mode preview of the mockup                        */
+/* Theme page preview: the mockup re-scopes the design tokens (see the   */
+/* .theme-preview-light / .theme-preview-dark selectors above), so it can */
+/* show either mode regardless of the page's own mode.                    */
 /* ------------------------------------------------------------------ */
-.theme-preview-light {
-    background-color: #ffffff;
-    border-color: #e2e8f0;
-}
-
-.theme-preview-light .bg-slate-900 {
-    background-color: #f8fafc;
-    border-color: #e2e8f0;
-}
-
-.theme-preview-light .text-white {
-    color: #0f172a;
-}
-
-.theme-preview-light .text-slate-400 {
-    color: #64748b;
+.theme-preview-mockup {
+    /* Tailwind resolves --color-* on :root, so re-point them at this subtree's tokens. */
+    --color-canvas: var(--admin-canvas);
+    --color-surface: var(--admin-surface);
+    --color-surface-raised: var(--admin-surface-raised);
+    --color-surface-hover: var(--admin-surface-hover);
+    --color-line: var(--admin-line);
+    --color-line-strong: var(--admin-line-strong);
+    --color-ink: var(--admin-ink);
+    --color-ink-muted: var(--admin-ink-muted);
+    --color-ink-subtle: var(--admin-ink-subtle);
+    background-color: var(--admin-surface-raised);
+    color: var(--admin-ink);
 }
 
 .theme-preview-mockup [data-preview-rounded] {

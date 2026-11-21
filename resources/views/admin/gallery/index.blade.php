@@ -74,7 +74,7 @@
 
         <!-- Existing Photos -->
         <section class="space-y-4" aria-labelledby="gallery-items-title">
-            <h3 id="gallery-items-title" class="text-base font-bold text-white">الصور المعروضة حالياً ({{ $items->total() }})</h3>
+            <h3 id="gallery-items-title" class="text-base font-bold text-ink">الصور المعروضة حالياً ({{ $items->total() }})</h3>
 
             <x-admin.filter-bar :action="route('admin.gallery.index')" placeholder="ابحث بعنوان الصورة أو وصفها...">
                 <x-admin.filter-select name="category" label="التصنيف:"
@@ -98,15 +98,15 @@
                     'hide' => ['إخفاء', 'close', 'secondary'],
                     'delete' => ['حذف', 'trash', 'danger'],
                 ]" />
-                <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-400 cursor-pointer">
+                <label class="inline-flex items-center gap-2 text-xs font-bold text-ink-muted cursor-pointer">
                     <x-admin.bulk-checkbox />
                     تحديد كل الصور في هذه الصفحة
                 </label>
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" x-data="sortableList(@js(route('admin.reorder', 'gallery')))" x-sort="persist()">
                     @foreach($items as $item)
-                        <article class="relative bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-lg group flex flex-col" data-sort-id="{{ $item->id }}" x-sort:item="{{ $item->id }}"
+                        <article class="relative bg-surface border border-line rounded-3xl overflow-hidden shadow-lg group flex flex-col" data-sort-id="{{ $item->id }}" x-sort:item="{{ $item->id }}"
                             :class="selected.includes('{{ $item->id }}') && 'ring-2 ring-amber-400'">
-                            <div class="relative h-48 overflow-hidden bg-slate-950">
+                            <div class="relative h-48 overflow-hidden bg-surface-raised">
                                 <img src="{{ $item->image_url }}" alt="{{ $item->title }}" loading="lazy"
                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 <span class="absolute top-3 end-3 p-1.5 rounded-lg bg-slate-950/80 backdrop-blur-sm">
@@ -115,15 +115,15 @@
                             </div>
 
                             <div class="p-4 space-y-1 flex-1">
-                                <span class="inline-block px-2 py-0.5 rounded-full bg-slate-800 text-amber-400 text-xs font-bold">{{ $item->category }}</span>
-                                <h4 class="text-sm font-bold text-white truncate" title="{{ $item->title }}">{{ $item->title }}</h4>
+                                <span class="inline-block px-2 py-0.5 rounded-full bg-surface-hover text-amber-400 text-xs font-bold">{{ $item->category }}</span>
+                                <h4 class="text-sm font-bold text-ink truncate" title="{{ $item->title }}">{{ $item->title }}</h4>
                                 @if($item->description)
-                                    <p class="text-xs text-slate-400 line-clamp-1">{{ $item->description }}</p>
+                                    <p class="text-xs text-ink-muted line-clamp-1">{{ $item->description }}</p>
                                 @endif
                             </div>
 
-                            <div class="p-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
-                                <span class="flex items-center gap-1 text-xs text-slate-400"><x-admin.sort-handle label="اسحب لإعادة ترتيب الصورة" /> الترتيب: {{ $item->sort_order }}</span>
+                            <div class="p-3 border-t border-line flex items-center justify-between gap-2">
+                                <span class="flex items-center gap-1 text-xs text-ink-muted"><x-admin.sort-handle label="اسحب لإعادة ترتيب الصورة" /> الترتيب: {{ $item->sort_order }}</span>
                                 <div class="flex items-center gap-2">
                                     <x-admin.status-toggle :action="route('admin.gallery.toggle', $item)" :active="$item->is_active"
                                         on="ظاهرة" off="مخفية" on-hint="اضغط لإخفاء الصورة" off-hint="اضغط لإظهار الصورة" />
@@ -162,9 +162,9 @@
             <input type="hidden" name="_bag" value="edit">
             <input type="hidden" name="_edit_id" :value="payload.id">
 
-            <div class="flex items-center gap-4 p-3 rounded-2xl bg-slate-950 border border-slate-800">
-                <img :src="payload.image_url" alt="الصورة الحالية" class="w-20 h-16 rounded-xl object-cover border border-slate-800 shrink-0" x-show="payload.image_url">
-                <p class="text-xs text-slate-400">الصورة الحالية. ارفع ملفاً أو ضع رابطاً جديداً لاستبدالها.</p>
+            <div class="flex items-center gap-4 p-3 rounded-2xl bg-surface-raised border border-line">
+                <img :src="payload.image_url" alt="الصورة الحالية" class="w-20 h-16 rounded-xl object-cover border border-line shrink-0" x-show="payload.image_url">
+                <p class="text-xs text-ink-muted">الصورة الحالية. ارفع ملفاً أو ضع رابطاً جديداً لاستبدالها.</p>
             </div>
 
             <x-admin.form.input bag="edit" name="title" label="عنوان الصورة / العمل" required autofocus x-model="payload.title" />
@@ -180,7 +180,7 @@
                 </div>
             </div>
 
-            <div class="pt-4 flex justify-end gap-3 border-t border-slate-800">
+            <div class="pt-4 flex justify-end gap-3 border-t border-line">
                 <x-admin.button type="button" variant="secondary" x-on:click="hide()">إلغاء</x-admin.button>
                 <x-admin.button icon="check" loading-text="جاري الحفظ...">حفظ التعديلات</x-admin.button>
             </div>

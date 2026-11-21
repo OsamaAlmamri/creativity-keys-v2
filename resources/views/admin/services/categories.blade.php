@@ -92,9 +92,9 @@
                     </x-slot:head>
 
                     @foreach($categories as $cat)
-                        <tr class="hover:bg-slate-800/40 transition-colors" data-sort-id="{{ $cat->id }}" x-sort:item="{{ $cat->id }}">
+                        <tr class="hover:bg-surface-hover transition-colors" data-sort-id="{{ $cat->id }}" x-sort:item="{{ $cat->id }}">
                             <td data-label="ترتيب" class="ps-6 py-4"><x-admin.sort-handle label="اسحب لإعادة ترتيب الصنف" /></td>
-                            <td data-label="اسم الصنف" class="px-6 py-4 font-bold text-white whitespace-nowrap">
+                            <td data-label="اسم الصنف" class="px-6 py-4 font-bold text-ink whitespace-nowrap">
                                 <div class="flex items-center gap-2.5">
                                     <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center">
                                         <x-admin.icon name="key" />
@@ -102,17 +102,17 @@
                                     <span>{{ $cat->name }}</span>
                                 </div>
                             </td>
-                            <td data-label="Slug" class="px-6 py-4 font-mono text-slate-400 whitespace-nowrap" dir="ltr">{{ $cat->slug }}</td>
-                            <td data-label="الوصف" class="px-6 py-4 text-slate-300 max-w-xs">
+                            <td data-label="Slug" class="px-6 py-4 font-mono text-ink-muted whitespace-nowrap" dir="ltr">{{ $cat->slug }}</td>
+                            <td data-label="الوصف" class="px-6 py-4 text-ink/85 max-w-xs">
                                 <span class="line-clamp-1">{{ $cat->description ?? '—' }}</span>
                             </td>
                             <td data-label="الخدمات" class="px-6 py-4 md:text-center whitespace-nowrap">
-                                <span class="px-2.5 py-1 rounded-full bg-slate-800 text-amber-400 font-bold">{{ $cat->services_count }} خدمات</span>
+                                <span class="px-2.5 py-1 rounded-full bg-surface-hover text-amber-400 font-bold">{{ $cat->services_count }} خدمات</span>
                             </td>
                             <td data-label="الحالة" class="px-6 py-4 whitespace-nowrap">
                                 <x-badge :variant="$cat->is_active ? 'emerald' : 'slate'" size="xs">{{ $cat->is_active ? 'نشط' : 'معطل' }}</x-badge>
                             </td>
-                            <td data-label="الترتيب" class="px-6 py-4 md:text-center font-mono text-slate-400 whitespace-nowrap">{{ $cat->sort_order }}</td>
+                            <td data-label="الترتيب" class="px-6 py-4 md:text-center font-mono text-ink-muted whitespace-nowrap">{{ $cat->sort_order }}</td>
                             <td data-label="" class="px-6 py-4 whitespace-nowrap">
                                 <div class="flex items-center justify-center gap-2">
                                     <x-admin.icon-button icon="edit" label="تعديل الصنف {{ $cat->name }}"
@@ -158,7 +158,7 @@
 
             <x-admin.form.checkbox bag="edit" name="is_active" label="صنف نشط ومفعل" x-model="payload.is_active" />
 
-            <div class="pt-4 flex justify-end gap-3 border-t border-slate-800">
+            <div class="pt-4 flex justify-end gap-3 border-t border-line">
                 <x-admin.button type="button" variant="secondary" x-on:click="hide()">إلغاء</x-admin.button>
                 <x-admin.button icon="check" loading-text="جاري الحفظ...">حفظ التعديلات</x-admin.button>
             </div>

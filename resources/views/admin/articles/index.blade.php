@@ -56,30 +56,30 @@
                         </x-slot:head>
     
                         @foreach($articles as $art)
-                            <tr class="hover:bg-slate-800/40 transition-colors">
+                            <tr class="hover:bg-surface-hover transition-colors">
                                     <td data-label="تحديد" class="ps-6 py-4"><x-admin.bulk-checkbox :value="$art->id" label="تحديد مقال {{ $art->title }}" /></td>
                                 <td data-label="" class="px-6 py-4">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-12 h-12 rounded-xl overflow-hidden bg-slate-950 shrink-0 border border-slate-800">
+                                        <div class="w-12 h-12 rounded-xl overflow-hidden bg-surface-raised shrink-0 border border-line">
                                             <img src="{{ $art->image_url }}" alt="" loading="lazy" class="w-full h-full object-cover">
                                         </div>
                                         <div class="max-w-sm min-w-0">
                                             <a href="{{ route('admin.articles.edit', $art) }}"
-                                                class="article-title font-bold text-white hover:text-amber-400 transition-colors line-clamp-1 block text-sm"
+                                                class="article-title font-bold text-ink hover:text-amber-400 transition-colors line-clamp-1 block text-sm"
                                                 title="{{ $art->title }}">{{ $art->title }}</a>
-                                            <div class="text-xs text-slate-400 line-clamp-1 mt-0.5">{{ $art->excerpt }}</div>
+                                            <div class="text-xs text-ink-muted line-clamp-1 mt-0.5">{{ $art->excerpt }}</div>
                                         </div>
                                     </div>
                                 </td>
                                 <td data-label="التصنيف" class="px-6 py-4 whitespace-nowrap">
-                                    <span class="px-2.5 py-1 rounded-full bg-slate-800 text-amber-400 border border-slate-750 font-bold">{{ $art->category }}</span>
+                                    <span class="px-2.5 py-1 rounded-full bg-surface-hover text-amber-400 border border-line-strong font-bold">{{ $art->category }}</span>
                                 </td>
-                                <td data-label="المشاهدات" class="px-6 py-4 whitespace-nowrap md:text-center font-mono text-slate-300">{{ number_format($art->views_count) }}</td>
+                                <td data-label="المشاهدات" class="px-6 py-4 whitespace-nowrap md:text-center font-mono text-ink/85">{{ number_format($art->views_count) }}</td>
                                 <td data-label="الحالة" class="px-6 py-4 whitespace-nowrap">
                                     <x-admin.status-toggle :action="route('admin.articles.toggle', $art)" :active="$art->is_published"
                                     on="منشور" off="مسودة" on-hint="اضغط لإخفاء المقال" off-hint="اضغط لنشر المقال" />
                                 </td>
-                                <td data-label="تاريخ النشر" class="px-6 py-4 whitespace-nowrap font-mono text-slate-400">
+                                <td data-label="تاريخ النشر" class="px-6 py-4 whitespace-nowrap font-mono text-ink-muted">
                                     {{ $art->published_at ? $art->published_at->format('Y-m-d') : 'لم ينشر' }}
                                 @if($art->isScheduled())
                                     <x-badge variant="blue" size="xs" class="ms-1">مجدول</x-badge>
@@ -105,7 +105,7 @@
                     </x-admin.table>
     
                     @if($articles->hasPages())
-                        <div class="p-6 border-t border-slate-800">{{ $articles->withQueryString()->links() }}</div>
+                        <div class="p-6 border-t border-line">{{ $articles->withQueryString()->links() }}</div>
                     @endif
                 @endif
             </x-admin.card>

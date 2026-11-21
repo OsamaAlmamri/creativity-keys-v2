@@ -33,7 +33,7 @@
         @else
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" x-data="sortableList(@js(route('admin.reorder', 'services')))" x-sort="persist()">
                 @foreach($services as $service)
-                    <article class="bg-slate-900 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between shadow-lg" data-sort-id="{{ $service->id }}" x-sort:item="{{ $service->id }}">
+                    <article class="bg-surface border border-line rounded-3xl p-6 flex flex-col justify-between shadow-lg" data-sort-id="{{ $service->id }}" x-sort:item="{{ $service->id }}">
                         <div class="space-y-4">
                             <div class="flex items-start justify-between">
                                 <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
@@ -51,12 +51,12 @@
 
                             <div>
                                 @if($service->category)
-                                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-400 text-xs font-bold mb-1.5 border border-slate-750">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-surface-hover text-amber-400 text-xs font-bold mb-1.5 border border-line-strong">
                                         {{ $service->category->name }}
                                     </span>
                                 @endif
-                                <h3 class="text-base font-bold text-white mb-1">{{ $service->title }}</h3>
-                                <p class="text-xs text-slate-400 leading-relaxed">{{ $service->short_description }}</p>
+                                <h3 class="text-base font-bold text-ink mb-1">{{ $service->title }}</h3>
+                                <p class="text-xs text-ink-muted leading-relaxed">{{ $service->short_description }}</p>
                             </div>
 
                             <div class="text-xs text-amber-400 font-bold">
@@ -64,8 +64,8 @@
                             </div>
                         </div>
 
-                        <div class="pt-4 mt-4 border-t border-slate-800 flex items-center justify-between">
-                            <div class="text-xs text-slate-400">ترتيب الظهور: {{ $service->sort_order }}</div>
+                        <div class="pt-4 mt-4 border-t border-line flex items-center justify-between">
+                            <div class="text-xs text-ink-muted">ترتيب الظهور: {{ $service->sort_order }}</div>
                             <div class="flex items-center gap-2">
                                 <x-admin.icon-button icon="external" variant="primary" label="معاينة صفحة الخدمة في الموقع"
                                     :href="route('services.show', $service->slug)" target="_blank" rel="noopener" />

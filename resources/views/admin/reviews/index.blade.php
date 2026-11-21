@@ -103,21 +103,21 @@
                         </x-slot:head>
     
                         @foreach($reviews as $rev)
-                            <tr class="hover:bg-slate-800/40 transition-colors" data-sort-id="{{ $rev->id }}" x-sort:item="{{ $rev->id }}">
+                            <tr class="hover:bg-surface-hover transition-colors" data-sort-id="{{ $rev->id }}" x-sort:item="{{ $rev->id }}">
                                     <td data-label="تحديد" class="ps-6 py-4"><div class="flex items-center gap-1"><x-admin.sort-handle label="اسحب لإعادة ترتيب التقييم" /><x-admin.bulk-checkbox :value="$rev->id" label="تحديد تقييم {{ $rev->client_name }}" /></div></td>
                                 <td data-label="الحالة" class="px-6 py-4 whitespace-nowrap">
                                     <x-admin.status-toggle :action="route('admin.reviews.toggle', $rev)" :active="$rev->is_approved"
                                     on="معتمد ومنشور" off="مخفي" on-hint="اضغط لإخفائه" off-hint="اضغط لاعتماده ونشره" />
                                 </td>
-                                <td data-label="العميل" class="px-6 py-4 whitespace-nowrap font-bold text-white">
+                                <td data-label="العميل" class="px-6 py-4 whitespace-nowrap font-bold text-ink">
                                     {{ $rev->client_name }}
-                                    <div class="text-xs text-slate-400 font-normal">{{ $rev->client_title }}</div>
+                                    <div class="text-xs text-ink-muted font-normal">{{ $rev->client_title }}</div>
                                 </td>
                                 <td data-label="التقييم" class="px-6 py-4 text-amber-400 font-black whitespace-nowrap">
-                                    <span aria-label="{{ $rev->rating }} من 5 نجوم">{{ str_repeat('★', $rev->rating) }}<span class="text-slate-700">{{ str_repeat('★', 5 - $rev->rating) }}</span></span>
+                                    <span aria-label="{{ $rev->rating }} من 5 نجوم">{{ str_repeat('★', $rev->rating) }}<span class="text-line-strong">{{ str_repeat('★', 5 - $rev->rating) }}</span></span>
                                 </td>
-                                <td data-label="الخدمة" class="px-6 py-4 text-slate-300 whitespace-nowrap">{{ $rev->service_rendered ?? '—' }}</td>
-                                <td data-label="نص التقييم" class="px-6 py-4 text-slate-300 max-w-xs">
+                                <td data-label="الخدمة" class="px-6 py-4 text-ink/85 whitespace-nowrap">{{ $rev->service_rendered ?? '—' }}</td>
+                                <td data-label="نص التقييم" class="px-6 py-4 text-ink/85 max-w-xs">
                                     <p class="line-clamp-2">{{ $rev->comment }}</p>
                                 </td>
                                 <td data-label="" class="px-6 py-4 whitespace-nowrap">
@@ -141,7 +141,7 @@
                     </x-admin.table>
     
                     @if($reviews->hasPages())
-                        <div class="p-6 border-t border-slate-800">{{ $reviews->links() }}</div>
+                        <div class="p-6 border-t border-line">{{ $reviews->links() }}</div>
                     @endif
                 @endif
             </x-admin.card>
@@ -171,7 +171,7 @@
 
             <x-admin.form.checkbox bag="edit" name="is_approved" label="معتمد ومنشور على الموقع" x-model="payload.is_approved" />
 
-            <div class="pt-4 flex justify-end gap-3 border-t border-slate-800">
+            <div class="pt-4 flex justify-end gap-3 border-t border-line">
                 <x-admin.button type="button" variant="secondary" x-on:click="hide()">إلغاء</x-admin.button>
                 <x-admin.button icon="check" loading-text="جاري الحفظ...">حفظ التعديلات</x-admin.button>
             </div>

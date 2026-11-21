@@ -12,7 +12,7 @@
         'red' => 'bg-red-500/10 text-red-400 border-red-500/20',
         'blue' => 'bg-blue-500/10 text-blue-400 border-blue-500/20',
         'purple' => 'bg-purple-500/10 text-purple-400 border-purple-500/20',
-        default => 'bg-slate-800 text-slate-400 border-slate-700/60',
+        default => 'bg-surface-hover text-ink-muted border-line-strong',
     };
 
     $dotColor = match($variant) {
@@ -21,7 +21,7 @@
         'red' => 'bg-red-500',
         'blue' => 'bg-blue-400',
         'purple' => 'bg-purple-400',
-        default => 'bg-slate-400',
+        default => 'bg-ink-subtle',
     };
 
     $sizeClasses = match($size) {

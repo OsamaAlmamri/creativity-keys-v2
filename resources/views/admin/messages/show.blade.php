@@ -43,14 +43,14 @@
 
         <x-admin.card>
             <!-- Sender -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-line">
                 <div class="flex items-center gap-4">
-                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-300 text-white flex items-center justify-center font-black text-xl" aria-hidden="true">
+                    <div class="badge-white-text w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-300 text-white flex items-center justify-center font-black text-xl" aria-hidden="true">
                         {{ mb_substr($message->name, 0, 1) }}
                     </div>
                     <div>
-                        <h2 class="text-xl font-black text-white">{{ $message->name }}</h2>
-                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 mt-1">
+                        <h2 class="text-xl font-black text-ink">{{ $message->name }}</h2>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted mt-1">
                             <span>الحي: {{ $message->city_district ?? 'غير محدد' }}</span>
                             <span aria-hidden="true">•</span>
                             <span>الخدمة: {{ $message->service_needed ?? 'طلب عام' }}</span>
@@ -71,9 +71,9 @@
 
             <!-- Message -->
             <div class="space-y-2">
-                <h3 class="text-xs font-bold text-slate-400">نص وتفاصيل المشكلة / الطلب:</h3>
-                <div class="p-6 rounded-2xl bg-slate-950 border border-slate-800 text-slate-200 text-sm leading-relaxed whitespace-pre-line">{{ $message->message }}</div>
-                <p class="text-xs text-slate-400">
+                <h3 class="text-xs font-bold text-ink-muted">نص وتفاصيل المشكلة / الطلب:</h3>
+                <div class="p-6 rounded-2xl bg-surface-raised border border-line text-ink text-sm leading-relaxed whitespace-pre-line">{{ $message->message }}</div>
+                <p class="text-xs text-ink-muted">
                     أُرسلت في:
                     <time datetime="{{ $message->created_at->toIso8601String() }}">{{ $message->created_at->format('Y-m-d h:i A') }}</time>
                     ({{ $message->created_at->diffForHumans() }})
@@ -81,7 +81,7 @@
             </div>
 
             <!-- Internal notes -->
-            <form action="{{ route('admin.messages.notes', $message) }}" method="POST" class="pt-6 border-t border-slate-800 space-y-3" data-unsaved-warning>
+            <form action="{{ route('admin.messages.notes', $message) }}" method="POST" class="pt-6 border-t border-line space-y-3" data-unsaved-warning>
                 @csrf
                 <x-admin.form.textarea name="notes" label="ملاحظات داخلية لفريق العمل (لا تظهر للعميل)" rows="3"
                     :value="$message->notes" :counter="1000"

@@ -15,16 +15,16 @@
 
                 @php($passwordError = $errors->first('password'))
                 <div class="space-y-1.5" x-data="{ visible: false }">
-                    <label for="field-password" class="block text-xs font-bold text-slate-300">
+                    <label for="field-password" class="block text-xs font-bold text-ink/85">
                         كلمة المرور <span class="text-red-400" aria-hidden="true">*</span>
                     </label>
                     <div class="relative">
                         <input :type="visible ? 'text' : 'password'" type="password" id="field-password" name="password" required
                             autocomplete="current-password" dir="ltr" placeholder="••••••••"
                             @if($passwordError) aria-invalid="true" aria-describedby="field-password-error" @endif
-                            class="w-full bg-slate-950 border {{ $passwordError ? 'border-red-500/60' : 'border-slate-800' }} rounded-xl ps-4 pe-12 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-sm">
+                            class="w-full bg-surface-raised border {{ $passwordError ? 'border-red-500/60' : 'border-line' }} rounded-xl ps-4 pe-12 py-3 text-ink placeholder:text-ink-subtle focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-sm">
                         <button type="button" x-on:click="visible = ! visible"
-                            class="absolute inset-y-0 end-0 px-3 flex items-center text-slate-400 hover:text-white"
+                            class="absolute inset-y-0 end-0 px-3 flex items-center text-ink-muted hover:text-ink"
                             :aria-label="visible ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'" aria-label="إظهار كلمة المرور"
                             :aria-pressed="visible.toString()" aria-controls="field-password">
                             <x-admin.icon name="eye" />
@@ -36,9 +36,9 @@
                 </div>
 
                 <div class="flex items-center justify-between text-xs pt-1">
-                    <label class="flex items-center gap-2 text-slate-400 cursor-pointer">
+                    <label class="flex items-center gap-2 text-ink-muted cursor-pointer">
                         <input type="checkbox" name="remember" value="1" @checked(old('remember'))
-                            class="rounded border-slate-800 bg-slate-950 text-amber-500 focus:ring-amber-400">
+                            class="rounded border-line bg-surface-raised text-amber-500 focus:ring-amber-400">
                         <span>تذكرني على هذا الجهاز</span>
                     </label>
                 </div>
@@ -46,7 +46,7 @@
                 <x-admin.button class="w-full py-3.5 text-sm" loading-text="جاري تسجيل الدخول...">تسجيل الدخول</x-admin.button>
 
                 <p class="text-center text-xs">
-                    <a href="{{ route('admin.password.request') }}" class="text-slate-400 hover:text-amber-400 font-bold">نسيت كلمة المرور؟</a>
+                    <a href="{{ route('admin.password.request') }}" class="text-ink-muted hover:text-amber-400 font-bold">نسيت كلمة المرور؟</a>
                 </p>
             </form>
 @endsection

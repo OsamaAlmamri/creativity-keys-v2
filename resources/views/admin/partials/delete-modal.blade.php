@@ -16,7 +16,7 @@
         <div x-show="open" x-trap.noscroll.inert="open"
             x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
             x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95"
-            class="relative w-full max-w-md rounded-3xl bg-slate-900 border border-slate-800 p-6 sm:p-7 shadow-2xl text-center">
+            class="relative w-full max-w-md rounded-3xl bg-surface border border-line p-6 sm:p-7 shadow-2xl text-center">
 
             <div class="mx-auto w-16 h-16 rounded-2xl border flex items-center justify-center mb-4"
                 :class="variant === 'warning' ? 'bg-amber-500/10 border-amber-500/20 text-amber-400' : 'bg-red-500/10 border-red-500/20 text-red-500'">
@@ -24,14 +24,14 @@
                 <template x-if="variant !== 'warning'"><x-admin.icon name="trash" class="w-8 h-8" /></template>
             </div>
 
-            <h3 id="confirm-dialog-title" class="text-base sm:text-lg font-black text-white mb-2" x-text="title">تأكيد الحذف النهائي</h3>
+            <h3 id="confirm-dialog-title" class="text-base sm:text-lg font-black text-ink mb-2" x-text="title">تأكيد الحذف النهائي</h3>
 
             <div x-show="itemName" class="mb-3">
-                <span class="inline-flex items-center px-3 py-1 rounded-xl bg-slate-800/90 border border-slate-700/60 text-xs font-bold text-amber-400 max-w-full truncate"
+                <span class="inline-flex items-center px-3 py-1 rounded-xl bg-surface-hover border border-line-strong text-xs font-bold text-amber-400 max-w-full truncate"
                     x-text="itemName"></span>
             </div>
 
-            <p id="confirm-dialog-message" class="text-xs text-slate-400 leading-relaxed mb-6 px-2" x-text="message"></p>
+            <p id="confirm-dialog-message" class="text-xs text-ink-muted leading-relaxed mb-6 px-2" x-text="message"></p>
 
             <div class="flex items-center gap-3">
                 <button type="button" x-on:click="confirm()" :disabled="busy" :aria-busy="busy"
@@ -46,7 +46,7 @@
 
                 {{-- Cancel gets initial focus so Enter never triggers a destructive action by accident. --}}
                 <button type="button" x-on:click="cancel()" :disabled="busy" autofocus
-                    class="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold text-xs transition-colors border border-slate-700/80">
+                    class="flex-1 py-3 px-4 rounded-xl bg-surface-hover text-ink/85 hover:text-ink font-bold text-xs transition-colors border border-line-strong">
                     إلغاء
                 </button>
             </div>

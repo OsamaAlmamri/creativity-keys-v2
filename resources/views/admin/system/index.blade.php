@@ -11,7 +11,7 @@
 
         @if(session('command_output'))
             <x-admin.card title="مخرجات آخر أمر">
-                <pre dir="ltr" class="text-left text-xs font-mono text-emerald-300 bg-slate-950 border border-slate-800 rounded-xl p-4 overflow-x-auto whitespace-pre-wrap">{{ session('command_output') }}</pre>
+                <pre dir="ltr" class="text-left text-xs font-mono text-emerald-300 bg-surface-raised border border-line rounded-xl p-4 overflow-x-auto whitespace-pre-wrap">{{ session('command_output') }}</pre>
             </x-admin.card>
         @endif
 

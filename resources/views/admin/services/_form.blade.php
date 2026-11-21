@@ -71,8 +71,8 @@
 
     $siteName = \App\Models\Setting::get('site_name', 'مفتاح الإبداع');
     $siteHost = parse_url(url('/'), PHP_URL_HOST) ?: 'creativity-keys.com';
-    $rowInput = 'w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-xs focus:border-amber-400 focus:ring-1 focus:ring-amber-400 focus:outline-none';
-    $rowLabel = 'block text-xs text-slate-400 mb-1';
+    $rowInput = 'w-full bg-surface border border-line rounded-xl px-3.5 py-2 text-ink text-xs focus:border-amber-400 focus:ring-1 focus:ring-amber-400 focus:outline-none';
+    $rowLabel = 'block text-xs text-ink-muted mb-1';
 @endphp
 
 <div x-data="tabbedForm(@js($initialTab), {
@@ -89,16 +89,16 @@
     <!-- Navigation Tabs -->
     <div role="tablist" aria-label="أقسام نموذج الخدمة"
         x-on:keydown.arrow-right.prevent="moveTab(-1, $el)" x-on:keydown.arrow-left.prevent="moveTab(1, $el)"
-        class="flex items-center gap-2 border-b border-slate-800 pb-4 overflow-x-auto admin-scrollbar">
+        class="flex items-center gap-2 border-b border-line pb-4 overflow-x-auto admin-scrollbar">
         @foreach($tabs as $tabKey => $tabLabel)
             <button type="button" role="tab" id="service-tab-btn-{{ $tabKey }}" aria-controls="service-tab-{{ $tabKey }}"
                 :aria-selected="(tab === @js($tabKey)).toString()" :tabindex="tab === @js($tabKey) ? 0 : -1"
                 x-on:click="select(@js($tabKey))"
                 class="relative shrink-0 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-colors border"
-                :class="tab === @js($tabKey) ? 'bg-amber-500 text-white shadow-md border-amber-500' : 'bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border-slate-800'">
+                :class="tab === @js($tabKey) ? 'bg-amber-500 text-white shadow-md border-amber-500' : 'bg-surface hover:bg-surface-hover text-ink-muted hover:text-ink border-line'">
                 {{ $tabLabel }}
                 @if($tabHasErrors[$tabKey])
-                    <span class="absolute -top-1 -end-1 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-slate-900" aria-hidden="true"></span>
+                    <span class="absolute -top-1 -end-1 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-surface" aria-hidden="true"></span>
                     <span class="sr-only">(يحتوي على أخطاء)</span>
                 @endif
             </button>
@@ -141,7 +141,7 @@
         <x-admin.form.textarea name="features" label="النقاط السريعة للكرت (ضع كل ميزة في سطر جديد)" rows="4"
             :value="$featuresText" :placeholder="$featuresPlaceholder" />
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-800">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-line">
             <x-modern-switch name="is_emergency" :checked="(bool) old('is_emergency', $service->is_emergency ?? false)"
                 label="خدمة طوارئ 24 ساعة" subtitle="تمييزها ببطاقة حمراء وبادج طوارئ 24/7" color="red"
                 activeBadge="طوارئ" />
@@ -166,7 +166,7 @@
             rows="6" :value="$service->overview_content"
             placeholder="اكتب شرحاً وافياً ومقنعاً عن كيفية تنفيذ الخدمة، التجهيزات المستخدمة، والمميزات التنافسية..." />
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 border-t border-slate-800">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 border-t border-line">
             <x-admin.form.input name="features_title" label="عنوان قسم الخيارات والأنواع" :value="$service->features_title"
                 placeholder="مثال: أنواع المفاتيح التي نبرمجها" />
             <x-admin.form.input name="process_title" label="عنوان قسم خطوات التنفيذ" :value="$service->process_title"
@@ -186,27 +186,27 @@
 
         <!-- Sub-Features Repeater -->
         <div x-data="repeater(@js($featureRows), @js($featureShape))" class="space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
                 <div>
-                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <h3 class="text-sm font-bold text-ink flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-amber-400" aria-hidden="true"></span>
                         بطاقات المزايا والأنواع (Sub-Features)
                     </h3>
-                    <p class="text-xs text-slate-400">تظهر في شبكة كروت مثل "أنواع المفاتيح"، "أسباب تعطل الريموت"، أو "لماذا تختارنا". اسحب البطاقات لإعادة ترتيبها.</p>
+                    <p class="text-xs text-ink-muted">تظهر في شبكة كروت مثل "أنواع المفاتيح"، "أسباب تعطل الريموت"، أو "لماذا تختارنا". اسحب البطاقات لإعادة ترتيبها.</p>
                 </div>
                 <x-admin.button type="button" size="sm" icon="plus" x-on:click="add()">إضافة بطاقة ميزة</x-admin.button>
             </div>
 
-            <p x-show="rows.length === 0" class="text-center py-6 text-slate-400 text-xs border border-dashed border-slate-800 rounded-2xl">
+            <p x-show="rows.length === 0" class="text-center py-6 text-ink-muted text-xs border border-dashed border-line rounded-2xl">
                 لا توجد بطاقات فرعية مضافة حتى الآن. اضغط "إضافة بطاقة ميزة" لإضافة كروت تفاعلية لصفحة الخدمة.
             </p>
 
             <div x-ref="list" x-sort="sortTo($item, $position)" class="space-y-3">
                 <template x-for="(row, index) in rows" :key="row._key">
-                    <div data-repeater-row x-sort:item="row._key" class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
+                    <div data-repeater-row x-sort:item="row._key" class="p-4 rounded-2xl bg-surface-raised border border-line space-y-3">
                         <div class="flex items-center justify-between gap-3">
                             <div class="flex items-center gap-2">
-                                <button type="button" x-sort:handle class="p-1 cursor-grab text-slate-400 hover:text-white" aria-label="اسحب لإعادة ترتيب البطاقة">
+                                <button type="button" x-sort:handle class="p-1 cursor-grab text-ink-muted hover:text-ink" aria-label="اسحب لإعادة ترتيب البطاقة">
                                     <x-admin.icon name="grip" />
                                 </button>
                                 <span class="text-xs font-bold text-amber-400" x-text="`بطاقة #${index + 1}`"></span>
@@ -248,28 +248,28 @@
         </div>
 
         <!-- Work Process Steps Repeater -->
-        <div x-data="repeater(@js($stepRows), @js($stepShape))" class="space-y-4 pt-6 border-t border-slate-800">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+        <div x-data="repeater(@js($stepRows), @js($stepShape))" class="space-y-4 pt-6 border-t border-line">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
                 <div>
-                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <h3 class="text-sm font-bold text-ink flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
                         خطوات تنفيذ الخدمة (Work Process Steps)
                     </h3>
-                    <p class="text-xs text-slate-400">تظهر للعميل لتبسيط الخطوات وطمأنته حول سرعة واحترافية الإنجاز.</p>
+                    <p class="text-xs text-ink-muted">تظهر للعميل لتبسيط الخطوات وطمأنته حول سرعة واحترافية الإنجاز.</p>
                 </div>
                 <x-admin.button type="button" size="sm" variant="success" icon="plus" x-on:click="add()">إضافة خطوة عمل</x-admin.button>
             </div>
 
-            <p x-show="rows.length === 0" class="text-center py-6 text-slate-400 text-xs border border-dashed border-slate-800 rounded-2xl">
+            <p x-show="rows.length === 0" class="text-center py-6 text-ink-muted text-xs border border-dashed border-line rounded-2xl">
                 لا توجد خطوات عمل مضافة. اضغط "إضافة خطوة عمل" لترتيب مراحل تقديم الخدمة.
             </p>
 
             <div x-ref="list" x-sort="sortTo($item, $position)" class="space-y-3">
                 <template x-for="(row, index) in rows" :key="row._key">
-                    <div data-repeater-row x-sort:item="row._key" class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                    <div data-repeater-row x-sort:item="row._key" class="p-4 rounded-2xl bg-surface-raised border border-line space-y-2">
                         <div class="flex items-center justify-between gap-3">
                             <div class="flex items-center gap-2">
-                                <button type="button" x-sort:handle class="p-1 cursor-grab text-slate-400 hover:text-white" aria-label="اسحب لإعادة ترتيب الخطوة">
+                                <button type="button" x-sort:handle class="p-1 cursor-grab text-ink-muted hover:text-ink" aria-label="اسحب لإعادة ترتيب الخطوة">
                                     <x-admin.icon name="grip" />
                                 </button>
                                 <span class="text-xs font-bold text-emerald-400" x-text="`الخطوة ${index + 1}`"></span>
@@ -302,26 +302,26 @@
 
         <!-- Pricing Tiers Repeater -->
         <div x-data="repeater(@js($pricingRows), @js($pricingShape))" class="space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
                 <div>
-                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <h3 class="text-sm font-bold text-ink flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-amber-400" aria-hidden="true"></span>
                         صفوف جدول الأسعار والعروض (Pricing Tiers)
                     </h3>
-                    <p class="text-xs text-slate-400">تظهر في جدول الأسعار الشفاف في صفحة الخدمة.</p>
+                    <p class="text-xs text-ink-muted">تظهر في جدول الأسعار الشفاف في صفحة الخدمة.</p>
                 </div>
                 <x-admin.button type="button" size="sm" icon="plus" x-on:click="add()">إضافة صف سعر</x-admin.button>
             </div>
 
-            <p x-show="rows.length === 0" class="text-center py-6 text-slate-400 text-xs border border-dashed border-slate-800 rounded-2xl">
+            <p x-show="rows.length === 0" class="text-center py-6 text-ink-muted text-xs border border-dashed border-line rounded-2xl">
                 لا توجد صفوف أسعار مضافة. اضغط "إضافة صف سعر" لعرض جدول شفاف بالأسعار التقديرية.
             </p>
 
             <div x-ref="list" x-sort="sortTo($item, $position)" class="space-y-3">
                 <template x-for="(row, index) in rows" :key="row._key">
                     <div data-repeater-row x-sort:item="row._key"
-                        class="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-end gap-3">
-                        <button type="button" x-sort:handle class="p-1 cursor-grab text-slate-400 hover:text-white self-start sm:self-center" aria-label="اسحب لإعادة ترتيب الصف">
+                        class="p-4 rounded-2xl bg-surface-raised border border-line flex flex-col sm:flex-row sm:items-end gap-3">
+                        <button type="button" x-sort:handle class="p-1 cursor-grab text-ink-muted hover:text-ink self-start sm:self-center" aria-label="اسحب لإعادة ترتيب الصف">
                             <x-admin.icon name="grip" />
                         </button>
                         <label class="block flex-1 w-full">
@@ -346,28 +346,28 @@
         </div>
 
         <!-- FAQs Repeater -->
-        <div x-data="repeater(@js($faqRows), @js($faqShape))" class="space-y-4 pt-6 border-t border-slate-800">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+        <div x-data="repeater(@js($faqRows), @js($faqShape))" class="space-y-4 pt-6 border-t border-line">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
                 <div>
-                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <h3 class="text-sm font-bold text-ink flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-cyan-400" aria-hidden="true"></span>
                         الأسئلة الشائعة الخاصة بالخدمة (FAQ Items)
                     </h3>
-                    <p class="text-xs text-slate-400">تظهر في أكورديون تفاعلي وتولد كود Schema.org FAQPage لمحركات البحث تلقائياً.</p>
+                    <p class="text-xs text-ink-muted">تظهر في أكورديون تفاعلي وتولد كود Schema.org FAQPage لمحركات البحث تلقائياً.</p>
                 </div>
                 <x-admin.button type="button" size="sm" variant="secondary" icon="plus" x-on:click="add()">إضافة سؤال شائع</x-admin.button>
             </div>
 
-            <p x-show="rows.length === 0" class="text-center py-6 text-slate-400 text-xs border border-dashed border-slate-800 rounded-2xl">
+            <p x-show="rows.length === 0" class="text-center py-6 text-ink-muted text-xs border border-dashed border-line rounded-2xl">
                 لا توجد أسئلة شائعة مضافة. اضغط "إضافة سؤال شائع" لرفع تصنيف الصفحة في جوجل ومساعدة العملاء.
             </p>
 
             <div x-ref="list" x-sort="sortTo($item, $position)" class="space-y-3">
                 <template x-for="(row, index) in rows" :key="row._key">
-                    <div data-repeater-row x-sort:item="row._key" class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                    <div data-repeater-row x-sort:item="row._key" class="p-4 rounded-2xl bg-surface-raised border border-line space-y-2">
                         <div class="flex items-center justify-between gap-3">
                             <div class="flex items-center gap-2">
-                                <button type="button" x-sort:handle class="p-1 cursor-grab text-slate-400 hover:text-white" aria-label="اسحب لإعادة ترتيب السؤال">
+                                <button type="button" x-sort:handle class="p-1 cursor-grab text-ink-muted hover:text-ink" aria-label="اسحب لإعادة ترتيب السؤال">
                                     <x-admin.icon name="grip" />
                                 </button>
                                 <span class="text-xs font-bold text-cyan-400" x-text="`سؤال #${index + 1}`"></span>
@@ -410,13 +410,13 @@
             placeholder="مثال: برمجة مفاتيح سيارات جدة, بصمة سيارة, مفتاح ذكي" />
 
         <!-- Google SERP Live Preview -->
-        <div class="p-6 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
-            <div class="flex items-center gap-2 text-xs font-bold text-slate-400">
+        <div class="p-6 rounded-2xl bg-surface-raised border border-line space-y-3">
+            <div class="flex items-center gap-2 text-xs font-bold text-ink-muted">
                 <x-admin.icon name="eye" class="w-4 h-4 text-emerald-400" />
                 <span>معاينة حية لشكل ظهور الصفحة في نتائج بحث Google:</span>
             </div>
 
-            <div class="p-4 rounded-xl bg-[#202124] font-sans text-sm space-y-1 shadow-inner border border-slate-800" dir="ltr">
+            <div class="p-4 rounded-xl bg-[#202124] font-sans text-sm space-y-1 shadow-inner border border-line" dir="ltr">
                 <div class="text-xs text-[#dadce0] truncate">
                     https://{{ $siteHost }} › services › <span x-text="slug.trim() || @js($service->slug ?: 'service-slug')"></span>
                 </div>
@@ -429,8 +429,8 @@
     </section>
 
     <!-- ==================== SUBMISSION ACTIONS ==================== -->
-    <div class="pt-6 border-t border-slate-800 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-4">
-        <p class="text-xs text-slate-400">تأكد من مراجعة التبويبات قبل الحفظ النهائي</p>
+    <div class="pt-6 border-t border-line flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-4">
+        <p class="text-xs text-ink-muted">تأكد من مراجعة التبويبات قبل الحفظ النهائي</p>
 
         <div class="flex items-center gap-3">
             <x-admin.button variant="secondary" :href="route('admin.services.index')">إلغاء</x-admin.button>

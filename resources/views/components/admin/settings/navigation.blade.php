@@ -23,7 +23,7 @@
                 :aria-current="tab === @js($key) ? 'page' : null"
                 @if($activeTab === $key) aria-current="page" @endif
                 class="shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors"
-                :class="tab === @js($key) ? 'bg-amber-500 text-white shadow-md shadow-amber-500/20' : 'text-ink-muted hover:text-white hover:bg-surface-hover'">
+                :class="tab === @js($key) ? 'bg-amber-500 text-white shadow-md shadow-amber-500/20' : 'text-ink-muted hover:text-ink hover:bg-surface-hover'">
                 <x-admin.icon :name="$icon" />
                 <span>{{ $label }}</span>
             </a>
