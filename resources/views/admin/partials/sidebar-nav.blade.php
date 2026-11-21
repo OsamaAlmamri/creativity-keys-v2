@@ -1,6 +1,6 @@
 <!-- Group 1: Overview -->
 <div class="space-y-1">
-    <div class="sidebar-section-title px-3 pb-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
+    <div class="sidebar-section-title px-3 pb-1.5 text-[11px] font-black tracking-wide text-slate-400">
         نظرة عامة ومتابعة
     </div>
     <div class="sidebar-section-divider hidden my-2 mx-auto w-6 h-px bg-slate-800"></div>
@@ -22,7 +22,7 @@
 
 <!-- Group 2: Content & Services -->
 <div class="space-y-1 pt-2 border-t border-slate-800/80">
-    <div class="sidebar-section-title px-3 pb-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
+    <div class="sidebar-section-title px-3 pb-1.5 text-[11px] font-black tracking-wide text-slate-400">
         إدارة المحتوى والخدمات
     </div>
     <div class="sidebar-section-divider hidden my-2 mx-auto w-6 h-px bg-slate-800"></div>
@@ -65,7 +65,7 @@
 
 <!-- Group 3: Settings & Management -->
 <div class="space-y-1 pt-2 border-t border-slate-800/80">
-    <div class="sidebar-section-title px-3 pb-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
+    <div class="sidebar-section-title px-3 pb-1.5 text-[11px] font-black tracking-wide text-slate-400">
         الإعدادات والتخصيص
     </div>
     <div class="sidebar-section-divider hidden my-2 mx-auto w-6 h-px bg-slate-800"></div>

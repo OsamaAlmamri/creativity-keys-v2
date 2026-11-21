@@ -236,7 +236,7 @@
                     @endif
                 </a>
 
-                <button type="button" onclick="window.toggleSiteTheme()"
+                <button type="button" x-on:click="window.toggleSiteTheme()"
                     class="p-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 hover:text-white transition-colors cursor-pointer border border-slate-700/60"
                     title="تبديل المظهر النهاري / الليلي" aria-label="تبديل المظهر النهاري / الليلي">
                     <x-admin.icon name="sun" class="w-4 h-4 theme-icon-sun text-amber-400" />

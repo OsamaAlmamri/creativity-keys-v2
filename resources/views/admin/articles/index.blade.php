@@ -29,7 +29,7 @@
                         <input type="hidden" name="status" value="{{ $status }}">
                     @endif
                     <label for="article-category-filter" class="text-xs font-bold text-slate-400">التصنيف:</label>
-                    <select id="article-category-filter" name="category" onchange="this.form.requestSubmit()"
+                    <select id="article-category-filter" name="category" x-on:change="$el.form.requestSubmit()"
                         class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white text-xs focus:border-amber-400 focus:outline-none">
                         <option value="">كل التصنيفات</option>
                         @foreach($categories->filter() as $category)
