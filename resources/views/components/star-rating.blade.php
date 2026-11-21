@@ -17,7 +17,7 @@
             <svg class="{{ $size }} shrink-0 fill-current" viewBox="0 0 20 20"><path d="{{ $star }}" /></svg>
         @endfor
     </span>
-    <span class="absolute inset-y-0 start-0 flex gap-0.5 overflow-hidden text-amber-400" style="width: {{ $value * 20 }}%" aria-hidden="true">
+    <span class="absolute inset-y-0 start-0 flex gap-0.5 overflow-hidden text-accent" style="width: {{ $value * 20 }}%" aria-hidden="true">
         @for($i = 0; $i < 5; $i++)
             <svg class="{{ $size }} shrink-0 fill-current" viewBox="0 0 20 20"><path d="{{ $star }}" /></svg>
         @endfor

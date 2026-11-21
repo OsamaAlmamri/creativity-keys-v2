@@ -114,7 +114,7 @@ class ThemeManagementTest extends TestCase
         $response->assertSee('#10b981', false); // Emerald 500
         $response->assertSee('--brand-300: #6ee7b7', false); // Emerald 300
         $response->assertSee('--brand-700: #047857', false); // Emerald 700
-        $response->assertSee('hero-radial-glow', false);
+        $response->assertSee('--brand-on: #020617', false); // dark text reads better on emerald 500
         $response->assertSee('hover-brand-card', false);
     }
 
@@ -165,17 +165,23 @@ class ThemeManagementTest extends TestCase
         $this->assertEquals('Cairo', Setting::get('theme_font'));
     }
 
-    public function test_light_mode_provides_harmonized_colors_and_protects_white_text_on_buttons(): void
+    public function test_light_mode_comes_from_design_tokens_not_inline_overrides(): void
     {
         $response = $this->get(route('home'));
 
         $response->assertStatus(200);
-        // Confirms light mode styles exist in template
-        $response->assertSee('html.theme-light body', false);
-        $response->assertSee('html.theme-light .bg-emerald-600', false);
-        $response->assertSee('html.theme-light h1', false);
-        $response->assertSee('html.theme-light header:not(.admin-header) nav a', false);
-        $response->assertSee('html.theme-light aside', false);
+        // Default sage brand: white text is the readable choice on brand buttons.
+        $response->assertSee("<style>\n    :root {\n        --brand-font:", false);
+        $response->assertSee('--brand-on: #ffffff', false);
+        $response->assertSee('bg-surface', false);
+        $response->assertSee('text-ink', false);
+        // The old !important light-mode layer is gone.
+        $response->assertDontSee('html.theme-light h1', false);
+        $response->assertDontSee('html.theme-light .bg-slate-900', false);
+
+        $tokens = file_get_contents(resource_path('css/tokens.css'));
+        $this->assertStringContainsString('html.theme-light', $tokens);
+        $this->assertStringContainsString('--ui-accent', $tokens);
     }
 
     public function test_modern_switches_and_controls_render_in_theme_settings(): void
@@ -191,9 +197,9 @@ class ThemeManagementTest extends TestCase
         // Header segmented control
         $response->assertSee('header-style-segmented', false);
 
-        // Check CSS styling in theme-styles
-        $response->assertSee('.modern-switch-track', false);
-        $response->assertSee('html.theme-light .modern-switch-track', false);
-        $response->assertSee('html.theme-light .modern-switch-input:checked + .modern-switch-track', false);
+        // Switch styling lives in the admin stylesheet
+        $css = file_get_contents(resource_path('css/admin.css'));
+        $this->assertStringContainsString('.modern-switch-track', $css);
+        $this->assertStringContainsString('html.theme-light .modern-switch-input:checked + .modern-switch-track', $css);
     }
 }

@@ -18,14 +18,14 @@
 @endsection
 
 @section('content')
-<div class="relative overflow-hidden bg-slate-950 min-h-screen text-slate-800 dark:text-slate-200">
+<div class="relative overflow-hidden bg-surface-raised min-h-screen text-ink">
 
     <!-- Ambient Background Lighting Orbs with Dynamic Theme Accent -->
     <div class="orb orb-sage"></div>
     <div class="orb orb-terracotta"></div>
 
     <!-- Service Hero Header -->
-    <section class="relative pt-32 pb-16 lg:pt-36 lg:pb-20 border-b border-slate-200/80 dark:border-slate-800">
+    <section class="relative pt-32 pb-16 lg:pt-36 lg:pb-20 border-b border-line">
         <div class="max-w-7xl mx-auto px-5 sm:px-8">
 
             <x-breadcrumbs :items="[
@@ -37,16 +37,16 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <!-- Text Details -->
                 <div class="lg:col-span-8 space-y-4">
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-accent text-xs font-bold">
                         <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
                         <span>{{ $service->badge_text }}</span>
                     </div>
 
-                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-bold text-slate-900 dark:text-white leading-[1.2] tracking-tight">
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-bold text-ink leading-[1.2] tracking-tight">
                         {{ $service->title }}
                     </h1>
 
-                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
+                    <p class="text-base sm:text-lg text-ink/85 leading-relaxed max-w-3xl">
                         {{ $service->hero_subtitle ?? $service->short_description }}
                     </p>
 
@@ -63,8 +63,8 @@
                             alt="{{ $service->title }}"
                             class="w-full h-64 object-cover rounded-[1.6rem]"
                         >
-                        <div class="absolute bottom-4 right-4 left-4 p-3 rounded-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs">
-                            <span class="font-bold text-slate-900 dark:text-white">السرعة المعتمدة:</span>
+                        <div class="absolute bottom-4 right-4 left-4 p-3 rounded-xl bg-surface/90 backdrop-blur-md border border-line flex items-center justify-between text-xs">
+                            <span class="font-bold text-ink">السرعة المعتمدة:</span>
                             <span class="text-brand-primary font-bold">{{ $site->arrivalTime() }} بموقعك</span>
                         </div>
                     </div>
@@ -83,23 +83,23 @@
 
                 <!-- 1. Detailed Overview & Value Narrative -->
                 <article class="glass-panel rounded-[2.2rem] p-6 sm:p-9 shadow-sm space-y-6">
-                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-ink">
                         {{ $service->overview_title ?? 'تفاصيل ونظرة عامة على الخدمة' }}
                     </h2>
 
-                    <div class="text-slate-600 dark:text-slate-300 leading-8 text-base sm:text-lg space-y-4 whitespace-pre-line">
+                    <div class="text-ink/85 leading-8 text-base sm:text-lg space-y-4 whitespace-pre-line">
                         {{ $service->overview_content ?? $service->full_description }}
                     </div>
 
                     @if(!empty($service->features))
-                        <div class="pt-6 border-t border-slate-200/80 dark:border-slate-800">
-                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-4">
+                        <div class="pt-6 border-t border-line">
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-ink mb-4">
                                 أبرز مزايا الخدمة لدينا:
                             </h3>
-                            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-700 dark:text-slate-300">
+                            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-ink/85">
                                 @foreach($service->features as $item)
                                     <li class="flex items-center gap-2.5">
-                                        <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                        <svg class="w-5 h-5 text-accent shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                         <span>{{ $item }}</span>
                                     </li>
                                 @endforeach
@@ -112,7 +112,7 @@
                 @if($service->featuresList->isNotEmpty())
                     <div class="space-y-6">
                         <div class="flex items-center justify-between">
-                            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+                            <h2 class="text-2xl sm:text-3xl font-bold text-ink">
                                 {{ $service->features_title ?? 'أنواع وخيارات الخدمة' }}
                             </h2>
                         </div>
@@ -122,7 +122,7 @@
                                 <div class="glass-panel rounded-[2rem] p-6 flex flex-col justify-between transition-all duration-300 hover-brand-card">
                                     <div>
                                         <div class="flex items-center justify-between gap-3 mb-4">
-                                            <div class="w-12 h-12 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center">
+                                            <div class="w-12 h-12 rounded-full bg-amber-500/10 text-accent border border-amber-500/20 flex items-center justify-center">
                                                 @if($feat->icon === 'battery')
                                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
                                                 @elseif($feat->icon === 'cpu-chip')
@@ -139,17 +139,17 @@
                                             </div>
 
                                             @if($feat->badge)
-                                                <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs font-bold">
+                                                <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-amber-500/10 text-accent border border-amber-500/20 text-xs font-bold">
                                                     {{ $feat->badge }}
                                                 </span>
                                             @endif
                                         </div>
 
-                                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2 leading-snug">
+                                        <h3 class="text-lg font-bold text-ink mb-2 leading-snug">
                                             {{ $feat->title }}
                                         </h3>
 
-                                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                                        <p class="text-sm text-ink-muted leading-relaxed">
                                             {{ $feat->description }}
                                         </p>
                                     </div>
@@ -162,7 +162,7 @@
                 <!-- 3. Work Process / Execution Steps -->
                 @if(!empty($service->steps))
                     <div class="space-y-6">
-                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+                        <h2 class="text-2xl sm:text-3xl font-bold text-ink">
                             {{ $service->process_title ?? 'خطوات تنفيذ الخدمة' }}
                         </h2>
 
@@ -170,14 +170,14 @@
                             @foreach($service->steps as $step)
                                 <div class="glass-panel rounded-[2rem] p-6 relative">
                                     <div class="flex items-center gap-3 mb-3">
-                                        <span class="w-8 h-8 rounded-full bg-brand-primary text-slate-950 flex items-center justify-center font-black text-sm shrink-0 shadow-brand">
+                                        <span class="w-8 h-8 rounded-full bg-brand-primary text-on-brand flex items-center justify-center font-black text-sm shrink-0 shadow-brand">
                                             {{ $step['step'] ?? $loop->iteration }}
                                         </span>
-                                        <h3 class="text-base font-bold text-slate-900 dark:text-white">
+                                        <h3 class="text-base font-bold text-ink">
                                             {{ $step['title'] }}
                                         </h3>
                                     </div>
-                                    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed pr-11">
+                                    <p class="text-sm text-ink-muted leading-relaxed pr-11">
                                         {{ $step['desc'] ?? '' }}
                                     </p>
                                 </div>
@@ -190,7 +190,7 @@
                 @if($service->pricingTiers->isNotEmpty())
                     <div class="space-y-6">
                         <div class="flex items-center justify-between">
-                            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+                            <h2 class="text-2xl sm:text-3xl font-bold text-ink">
                                 {{ $service->pricing_title ?? 'الأسعار والعروض التقديرية' }}
                             </h2>
                         </div>
@@ -199,18 +199,18 @@
                             <div class="overflow-x-auto">
                                 <table class="w-full text-right border-collapse">
                                     <thead>
-                                        <tr class="border-b border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm font-bold text-slate-400 uppercase">
+                                        <tr class="border-b border-line text-xs sm:text-sm font-bold text-ink-muted uppercase">
                                             <th class="py-3 px-4">نوع الخدمة / السيارة</th>
                                             <th class="py-3 px-4 text-left">السعر التقديري</th>
                                         </tr>
                                     </thead>
-                                    <tbody class="divide-y divide-slate-200/60 dark:divide-slate-800/80 text-sm">
+                                    <tbody class="divide-y divide-line text-sm">
                                         @foreach($service->pricingTiers as $tier)
                                             <tr class="hover:bg-slate-500/5 transition-colors">
                                                 <td class="py-4 px-4">
-                                                    <span class="font-bold text-slate-900 dark:text-white block">{{ $tier->name }}</span>
+                                                    <span class="font-bold text-ink block">{{ $tier->name }}</span>
                                                     @if($tier->note)
-                                                        <span class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 block">{{ $tier->note }}</span>
+                                                        <span class="text-xs text-ink-muted mt-0.5 block">{{ $tier->note }}</span>
                                                     @endif
                                                 </td>
                                                 <td class="py-4 px-4 text-left font-mono font-bold text-brand-primary whitespace-nowrap">
@@ -223,7 +223,7 @@
                             </div>
 
                             @if($service->pricing_note)
-                                <p class="mt-6 text-xs text-slate-500 dark:text-slate-400 leading-relaxed pt-4 border-t border-slate-200/80 dark:border-slate-800">
+                                <p class="mt-6 text-xs text-ink-muted leading-relaxed pt-4 border-t border-line">
                                     {{ $service->pricing_note }}
                                 </p>
                             @endif
@@ -234,20 +234,20 @@
                 <!-- 5. Frequently Asked Questions (FAQ) with Accordion -->
                 @if($service->faqs->isNotEmpty())
                     <div class="space-y-6">
-                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+                        <h2 class="text-2xl sm:text-3xl font-bold text-ink">
                             الأسئلة الشائعة حول {{ $service->title }} (FAQ)
                         </h2>
 
                         <div class="space-y-4">
                             @foreach($service->faqs as $faq)
                                 <details class="group glass-panel rounded-[1.8rem] p-6 [&_summary::-webkit-details-marker]:hidden transition-all duration-300">
-                                    <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-base sm:text-lg text-slate-900 dark:text-white select-none">
+                                    <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-base sm:text-lg text-ink select-none">
                                         <span>{{ $faq->question }}</span>
-                                        <span class="w-8 h-8 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center shrink-0 group-open:rotate-180 transition-transform duration-300">
+                                        <span class="w-8 h-8 rounded-full bg-amber-500/10 text-accent border border-amber-500/20 flex items-center justify-center shrink-0 group-open:rotate-180 transition-transform duration-300">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                                         </span>
                                     </summary>
-                                    <p class="mt-4 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed pt-3 border-t border-slate-200/80 dark:border-slate-800">
+                                    <p class="mt-4 text-sm sm:text-base text-ink/85 leading-relaxed pt-3 border-t border-line">
                                         {{ $faq->answer }}
                                     </p>
                                 </details>
@@ -281,13 +281,13 @@
                     </div>
                 @else
                     <div class="glass-panel rounded-[2.2rem] p-7 space-y-4 shadow-sm">
-                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">طلب وحجز موعد للخدمة</h3>
-                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                        <h3 class="text-lg font-bold text-ink">طلب وحجز موعد للخدمة</h3>
+                        <p class="text-sm text-ink-muted leading-relaxed">
                             تفضل بزيارة معرضنا في {{ $cityName }} أو اطلب سيارة الخدمة المتنقلة لتصلك عند بيتك أو عملك.
                         </p>
                         <a
                             href="{{ $site->telUrl() }}"
-                            class="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-brand-primary hover:brightness-105 text-slate-950 font-bold text-sm shadow-brand transition-all duration-300"
+                            class="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-brand-primary hover:brightness-105 text-on-brand font-bold text-sm shadow-brand transition-all duration-300"
                         >
                             <span>اتصل الآن:</span>
                             <span dir="ltr">{{ $site->phone() }}</span>
@@ -297,31 +297,31 @@
 
                 <!-- Coverage Areas Widget Matching Competitor Design -->
                 <div class="glass-panel rounded-[2.2rem] p-6 space-y-4 shadow-sm">
-                    <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                        <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <h3 class="text-base font-bold text-ink flex items-center gap-2">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         <span>تغطية الخدمة في {{ $cityName }}</span>
                     </h3>
 
-                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                    <p class="text-xs text-ink-muted">
                         سياراتنا المتنقلة مجهزة لتغطية كافة الأحياء والمخططات:
                     </p>
 
-                    <div class="grid grid-cols-2 gap-2 text-xs text-slate-700 dark:text-slate-300">
-                        <div class="flex items-center gap-1.5"><span class="text-amber-400">›</span> حي الروضة</div>
-                        <div class="flex items-center gap-1.5"><span class="text-amber-400">›</span> حي السلامة</div>
-                        <div class="flex items-center gap-1.5"><span class="text-amber-400">›</span> حي الشاطئ</div>
-                        <div class="flex items-center gap-1.5"><span class="text-amber-400">›</span> أبحر الشمالية والجنوبية</div>
-                        <div class="flex items-center gap-1.5"><span class="text-amber-400">›</span> حي المروة</div>
-                        <div class="flex items-center gap-1.5"><span class="text-amber-400">›</span> حي الصفا</div>
-                        <div class="flex items-center gap-1.5"><span class="text-amber-400">›</span> حي النعيم</div>
-                        <div class="flex items-center gap-1.5"><span class="text-amber-400">›</span> حي الزهراء</div>
+                    <div class="grid grid-cols-2 gap-2 text-xs text-ink/85">
+                        <div class="flex items-center gap-1.5"><span class="text-accent">›</span> حي الروضة</div>
+                        <div class="flex items-center gap-1.5"><span class="text-accent">›</span> حي السلامة</div>
+                        <div class="flex items-center gap-1.5"><span class="text-accent">›</span> حي الشاطئ</div>
+                        <div class="flex items-center gap-1.5"><span class="text-accent">›</span> أبحر الشمالية والجنوبية</div>
+                        <div class="flex items-center gap-1.5"><span class="text-accent">›</span> حي المروة</div>
+                        <div class="flex items-center gap-1.5"><span class="text-accent">›</span> حي الصفا</div>
+                        <div class="flex items-center gap-1.5"><span class="text-accent">›</span> حي النعيم</div>
+                        <div class="flex items-center gap-1.5"><span class="text-accent">›</span> حي الزهراء</div>
                     </div>
                 </div>
 
                 @if($relatedServices->isNotEmpty())
                 <!-- Related Services Links -->
                 <div class="glass-panel rounded-[2.2rem] p-6 space-y-4 shadow-sm">
-                    <h3 class="text-base font-bold text-slate-900 dark:text-white">
+                    <h3 class="text-base font-bold text-ink">
                         خدمات أخرى قد تهمك
                     </h3>
 
@@ -332,10 +332,10 @@
                                     href="{{ route('services.show', $rel->slug) }}"
                                     class="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-500/10 transition-colors group"
                                 >
-                                    <span class="text-slate-700 dark:text-slate-300 group-hover:text-amber-400 font-medium truncate">
+                                    <span class="text-ink/85 group-hover:text-accent font-medium truncate">
                                         {{ $rel->title }}
                                     </span>
-                                    <svg class="w-4 h-4 text-slate-400 group-hover:text-amber-400 group-hover:-translate-x-1 transition-transform rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                    <svg class="w-4 h-4 text-ink-muted group-hover:text-accent group-hover:-translate-x-1 transition-transform rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                                 </a>
                             </li>
                         @endforeach

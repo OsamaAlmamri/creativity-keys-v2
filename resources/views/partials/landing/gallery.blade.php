@@ -1,4 +1,4 @@
-<section id="gallery" class="py-24 bg-slate-100/70 dark:bg-slate-950 px-5 sm:px-8 border-t border-slate-200 dark:border-slate-800/80 relative overflow-hidden transition-colors duration-300">
+<section id="gallery" class="py-24 bg-surface-raised px-5 sm:px-8 border-t border-line relative overflow-hidden transition-colors duration-300">
     <div class="mx-auto max-w-7xl">
 
         <x-section-header split kicker="معرض الصور والأعمال" icon="image" title="لمحة من داخل محلنا وأحدث أجهزتنا."
@@ -8,12 +8,12 @@
         @if($galleryCategories->isNotEmpty() && $galleryCategories->count() > 1)
             <div class="flex flex-wrap items-center gap-2 pt-8" id="gallery-filters" role="group" aria-label="تصنيفات المعرض">
                 <button type="button" data-filter="all" aria-pressed="true"
-                    class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer border shadow-xs bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 aria-pressed:bg-brand-primary aria-pressed:text-slate-950 aria-pressed:border-transparent aria-pressed:font-bold">
+                    class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer border shadow-xs bg-surface text-ink/85 border-line hover:bg-surface-hover aria-pressed:bg-brand-primary aria-pressed:text-on-brand aria-pressed:border-transparent aria-pressed:font-bold">
                     الكل ({{ $galleryItems->count() }})
                 </button>
                 @foreach($galleryCategories as $category)
                     <button type="button" data-filter="{{ $category }}" aria-pressed="false"
-                        class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer border shadow-xs bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 aria-pressed:bg-brand-primary aria-pressed:text-slate-950 aria-pressed:border-transparent aria-pressed:font-bold">
+                        class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer border shadow-xs bg-surface text-ink/85 border-line hover:bg-surface-hover aria-pressed:bg-brand-primary aria-pressed:text-on-brand aria-pressed:border-transparent aria-pressed:font-bold">
                         {{ $category }}
                     </button>
                 @endforeach
@@ -39,7 +39,7 @@
                     data-category="{{ $item->category }}">
                     
                     <!-- Clean, crystal-clear image container with subtle hover overlay -->
-                    <div class="relative overflow-hidden rounded-[1.4rem] aspect-[4/3] bg-slate-200 dark:bg-slate-800">
+                    <div class="relative overflow-hidden rounded-[1.4rem] aspect-[4/3] bg-surface-hover">
                         <picture>
                             @if($hasThumbWebp)
                                 <source srcset="{{ asset($thumbWebp) }}" type="image/webp">
@@ -51,7 +51,7 @@
 
                         <!-- Subtle hover veil with zoom icon (only visible on hover) -->
                         <div aria-hidden="true" class="absolute inset-0 bg-slate-950/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                            <div class="w-12 h-12 rounded-full bg-white/90 dark:bg-slate-900/90 text-slate-800 dark:text-white flex items-center justify-center shadow-lg transform scale-75 group-hover:scale-100 transition-transform duration-300">
+                            <div class="w-12 h-12 rounded-full bg-surface/90 text-ink flex items-center justify-center shadow-lg transform scale-75 group-hover:scale-100 transition-transform duration-300">
                                 <svg class="w-5 h-5 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
                                 </svg>
@@ -60,7 +60,7 @@
 
                         <!-- Pill Category Badge (Clean contrast) -->
                         <div class="absolute top-3 start-3">
-                            <span class="rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-3 py-1 text-xs font-bold text-slate-800 dark:text-amber-400 border border-slate-200/80 dark:border-slate-700/60 shadow-xs">
+                            <span class="rounded-full bg-surface/90 backdrop-blur-md px-3 py-1 text-xs font-bold text-accent border border-line-strong shadow-xs">
                                 {{ $item->category }}
                             </span>
                         </div>
@@ -68,11 +68,11 @@
 
                     <!-- Clean Typography Card Footer (High contrast in Light & Dark modes) -->
                     <figcaption class="px-3 pt-3 pb-1 flex flex-col gap-1">
-                        <h3 class="text-slate-900 dark:text-white font-bold text-sm sm:text-base leading-snug group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                        <h3 class="text-ink font-bold text-sm sm:text-base leading-snug group-hover:text-accent transition-colors">
                             {{ $item->title }}
                         </h3>
                         @if($item->description)
-                            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">
+                            <p class="text-xs text-ink-muted line-clamp-1">
                                 {{ $item->description }}
                             </p>
                         @endif
@@ -83,7 +83,7 @@
                         aria-label="عرض الصورة: {{ $item->title }}"></button>
                 </figure>
             @empty
-                <div class="col-span-full text-center py-16 text-slate-500">
+                <div class="col-span-full text-center py-16 text-ink-subtle">
                     جاري تحديث معرض الصور والأعمال...
                 </div>
             @endforelse

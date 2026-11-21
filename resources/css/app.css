@@ -27,6 +27,7 @@
     --color-ink-muted: var(--ui-ink-muted, #94a3b8);
     --color-ink-subtle: var(--ui-ink-subtle, #64748b);
     --color-accent: var(--ui-accent, #fbbf24);
+    --color-on-brand: var(--brand-on, #020617);
     /* Intermediate slate shades used across admin/public views (not in Tailwind's default palette) */
     --color-slate-750: #283548;
     --color-slate-850: #172033;
@@ -179,6 +180,16 @@ html {
         radial-gradient(circle at 8% 16%, rgba(var(--brand-rgb, 245, 158, 11), 0.12), transparent 24rem),
         linear-gradient(180deg, #020617, #0f172a);
 }
+
+/* Light mode: the pale 300/400 shades used for coloured text on dark surfaces are unreadable on white.
+   (Text over photos and the gallery lightbox stays as designed.) */
+html.theme-light :is(.text-amber-300, .text-amber-400, .hover\:text-amber-400:hover, .group:hover .group-hover\:text-amber-400):not(.gallery-lightbox *) {
+    color: var(--brand-700);
+}
+html.theme-light .text-emerald-400:not(.gallery-lightbox *) { color: #047857; }
+html.theme-light .text-blue-400 { color: #1d4ed8; }
+html.theme-light .text-red-400 { color: #b91c1c; }
+html.theme-light .text-purple-400 { color: #7e22ce; }
 
 /* Back-to-top button: shown by resources/js/public/back-to-top.js */
 #backToTop.is-visible {

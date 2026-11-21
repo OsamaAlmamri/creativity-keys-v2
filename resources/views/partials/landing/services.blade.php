@@ -1,4 +1,4 @@
-<section id="services" class="py-24 bg-slate-950 relative border-t border-slate-800">
+<section id="services" class="py-24 bg-surface-raised relative border-t border-line">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <x-section-header split class="mb-16" kicker="خدماتنا المتميزة" icon="key" title="حلول أمان متكاملة لاحتياجاتك."
@@ -9,7 +9,7 @@
             @forelse($services as $service)
                 <x-service-card :service="$service" />
             @empty
-                <div class="col-span-3 text-center py-12 text-slate-500">
+                <div class="col-span-3 text-center py-12 text-ink-subtle">
                     جاري تحديث قائمة الخدمات...
                 </div>
             @endforelse

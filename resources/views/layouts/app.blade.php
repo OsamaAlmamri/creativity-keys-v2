@@ -17,12 +17,12 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-amber-500 selection:text-white">
+<body class="bg-surface-raised text-ink font-sans antialiased selection:bg-amber-500 selection:text-white">
 
     @if(\App\Models\Setting::get('show_emergency_ticker', '1') == '1')
         <!-- Top Emergency Notification Bar -->
         <div
-            class="relative bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-white py-1.5 px-4 text-xs font-bold shadow-xs border-b border-amber-600/20 z-50">
+            class="relative bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-on-brand py-1.5 px-4 text-xs font-bold shadow-xs border-b border-amber-600/20 z-50">
             <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
                 <div class="flex items-center gap-2 truncate">
                     <span class="inline-flex relative flex h-2 w-2 shrink-0">
@@ -42,10 +42,10 @@
                         </svg>
                         <span>متوسط سرعة الوصول: {{ $site->arrivalTime() }}</span>
                     </span>
-                    <span class="hidden md:inline text-slate-900/30">•</span>
+                    <span class="hidden md:inline opacity-40">•</span>
                     <a href="{{ $site->telUrl() }}"
-                        class="emergency-ticker-btn inline-flex items-center gap-1.5 bg-slate-950 text-white px-3 py-0.5 rounded-full font-black text-xs hover:bg-slate-900 transition-colors shadow-xs">
-                        <svg class="w-3 h-3 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="emergency-ticker-btn inline-flex items-center gap-1.5 bg-surface-raised text-ink px-3 py-0.5 rounded-full font-black text-xs hover:bg-surface transition-colors shadow-xs">
+                        <svg class="w-3 h-3 text-accent shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                 d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                         </svg>
@@ -65,7 +65,7 @@
 
     <!-- Main Navigation Bar -->
     <header
-        class="{{ $isSticky ? 'sticky top-0' : 'relative' }} z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-all duration-300 shadow-xs">
+        class="{{ $isSticky ? 'sticky top-0' : 'relative' }} z-40 bg-surface/95 backdrop-blur-md border-b border-line transition-all duration-300 shadow-xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20 gap-4">
                 <!-- Brand Logo & Site Identity -->
@@ -73,14 +73,14 @@
                     class="flex items-center gap-3 transition-opacity hover:opacity-85 shrink-0 group">
                     @if(!empty($settings['site_logo']))
                         <x-site-logo :src="$settings['site_logo']" :alt="$settings['site_name'] ?? 'مفتاح الإبداع'" :size="44"
-                            class="h-11 w-11 rounded-xl object-contain bg-slate-900 border border-slate-800 p-0.5 shadow-sm" />
+                            class="h-11 w-11 rounded-xl object-contain bg-surface border border-line p-0.5 shadow-sm" />
                     @endif
                     <div class="flex flex-col items-start">
                         <span
-                            class="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white block leading-tight">
+                            class="text-xl sm:text-2xl font-black tracking-tight text-ink block leading-tight">
                             {{ $settings['site_name'] ?? 'مفتاح الإبداع' }}
                         </span>
-                        <span class="mt-0.5 text-[11px] font-bold text-amber-600 dark:text-amber-400 block leading-none">
+                        <span class="mt-0.5 text-[11px] font-bold text-accent block leading-none">
                             - {{ $settings['site_tagline'] ?? 'لخدمات الأقفال والأمان' }} -
                         </span>
                     </div>
@@ -100,13 +100,13 @@
                 <!-- Header Actions -->
                 <div class="hidden lg:flex items-center gap-3 shrink-0">
                     <a href="{{ route('home') }}#contact"
-                        class="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm shadow-sm transition-all duration-300 hover:scale-[1.02]">
+                        class="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-amber-600 hover:bg-amber-500 text-on-brand font-bold text-sm shadow-sm transition-all duration-300 hover:scale-[1.02]">
                         اطلب الخدمة
                     </a>
 
                     @if($allowVisitorToggle)
                         <button type="button" onclick="window.toggleSiteTheme()"
-                            class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-300 transition-colors border border-slate-200 dark:border-slate-700/80 flex items-center justify-center cursor-pointer shadow-xs"
+                            class="w-10 h-10 rounded-full bg-surface-hover hover:bg-surface-hover text-ink/85 transition-colors border border-line-strong flex items-center justify-center cursor-pointer shadow-xs"
                             aria-label="تبديل المظهر">
                             <svg class="w-5 h-5 theme-icon-sun text-amber-500" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
@@ -134,8 +134,8 @@
                         </a>
 
                         <a href="{{ $site->telUrl() }}"
-                            class="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-white font-black text-xs xl:text-sm px-4 py-2.5 rounded-full shadow-md shadow-amber-500/25 hover:scale-105 active:scale-95 transition-all">
-                            <span class="w-2 h-2 rounded-full bg-slate-950 animate-ping"></span>
+                            class="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-on-brand font-black text-xs xl:text-sm px-4 py-2.5 rounded-full shadow-md shadow-amber-500/25 hover:scale-105 active:scale-95 transition-all">
+                            <span class="w-2 h-2 rounded-full bg-on-brand animate-ping motion-reduce:animate-none"></span>
                             <span>اتصال طوارئ 24/7</span>
                         </a>
                     @endif
@@ -145,7 +145,7 @@
                 <div class="flex lg:hidden items-center gap-2">
                     @if($allowVisitorToggle)
                         <button type="button" onclick="window.toggleSiteTheme()"
-                            class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-white"
+                            class="p-2.5 rounded-xl bg-surface-hover text-ink/85 hover:text-ink"
                             aria-label="تبديل المظهر">
                             <svg class="w-5 h-5 theme-icon-sun text-amber-500" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
@@ -161,7 +161,7 @@
                     @endif
                     @if($showHeaderContactButtons)
                         <a href="{{ $site->telUrl() }}"
-                            class="p-2.5 rounded-xl bg-amber-500 text-white font-black">
+                            class="p-2.5 rounded-xl bg-amber-500 text-on-brand font-black">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -169,7 +169,7 @@
                         </a>
                     @endif
                     <button type="button" id="mobile-menu-toggle"
-                        class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-white dark:hover:text-white"
+                        class="p-2.5 rounded-xl bg-surface-hover text-ink hover:text-ink"
                         aria-label="القائمة">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -182,7 +182,7 @@
 
         <!-- Mobile Menu Dropdown -->
         <div id="mobile-menu"
-            class="hidden lg:hidden border-t border-slate-800 bg-slate-900/98 px-4 pt-3 pb-6 space-y-2">
+            class="hidden lg:hidden border-t border-line bg-surface/98 px-4 pt-3 pb-6 space-y-2">
             <x-nav-link variant="mobile" :href="route('home') . '#hero'">الرئيسية</x-nav-link>
             <x-nav-link variant="mobile" :href="route('home') . '#about'">من نحن</x-nav-link>
             <x-nav-link variant="mobile" :href="route('home') . '#services'">خدماتنا</x-nav-link>
@@ -200,7 +200,7 @@
                         محادثة واتساب سريعة
                     </a>
                     <a href="{{ $site->telUrl() }}"
-                        class="w-full text-center py-3 bg-amber-500 text-white rounded-xl font-black flex items-center justify-center gap-2">
+                        class="w-full text-center py-3 bg-amber-500 text-on-brand rounded-xl font-black flex items-center justify-center gap-2">
                         اتصال طوارئ 24 ساعة
                     </a>
                 </div>
@@ -220,7 +220,7 @@
                 <div class="font-bold text-base">تم بنجاح!</div>
                 <div class="text-sm font-semibold text-slate-900">{{ session('success') }}</div>
             </div>
-            <button onclick="document.getElementById('flash-toast').remove()" class="text-white/60 hover:text-white p-1">
+            <button onclick="document.getElementById('flash-toast').remove()" class="text-white/70 hover:text-white p-1">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -233,7 +233,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-slate-950 border-t border-slate-800/80 pt-16 pb-12 text-slate-400 relative">
+    <footer class="bg-surface-raised border-t border-line pt-16 pb-12 text-ink-muted relative">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
                 <!-- Col 1: About & Info -->
@@ -241,13 +241,13 @@
                     <div class="flex items-center gap-3">
                         @if(!empty($settings['site_logo']))
                             <div
-                                class="h-11 w-11 flex items-center justify-center p-1.5 rounded-2xl bg-slate-900 border border-slate-800 shadow-md">
+                                class="h-11 w-11 flex items-center justify-center p-1.5 rounded-2xl bg-surface border border-line shadow-md">
                                 <x-site-logo :src="$settings['site_logo']" :alt="$settings['site_name'] ?? 'مفتاح الإبداع'" :size="32"
                                     class="h-8 w-8 object-contain" loading="lazy" />
                             </div>
                         @else
                             <div
-                                class="w-11 h-11 rounded-2xl bg-amber-500 flex items-center justify-center text-white font-black shadow-lg shadow-amber-500/20">
+                                class="w-11 h-11 rounded-2xl bg-amber-500 flex items-center justify-center text-on-brand font-black shadow-lg shadow-amber-500/20">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
@@ -255,11 +255,11 @@
                             </div>
                         @endif
                         <div>
-                            <span class="text-xl font-black text-white block">{{ $settings['site_name'] ?? 'مفتاح الإبداع' }}</span>
+                            <span class="text-xl font-black text-ink block">{{ $settings['site_name'] ?? 'مفتاح الإبداع' }}</span>
                             <span class="text-xs text-brand-primary font-medium">لخدمات المفاتيح والأقفال والبرمجة</span>
                         </div>
                     </div>
-                    <p class="text-sm leading-relaxed text-slate-300">
+                    <p class="text-sm leading-relaxed text-ink/85">
                         مفتاح الإبداع — خيارك الأول والموثوق في {{ $site->city() }} لكافة خدمات قص وبرمجة مفاتيح وبصمات السيارات بأحدث أجهزة الكمبيوتر والليزر، وفتح أبواب السيارات والمنازل المغلقة للطوارئ بدون أي خدش أو كسر، مع ورش متنقلة مجهزة بأحدث التقنيات لتصلك أينما كنت على مدار 24 ساعة.
                     </p>
 
@@ -270,31 +270,31 @@
                                 'name' => 'منصة X (تويتر)',
                                 'url' => $settings['social_twitter'] ?? '',
                                 'icon' => '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
-                                'hover' => 'hover:bg-slate-900 hover:text-white hover:border-slate-700',
+                                'hover' => 'hover:bg-surface hover:text-ink hover:border-line-strong',
                             ],
                             'social_instagram' => [
                                 'name' => 'انستغرام',
                                 'url' => $settings['social_instagram'] ?? '',
                                 'icon' => '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.13-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>',
-                                'hover' => 'hover:bg-gradient-to-tr hover:from-amber-600 hover:to-pink-600 hover:text-white hover:border-pink-500/50',
+                                'hover' => 'hover:bg-gradient-to-tr hover:from-amber-600 hover:to-pink-600 hover:text-ink hover:border-pink-500/50',
                             ],
                             'social_tiktok' => [
                                 'name' => 'تيك توك',
                                 'url' => $settings['social_tiktok'] ?? '',
                                 'icon' => '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>',
-                                'hover' => 'hover:bg-slate-900 hover:text-white hover:border-slate-700',
+                                'hover' => 'hover:bg-surface hover:text-ink hover:border-line-strong',
                             ],
                             'social_telegram' => [
                                 'name' => 'تيليجرام',
                                 'url' => $settings['social_telegram'] ?? '',
                                 'icon' => '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>',
-                                'hover' => 'hover:bg-sky-500 hover:text-white hover:border-sky-400',
+                                'hover' => 'hover:bg-sky-500 hover:text-ink hover:border-sky-400',
                             ],
                             'social_snapchat' => [
                                 'name' => 'سناب شات',
                                 'url' => $settings['social_snapchat'] ?? '',
                                 'icon' => '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.001 0c-4.493 0-8.136 3.642-8.136 8.136 0 1.25.281 2.438.784 3.504-.202.483-.699.967-1.393 1.23-.396.15-.461.579-.126.828.66.49 1.483.744 2.378.744.135 0 .273-.006.411-.018.666 1.341 1.869 2.227 3.243 2.535-.297.771-1.038 1.491-2.427 1.875-.411.114-.543.597-.234.876 1.05.945 2.583 1.485 4.317 1.485.459 0 .915-.039 1.362-.114.363-.06.726-.144 1.08-.252.357.108.72.192 1.083.252.447.075.903.114 1.362.114 1.734 0 3.267-.54 4.317-1.485.309-.279.177-.762-.234-.876-1.389-.384-2.13-1.104-2.427-1.875 1.374-.309 2.577-1.194 3.243-2.535.138.012.276.018.411.018.894 0 1.719-.255 2.379-.744.336-.249.27-.678-.126-.828-.693-.264-1.191-.747-1.392-1.23.504-1.065.783-2.253.783-3.504 0-4.494-3.642-8.136-8.136-8.136z"/></svg>',
-                                'hover' => 'hover:bg-yellow-400 hover:text-white hover:border-yellow-400',
+                                'hover' => 'hover:bg-yellow-400 hover:text-ink hover:border-yellow-400',
                             ],
                             'social_facebook' => [
                                 'name' => 'فيسبوك',
@@ -312,7 +312,7 @@
                                 'name' => 'لينكد إن',
                                 'url' => $settings['social_linkedin'] ?? '',
                                 'icon' => '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>',
-                                'hover' => 'hover:bg-sky-600 hover:text-white hover:border-sky-500',
+                                'hover' => 'hover:bg-sky-600 hover:text-ink hover:border-sky-500',
                             ],
                         ];
                         $activeSocials = array_filter($socialPlatforms, fn($p) => !empty(trim($p['url'] ?? '')));
@@ -320,12 +320,12 @@
 
                     @if(!empty($activeSocials))
                         <div class="pt-2">
-                            <span class="text-xs font-bold text-slate-300 block mb-2">تابعنا على وسائل التواصل:</span>
+                            <span class="text-xs font-bold text-ink/85 block mb-2">تابعنا على وسائل التواصل:</span>
                             <div class="flex items-center gap-2 flex-wrap">
                                 @foreach($activeSocials as $key => $social)
                                     <a href="{{ $social['url'] }}" target="_blank" rel="noopener noreferrer"
                                         aria-label="{{ $social['name'] }}" title="{{ $social['name'] }}"
-                                        class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 {{ $social['hover'] }} flex items-center justify-center transition-all duration-200 shadow-sm hover:scale-110 active:scale-95">
+                                        class="w-8 h-8 rounded-xl bg-surface border border-line text-ink-muted {{ $social['hover'] }} flex items-center justify-center transition-all duration-200 shadow-sm hover:scale-110 active:scale-95">
                                         {!! $social['icon'] !!}
                                     </a>
                                 @endforeach
@@ -336,51 +336,51 @@
 
                 <!-- Col 2: Quick Links -->
                 <div>
-                    <h3 class="text-white font-bold text-base mb-4 flex items-center gap-2">
+                    <h3 class="text-ink font-bold text-base mb-4 flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-brand-primary"></span>
                         أقسام الموقع
                     </h3>
                     <ul class="space-y-2.5 text-sm">
                         <li>
                             <x-nav-link variant="footer" :href="route('home') . '#hero'" class="group flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-700 group-hover:bg-brand-primary transition-colors"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-surface-hover group-hover:bg-brand-primary transition-colors"></span>
                                 <span>الصفحة الرئيسية</span>
                             </x-nav-link>
                         </li>
                         <li>
                             <x-nav-link variant="footer" :href="route('home') . '#about'" class="group flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-700 group-hover:bg-brand-primary transition-colors"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-surface-hover group-hover:bg-brand-primary transition-colors"></span>
                                 <span>من نحن ومميزاتنا</span>
                             </x-nav-link>
                         </li>
                         <li>
                             <x-nav-link variant="footer" :href="route('home') . '#services'" class="group flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-700 group-hover:bg-brand-primary transition-colors"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-surface-hover group-hover:bg-brand-primary transition-colors"></span>
                                 <span>خدمات الأقفال والمفاتيح</span>
                             </x-nav-link>
                         </li>
                         <li>
                             <x-nav-link variant="footer" :href="route('home') . '#gallery'" class="group flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-700 group-hover:bg-brand-primary transition-colors"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-surface-hover group-hover:bg-brand-primary transition-colors"></span>
                                 <span>معرض الأعمال والتجهيزات</span>
                             </x-nav-link>
                         </li>
                         <li>
                             <x-nav-link variant="footer" :href="route('home') . '#reviews'" class="group flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-700 group-hover:bg-brand-primary transition-colors"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-surface-hover group-hover:bg-brand-primary transition-colors"></span>
                                 <span>تجارب وتقييمات العملاء</span>
                             </x-nav-link>
                         </li>
                         <li>
                             <x-nav-link variant="footer" :href="route('articles.index')"
                                 :active="request()->routeIs('articles.*')" class="group flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-700 group-hover:bg-brand-primary transition-colors"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-surface-hover group-hover:bg-brand-primary transition-colors"></span>
                                 <span>المقالات والنصائح التوعوية</span>
                             </x-nav-link>
                         </li>
                         <li>
                             <x-nav-link variant="footer" :href="route('home') . '#location'" class="group flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-700 group-hover:bg-brand-primary transition-colors"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-surface-hover group-hover:bg-brand-primary transition-colors"></span>
                                 <span>الموقع الجغرافي وساعات العمل</span>
                             </x-nav-link>
                         </li>
@@ -389,44 +389,44 @@
 
                 <!-- Col 3: Services (Direct SEO Links) -->
                 <div>
-                    <h3 class="text-white font-bold text-base mb-4 flex items-center gap-2">
+                    <h3 class="text-ink font-bold text-base mb-4 flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-brand-primary"></span>
                         أبرز الخدمات المتخصصة
                     </h3>
                     <ul class="space-y-2.5 text-sm">
                         <li>
                             <a href="{{ route('services.show', 'car-keys-programming') }}" class="group flex items-center gap-2 hover:text-brand-primary transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-700 group-hover:bg-brand-primary transition-colors"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-surface-hover group-hover:bg-brand-primary transition-colors"></span>
                                 <span>برمجة مفاتيح وبصمات السيارات</span>
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('services.show', 'car-remotes-repair-programming') }}" class="group flex items-center gap-2 hover:text-brand-primary transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-700 group-hover:bg-brand-primary transition-colors"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-surface-hover group-hover:bg-brand-primary transition-colors"></span>
                                 <span>برمجة وإصلاح ريموتات السيارات</span>
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('services.show', 'emergency-car-lockout') }}" class="group flex items-center gap-2 hover:text-brand-primary transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-700 group-hover:bg-brand-primary transition-colors"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-surface-hover group-hover:bg-brand-primary transition-colors"></span>
                                 <span>فتح السيارات المغلقة بدون خدش</span>
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('services.show', 'laser-car-keys-cutting') }}" class="group flex items-center gap-2 hover:text-brand-primary transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-700 group-hover:bg-brand-primary transition-colors"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-surface-hover group-hover:bg-brand-primary transition-colors"></span>
                                 <span>نسخ وقص المفاتيح بالكمبيوتر والليزر</span>
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('services.show', 'home-door-locksmith') }}" class="group flex items-center gap-2 hover:text-brand-primary transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-700 group-hover:bg-brand-primary transition-colors"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-surface-hover group-hover:bg-brand-primary transition-colors"></span>
                                 <span>فتح وتغيير أقفال المنازل والفلل</span>
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('services.show', 'safes-vaults-smart-locks') }}" class="group flex items-center gap-2 hover:text-brand-primary transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-700 group-hover:bg-brand-primary transition-colors"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-surface-hover group-hover:bg-brand-primary transition-colors"></span>
                                 <span>فتح الخزائن والتجوري والأقفال الذكية</span>
                             </a>
                         </li>
@@ -435,12 +435,12 @@
 
                 <!-- Col 4: Contact & Emergency Info -->
                 <div class="space-y-3.5">
-                    <h3 class="text-white font-bold text-base mb-4 flex items-center gap-2">
+                    <h3 class="text-ink font-bold text-base mb-4 flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-brand-primary"></span>
                         بيانات الاتصال والتواجد
                     </h3>
                     <div class="flex items-start gap-3 text-sm">
-                        <div class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center shrink-0 text-brand-primary mt-0.5">
+                        <div class="w-8 h-8 rounded-lg bg-surface border border-line flex items-center justify-center shrink-0 text-brand-primary mt-0.5">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -449,10 +449,10 @@
                                     d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
                         </div>
-                        <span class="pt-1 text-slate-300 leading-relaxed">{{ $settings['address'] ?? ($site->city() . ' - طريق الملك عبد العزيز') }}</span>
+                        <span class="pt-1 text-ink/85 leading-relaxed">{{ $settings['address'] ?? ($site->city() . ' - طريق الملك عبد العزيز') }}</span>
                     </div>
                     <div class="flex items-center gap-3 text-sm">
-                        <div class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center shrink-0 text-brand-primary">
+                        <div class="w-8 h-8 rounded-lg bg-surface border border-line flex items-center justify-center shrink-0 text-brand-primary">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -460,10 +460,10 @@
                             </svg>
                         </div>
                         <a href="{{ $site->telUrl($site->mainPhone()) }}" dir="ltr"
-                            class="pt-0.5 hover:text-white font-bold text-slate-200 transition-colors">{{ $site->mainPhone() }}</a>
+                            class="pt-0.5 hover:text-ink font-bold text-ink transition-colors">{{ $site->mainPhone() }}</a>
                     </div>
                     <div class="flex items-center gap-3 text-sm">
-                        <div class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center shrink-0 text-brand-primary">
+                        <div class="w-8 h-8 rounded-lg bg-surface border border-line flex items-center justify-center shrink-0 text-brand-primary">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -471,11 +471,11 @@
                             </svg>
                         </div>
                         <!--email_off-->
-                        <a href="mailto:{{ $settings['email'] ?? 'info@keyshop.com' }}" class="pt-0.5 hover:text-white text-slate-300 transition-colors">{{
+                        <a href="mailto:{{ $settings['email'] ?? 'info@keyshop.com' }}" class="pt-0.5 hover:text-ink text-ink/85 transition-colors">{{
                             $settings['email'] ?? 'info@keyshop.com' }}</a>
                         <!--/email_off-->
                     </div>
-                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 space-y-1.5 shadow-inner">
+                    <div class="p-4 rounded-2xl bg-surface/90 border border-line text-xs text-ink/85 space-y-1.5 shadow-inner">
                         <div class="flex items-center justify-between font-bold text-brand-primary">
                             <span class="flex items-center gap-1.5">
                                 <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -483,14 +483,14 @@
                             </span>
                             <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-bold">24 ساعة</span>
                         </div>
-                        <p class="text-slate-400 leading-relaxed">{{ $site->workingHours() }}</p>
+                        <p class="text-ink-muted leading-relaxed">{{ $site->workingHours() }}</p>
                     </div>
                 </div>
             </div>
 
             <!-- Bottom Copyright -->
-            <div class="pt-8 border-t border-slate-800/80 text-center text-xs">
-                <p class="text-slate-400 leading-normal">
+            <div class="pt-8 border-t border-line text-center text-xs">
+                <p class="text-ink-muted leading-normal">
                     © {{ date('Y') }} {{ $settings['site_name'] ?? 'مفتاح الإبداع' }}. برمجة وتطوير
                     <a href="https://github.com/OsamaAlmamri" target="_blank" rel="noopener noreferrer"
                         class="text-brand-primary hover:underline font-semibold">أسامة المعمري</a>. جميع الحقوق محفوظة.
@@ -508,7 +508,7 @@
                 class="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white flex items-center justify-center shadow-lg shadow-[#25D366]/30 hover:-translate-y-1 transition-all duration-300 group relative"
                 aria-label="تواصل عبر الواتساب">
                 <span
-                    class="absolute right-14 bg-slate-900 text-white text-xs font-bold py-1 px-2.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg border border-slate-800 pointer-events-none">
+                    class="absolute right-14 bg-surface text-ink text-xs font-bold py-1 px-2.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg border border-line pointer-events-none">
                     واتساب
                 </span>
                 <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
@@ -522,7 +522,7 @@
                 class="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#4A6B53] hover:bg-[#3A5A40] text-white flex items-center justify-center shadow-lg shadow-[#4A6B53]/30 hover:-translate-y-1 transition-all duration-300 group relative"
                 aria-label="اتصل بنا">
                 <span
-                    class="absolute right-14 bg-slate-900 text-white text-xs font-bold py-1 px-2.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg border border-slate-800 pointer-events-none">
+                    class="absolute right-14 bg-surface text-ink text-xs font-bold py-1 px-2.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg border border-line pointer-events-none">
                     اتصال مباشر
                 </span>
                 <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
@@ -533,9 +533,9 @@
 
             <!-- 3. Back to Top Button -->
             <button type="button" id="backToTop"
-                class="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-white hover:bg-slate-100 text-slate-800 flex items-center justify-center shadow-lg shadow-slate-900/10 border border-slate-200/90 hover:-translate-y-1 transition-all duration-300 opacity-0 invisible pointer-events-none cursor-pointer"
+                class="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-surface hover:bg-surface-hover text-ink flex items-center justify-center shadow-lg shadow-slate-900/10 border border-line hover:-translate-y-1 transition-all duration-300 opacity-0 invisible pointer-events-none cursor-pointer"
                 aria-label="الرجوع للأعلى">
-                <svg class="w-5 h-5 text-slate-800 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-5 h-5 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
                 </svg>
             </button>

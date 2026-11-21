@@ -16,7 +16,7 @@
 
 <div {{ $attributes->merge(['class' => 'flex flex-wrap items-center gap-3']) }}>
     <a href="{{ $site->telUrl() }}"
-        class="inline-flex items-center justify-center {{ $sizing }} rounded-full bg-brand-primary hover:brightness-105 text-slate-950 font-bold shadow-brand transition-all duration-300">
+        class="inline-flex items-center justify-center {{ $sizing }} rounded-full bg-brand-primary hover:brightness-105 text-on-brand font-bold shadow-brand transition-all duration-300">
         <x-icon name="phone" :class="$icon" />
         <span>{{ $callLabel }}</span>
         @if($showNumber)

@@ -23,12 +23,12 @@
             </p>
         @endif
 
-        <h2 class="text-3xl sm:text-5xl font-extrabold leading-tight text-slate-900 dark:text-white">
+        <h2 class="text-3xl sm:text-5xl font-extrabold leading-tight text-ink">
             {{ $title }}
         </h2>
 
         @if($description && (! $split || isset($aside)))
-            <p @class(['text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-400', 'mx-auto max-w-2xl' => $centered])>
+            <p @class(['text-base sm:text-lg leading-relaxed text-ink-muted', 'mx-auto max-w-2xl' => $centered])>
                 {{ $description }}
             </p>
         @endif
@@ -38,7 +38,7 @@
         @isset($aside)
             {{ $aside }}
         @elseif($description)
-            <p class="max-w-md text-base leading-relaxed text-slate-600 dark:text-slate-400">
+            <p class="max-w-md text-base leading-relaxed text-ink-muted">
                 {{ $description }}
             </p>
         @endisset

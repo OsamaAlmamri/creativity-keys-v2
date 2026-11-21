@@ -103,10 +103,9 @@ class AdminAuthAndDashboardTest extends TestCase
         $response->assertSee('aria-current="page"', false);
         $response->assertDontSee('طوارئ 24/7 نشط', false);
 
-        // The shell is built on design tokens (light mode via admin.css), and the
-        // public header light-mode rules no longer reach the admin header.
+        // The shell is built on design tokens; no light-mode override layer is inlined.
         $response->assertSee('bg-surface/80', false);
-        $response->assertSee('html.theme-light header:not(.admin-header) nav a', false);
+        $response->assertDontSee('html.theme-light header', false);
         $response->assertSee('admin-aside', false);
 
         // Global confirmation dialog and toast stack are included

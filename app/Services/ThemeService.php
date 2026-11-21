@@ -131,7 +131,7 @@ class ThemeService
     /**
      * Get active color palette based on current settings.
      *
-     * @return array{300: string, 400: string, 500: string, 600: string, 700: string, rgb: string}
+     * @return array{300: string, 400: string, 500: string, 600: string, 700: string, rgb: string, on: string}
      */
     public static function getActiveColors(): array
     {
@@ -142,7 +142,7 @@ class ThemeService
             $hex = Setting::get('theme_custom_color', '#588157');
             $rgb = static::hexToRgb($hex);
 
-            return [
+            $colors = [
                 '300' => static::adjustColorLightness($hex, 36),
                 '400' => static::adjustColorLightness($hex, 18),
                 '500' => $hex,
@@ -150,9 +150,32 @@ class ThemeService
                 '700' => static::adjustColorLightness($hex, -36),
                 'rgb' => "{$rgb['r']}, {$rgb['g']}, {$rgb['b']}",
             ];
+        } else {
+            $colors = $presets[$preset];
         }
 
-        return $presets[$preset];
+        $colors['on'] = static::readableTextOn($colors['500']);
+
+        return $colors;
+    }
+
+    /**
+     * White or near-black, whichever contrasts more with the given background (WCAG relative luminance).
+     */
+    public static function readableTextOn(string $hex): string
+    {
+        $rgb = static::hexToRgb($hex);
+        $channel = function (int $value): float {
+            $c = $value / 255;
+
+            return $c <= 0.03928 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4;
+        };
+        $luminance = 0.2126 * $channel($rgb['r']) + 0.7152 * $channel($rgb['g']) + 0.0722 * $channel($rgb['b']);
+
+        $contrastWithWhite = 1.05 / ($luminance + 0.05);
+        $contrastWithDark = ($luminance + 0.05) / (0.0056 + 0.05); // #020617
+
+        return $contrastWithWhite >= $contrastWithDark ? '#ffffff' : '#020617';
     }
 
     /**
