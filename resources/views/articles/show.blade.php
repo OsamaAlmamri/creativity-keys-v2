@@ -112,8 +112,9 @@
 
             <!-- Article Body Content -->
             <div
-                class="prose prose-invert max-w-none text-slate-300 text-base sm:text-lg leading-relaxed space-y-6 pt-4 font-normal">
-                {!! nl2br(e($article->content)) !!}
+                class="article-content max-w-none text-slate-300 text-base sm:text-lg leading-relaxed pt-4 font-normal">
+                {{-- Sanitised (allow-listed tags only) by ArticleContent; legacy plain text becomes paragraphs. --}}
+                {!! \App\Support\ArticleContent::render($article->content) !!}
             </div>
 
             <!-- Share & Tag Section -->

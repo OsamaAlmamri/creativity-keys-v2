@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ArticleRequest;
 use App\Models\Article;
 use App\Services\ImageUploadService;
+use App\Support\ArticleContent;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -56,7 +57,7 @@ class ArticleController extends Controller
             'category' => $validated['category'],
             'image_url' => $imageUrl ?? 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=800&q=80',
             'excerpt' => $validated['excerpt'],
-            'content' => $validated['content'],
+            'content' => ArticleContent::sanitize($validated['content']),
             'read_time' => $validated['read_time'] ?? '3 دقائق قراءة',
             'meta_title' => $validated['meta_title'] ?? null,
             'meta_description' => $validated['meta_description'] ?? null,
@@ -93,7 +94,7 @@ class ArticleController extends Controller
         }
         $article->category = $validated['category'];
         $article->excerpt = $validated['excerpt'];
-        $article->content = $validated['content'];
+        $article->content = ArticleContent::sanitize($validated['content']);
         $article->read_time = $validated['read_time'] ?? $article->read_time;
         $article->meta_title = $validated['meta_title'] ?? null;
         $article->meta_description = $validated['meta_description'] ?? null;

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\ArticleContent;
 use Illuminate\Validation\Rule;
 
 class ArticleRequest extends AdminFormRequest
@@ -16,7 +17,11 @@ class ArticleRequest extends AdminFormRequest
             'slug' => ['nullable', 'string', 'max:220', Rule::unique('articles', 'slug')->ignore($this->route('article'))],
             'category' => 'required|string|max:100',
             'excerpt' => 'required|string|max:1000',
-            'content' => 'required|string',
+            'content' => ['required', 'string', 'max:200000', function (string $attribute, mixed $value, \Closure $fail) {
+                if (ArticleContent::plainText($value) === '') {
+                    $fail('نص ومحتوى المقال مطلوب');
+                }
+            }],
             'image_file' => 'nullable|image|max:5120',
             'image_url' => self::imageUrlRules(),
             'read_time' => 'nullable|string|max:50',

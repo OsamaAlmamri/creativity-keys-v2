@@ -30,8 +30,8 @@
     <x-admin.form.textarea name="excerpt" label="المقدمة والملخص المختصر" rows="2" required :counter="160"
         :value="$article->excerpt" placeholder="سطرين يوضحان فكرة المقال وتظهر في بطاقة المعاينة والبحث" />
 
-    <x-admin.form.textarea name="content" label="نص ومحتوى المقال بالكامل" rows="12" required :value="$article->content"
-        placeholder="اكتب فقرات المقال هنا... يمكنك استخدام أسطر جديدة وعلامات الترقيم" />
+    <x-admin.form.rich-editor name="content" label="نص ومحتوى المقال بالكامل" required :value="$article->content"
+        hint="استخدم العناوين والقوائم لتسهيل القراءة وتحسين الظهور في محركات البحث." />
 
     <!-- Cover image -->
     <fieldset class="p-4 sm:p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">

@@ -422,6 +422,114 @@ Alpine.data('inlineToggle', (active) => ({
 }));
 
 /* ------------------------------------------------------------------ */
+/* Rich text editor for articles (Tiptap, loaded on demand).           */
+/* The editor instance lives outside Alpine's reactive state.          */
+/* ------------------------------------------------------------------ */
+Alpine.data('richEditor', (initialHtml = '') => {
+    let editor = null;
+
+    return {
+        ready: false,
+        failed: false,
+        active: {},
+
+        async init() {
+            try {
+                const [{ Editor }, { default: StarterKit }, { default: Image }] = await Promise.all([
+                    import('@tiptap/core'),
+                    import('@tiptap/starter-kit'),
+                    import('@tiptap/extension-image'),
+                ]);
+
+                editor = new Editor({
+                    element: this.$refs.editor,
+                    content: initialHtml,
+                    extensions: [
+                        StarterKit.configure({
+                            heading: { levels: [2, 3, 4] },
+                            code: false,
+                            codeBlock: false,
+                            link: { openOnClick: false, autolink: true, protocols: ['tel', 'mailto'] },
+                        }),
+                        Image,
+                    ],
+                    editorProps: {
+                        attributes: {
+                            class: 'article-content min-h-72 max-h-[70vh] overflow-y-auto p-4 focus:outline-none',
+                            dir: 'rtl',
+                            role: 'textbox',
+                            'aria-multiline': 'true',
+                            'aria-labelledby': this.$refs.label?.id ?? '',
+                        },
+                    },
+                    onUpdate: () => this.sync(),
+                    onTransaction: () => this.refresh(),
+                });
+
+                this.ready = true;
+                this.refresh();
+            } catch (error) {
+                // Keep the plain textarea usable if the editor cannot load.
+                console.error(error);
+                this.failed = true;
+            }
+        },
+
+        destroy() {
+            editor?.destroy();
+        },
+
+        sync() {
+            const input = this.$refs.input;
+            input.value = editor.isEmpty ? '' : editor.getHTML();
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        },
+
+        refresh() {
+            if (!editor) return;
+            this.active = {
+                h2: editor.isActive('heading', { level: 2 }),
+                h3: editor.isActive('heading', { level: 3 }),
+                bold: editor.isActive('bold'),
+                italic: editor.isActive('italic'),
+                underline: editor.isActive('underline'),
+                bulletList: editor.isActive('bulletList'),
+                orderedList: editor.isActive('orderedList'),
+                blockquote: editor.isActive('blockquote'),
+                link: editor.isActive('link'),
+            };
+        },
+
+        run(command, ...args) {
+            editor?.chain().focus()[command](...args).run();
+        },
+
+        heading(level) {
+            this.run('toggleHeading', { level });
+        },
+
+        setLink() {
+            const previous = editor.getAttributes('link').href ?? 'https://';
+            const url = window.prompt('أدخل الرابط (اتركه فارغاً لإزالة الرابط):', previous);
+            if (url === null) return;
+
+            if (url.trim() === '') {
+                editor.chain().focus().extendMarkRange('link').unsetLink().run();
+            } else {
+                editor.chain().focus().extendMarkRange('link').setLink({ href: url.trim() }).run();
+            }
+        },
+
+        addImage() {
+            const src = window.prompt('رابط الصورة (https://... أو /storage/...):', 'https://');
+            if (!src || src.trim().length < 8) return;
+            const alt = window.prompt('وصف الصورة (للقراء ومحركات البحث):', '') ?? '';
+            editor.chain().focus().setImage({ src: src.trim(), alt: alt.trim() }).run();
+        },
+    };
+});
+
+/* ------------------------------------------------------------------ */
 /* Settings page tabs with shareable URLs (/admin/settings/{tab}) and   */
 /* browser back/forward support.                                       */
 /* ------------------------------------------------------------------ */
