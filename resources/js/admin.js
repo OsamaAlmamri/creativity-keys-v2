@@ -1,0 +1,350 @@
+/**
+ * Admin panel behaviour (Alpine.js).
+ *
+ * Shared, declarative building blocks used by the Blade components in
+ * resources/views/components/admin. Pages should not need inline <script>
+ * blocks: use the components or the `x-data` factories registered here.
+ */
+import Alpine from 'alpinejs';
+import focus from '@alpinejs/focus';
+import sort from '@alpinejs/sort';
+
+Alpine.plugin(focus);
+Alpine.plugin(sort);
+
+const SIDEBAR_STORAGE_KEY = 'admin_sidebar_collapsed';
+const DESKTOP_BREAKPOINT = 1024;
+
+function safeStorage(action) {
+    try {
+        return action(window.localStorage);
+    } catch {
+        return null;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Sidebar (mobile drawer + collapsible desktop rail)                  */
+/* ------------------------------------------------------------------ */
+Alpine.store('sidebar', {
+    mobileOpen: false,
+    collapsed: document.documentElement.classList.contains('sidebar-is-collapsed'),
+
+    toggle() {
+        if (window.innerWidth < DESKTOP_BREAKPOINT) {
+            this.mobileOpen = !this.mobileOpen;
+        } else {
+            this.toggleDesktop();
+        }
+    },
+
+    closeMobile() {
+        this.mobileOpen = false;
+    },
+
+    toggleDesktop() {
+        this.collapsed = !this.collapsed;
+        document.documentElement.classList.toggle('sidebar-is-collapsed', this.collapsed);
+        safeStorage((storage) => storage.setItem(SIDEBAR_STORAGE_KEY, this.collapsed ? 'true' : 'false'));
+    },
+});
+
+/* ------------------------------------------------------------------ */
+/* Toast notifications                                                 */
+/* ------------------------------------------------------------------ */
+let toastId = 0;
+
+Alpine.store('toasts', {
+    items: [],
+
+    push(message, type = 'success', timeout = 5000) {
+        if (!message) return;
+
+        const id = ++toastId;
+        this.items.push({ id, message, type });
+
+        if (timeout > 0) {
+            setTimeout(() => this.dismiss(id), timeout);
+        }
+    },
+
+    dismiss(id) {
+        this.items = this.items.filter((toast) => toast.id !== id);
+    },
+});
+
+window.adminToast = (message, type = 'success') => Alpine.store('toasts').push(message, type);
+
+/* ------------------------------------------------------------------ */
+/* Modal: <x-admin.modal name="...">                                   */
+/* Open with $dispatch('open-modal', { name, payload }).               */
+/* ------------------------------------------------------------------ */
+Alpine.data('modal', ({ name, openOnLoad = false, payload = {} } = {}) => ({
+    name,
+    open: false,
+    payload,
+    returnFocusTo: null,
+
+    init() {
+        if (openOnLoad) {
+            this.$nextTick(() => this.show(payload));
+        }
+    },
+
+    show(newPayload = undefined) {
+        if (newPayload !== undefined) {
+            this.payload = newPayload ?? {};
+        }
+        this.returnFocusTo = document.activeElement;
+        this.open = true;
+    },
+
+    hide() {
+        this.open = false;
+        const target = this.returnFocusTo;
+        this.returnFocusTo = null;
+        this.$nextTick(() => target?.focus?.());
+    },
+
+    handleOpen(detail) {
+        const { name: target, payload: data } = typeof detail === 'string' ? { name: detail } : (detail ?? {});
+        if (target === this.name) {
+            this.show(data);
+        }
+    },
+
+    handleClose(detail) {
+        const target = typeof detail === 'string' ? detail : detail?.name;
+        if (!target || target === this.name) {
+            this.hide();
+        }
+    },
+}));
+
+/* ------------------------------------------------------------------ */
+/* Global confirm dialog                                               */
+/* Intercepts every DELETE form and forms marked .confirm-delete-form  */
+/* or [data-confirm-delete]. Configure with data-confirm-title,        */
+/* data-confirm-message, data-item-name, data-confirm-text and         */
+/* data-confirm-variant="danger|warning".                              */
+/* ------------------------------------------------------------------ */
+const CONFIRM_DEFAULTS = {
+    title: 'تأكيد الحذف النهائي',
+    message: 'هل أنت متأكد من رغبتك في حذف هذا العنصر؟ لا يمكن التراجع عن هذا الإجراء.',
+    confirmText: 'نعم، حذف نهائياً',
+    variant: 'danger',
+};
+
+function needsConfirmation(form) {
+    return form.classList.contains('confirm-delete-form')
+        || form.hasAttribute('data-confirm-delete')
+        || form.querySelector('input[name="_method"][value="DELETE"]') !== null;
+}
+
+Alpine.data('confirmDialog', () => ({
+    open: false,
+    busy: false,
+    form: null,
+    returnFocusTo: null,
+    title: CONFIRM_DEFAULTS.title,
+    message: CONFIRM_DEFAULTS.message,
+    itemName: '',
+    confirmText: CONFIRM_DEFAULTS.confirmText,
+    variant: CONFIRM_DEFAULTS.variant,
+
+    init() {
+        document.addEventListener('submit', (event) => {
+            const form = event.target;
+            if (!(form instanceof HTMLFormElement) || form.dataset.bypassConfirm === 'true' || !needsConfirmation(form)) {
+                return;
+            }
+
+            event.preventDefault();
+            this.ask(form);
+        });
+    },
+
+    ask(form) {
+        const data = form.dataset;
+        this.form = form;
+        this.title = data.confirmTitle || CONFIRM_DEFAULTS.title;
+        this.message = data.confirmMessage || CONFIRM_DEFAULTS.message;
+        this.itemName = data.itemName || '';
+        this.confirmText = data.confirmText || CONFIRM_DEFAULTS.confirmText;
+        this.variant = data.confirmVariant || CONFIRM_DEFAULTS.variant;
+        this.busy = false;
+        this.returnFocusTo = document.activeElement;
+        this.open = true;
+    },
+
+    cancel() {
+        if (this.busy) return;
+        this.open = false;
+        this.form = null;
+        const target = this.returnFocusTo;
+        this.$nextTick(() => target?.focus?.());
+    },
+
+    confirm() {
+        if (!this.form || this.busy) return;
+        this.busy = true;
+        this.form.dataset.bypassConfirm = 'true';
+        this.form.submit();
+    },
+}));
+
+/* ------------------------------------------------------------------ */
+/* Image preview for file inputs: x-data="imagePreview('current.jpg')" */
+/* ------------------------------------------------------------------ */
+Alpine.data('imagePreview', (initial = '') => ({
+    preview: initial,
+    fileName: '',
+
+    pick(event) {
+        const [file] = event.target.files ?? [];
+        if (!file) return;
+
+        this.fileName = file.name;
+        if (file.type.startsWith('image/')) {
+            if (this.preview?.startsWith('blob:')) URL.revokeObjectURL(this.preview);
+            this.preview = URL.createObjectURL(file);
+        }
+    },
+
+    clear() {
+        if (this.preview?.startsWith('blob:')) URL.revokeObjectURL(this.preview);
+        this.preview = '';
+        this.fileName = '';
+        if (this.$refs.input) this.$refs.input.value = '';
+    },
+}));
+
+/* ------------------------------------------------------------------ */
+/* Character counter: x-data="charCounter(160)"                        */
+/* ------------------------------------------------------------------ */
+Alpine.data('charCounter', (max) => ({
+    max,
+    count: 0,
+
+    init() {
+        const field = this.$el.querySelector('input, textarea');
+        if (!field) return;
+
+        const update = () => { this.count = [...field.value].length; };
+        field.addEventListener('input', update);
+        update();
+    },
+
+    get state() {
+        if (this.count > this.max) return 'over';
+        if (this.count > this.max * 0.9) return 'near';
+        return 'ok';
+    },
+}));
+
+/* ------------------------------------------------------------------ */
+/* Repeater rows (service features, steps, pricing, FAQs)              */
+/* x-data="repeater(@js($rows), { title: '' })"                        */
+/* ------------------------------------------------------------------ */
+let repeaterKey = 0;
+
+Alpine.data('repeater', (rows = [], blank = {}) => ({
+    rows: rows.map((row) => ({ ...blank, ...row, _key: ++repeaterKey })),
+    blank,
+
+    add() {
+        this.rows.push({ ...this.blank, _key: ++repeaterKey });
+        this.$nextTick(() => {
+            const items = this.$el.querySelectorAll('[data-repeater-row]');
+            items[items.length - 1]?.querySelector('input, textarea, select')?.focus();
+        });
+    },
+
+    remove(index) {
+        const row = this.rows[index];
+        const hasContent = Object.entries(row).some(([key, value]) => key !== '_key' && String(value ?? '').trim() !== '' && value !== this.blank[key]);
+        if (hasContent && !window.confirm('هل تريد حذف هذا الصف؟')) return;
+
+        this.rows.splice(index, 1);
+    },
+
+    move(fromIndex, toIndex) {
+        const [row] = this.rows.splice(fromIndex, 1);
+        this.rows.splice(toIndex, 0, row);
+    },
+}));
+
+Alpine.start();
+
+/* ------------------------------------------------------------------ */
+/* Keyboard shortcuts                                                  */
+/* ------------------------------------------------------------------ */
+document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b') {
+        event.preventDefault();
+        Alpine.store('sidebar').toggle();
+    }
+});
+
+/* ------------------------------------------------------------------ */
+/* Submit buttons: disable + show loading state once a form submits    */
+/* (skipped when a handler, e.g. the confirm dialog, cancels submit).  */
+/* ------------------------------------------------------------------ */
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || form.target === '_blank' || form.hasAttribute('data-no-loading')) return;
+
+    setTimeout(() => {
+        if (event.defaultPrevented) return;
+
+        form.dataset.submitting = 'true';
+        form.querySelectorAll('button[type="submit"], button:not([type])').forEach((button) => {
+            button.disabled = true;
+            button.setAttribute('aria-busy', 'true');
+            if (button.dataset.loadingText) {
+                button.dataset.originalHtml = button.innerHTML;
+                button.textContent = button.dataset.loadingText;
+            }
+        });
+    }, 0);
+});
+
+// Restore buttons when the page is shown again from the back/forward cache.
+window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+
+    document.querySelectorAll('form[data-submitting]').forEach((form) => {
+        delete form.dataset.submitting;
+        form.querySelectorAll('button[aria-busy="true"]').forEach((button) => {
+            button.disabled = false;
+            button.removeAttribute('aria-busy');
+            if (button.dataset.originalHtml) button.innerHTML = button.dataset.originalHtml;
+        });
+    });
+});
+
+/* ------------------------------------------------------------------ */
+/* Unsaved changes guard: <form data-unsaved-warning>                  */
+/* ------------------------------------------------------------------ */
+const dirtyForms = new Set();
+
+document.addEventListener('input', (event) => {
+    const form = event.target.closest?.('form[data-unsaved-warning]');
+    if (form) dirtyForms.add(form);
+});
+
+document.addEventListener('change', (event) => {
+    const form = event.target.closest?.('form[data-unsaved-warning]');
+    if (form) dirtyForms.add(form);
+});
+
+document.addEventListener('submit', (event) => {
+    dirtyForms.delete(event.target);
+});
+
+window.addEventListener('beforeunload', (event) => {
+    if (dirtyForms.size === 0) return;
+
+    event.preventDefault();
+    event.returnValue = '';
+});

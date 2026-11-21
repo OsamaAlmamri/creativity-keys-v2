@@ -1,0 +1,142 @@
+/*
+ * Admin-only styles (plain CSS, loaded only by admin/layouts/app.blade.php).
+ * Utility classes still come from app.css (Tailwind).
+ */
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Keyboard focus ring (visible only for keyboard users)               */
+/* ------------------------------------------------------------------ */
+.admin-shell :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--brand-400, #fbbf24);
+    outline-offset: 2px;
+}
+
+/* Visually hidden radio/checkbox cards: show focus on the card itself. */
+.admin-shell label:has(> input.sr-only:focus-visible),
+.admin-shell label:has(input.peer.sr-only:focus-visible) {
+    outline: 2px solid var(--brand-400, #fbbf24);
+    outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sidebar scrollbar                                                   */
+/* ------------------------------------------------------------------ */
+.admin-scrollbar::-webkit-scrollbar {
+    width: 4px;
+}
+
+.admin-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.admin-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.2);
+    border-radius: 9999px;
+}
+
+.admin-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 163, 184, 0.4);
+}
+
+/* ------------------------------------------------------------------ */
+/* Collapsed desktop sidebar                                           */
+/* ------------------------------------------------------------------ */
+html.sidebar-is-collapsed #admin-sidebar {
+    width: 4.75rem;
+}
+
+html.sidebar-is-collapsed #admin-sidebar .sidebar-text,
+html.sidebar-is-collapsed #admin-sidebar .sidebar-section-title {
+    display: none;
+}
+
+html.sidebar-is-collapsed #admin-sidebar .sidebar-badge {
+    position: absolute;
+    top: 0.35rem;
+    inset-inline-start: 0.75rem;
+    width: 0.55rem;
+    height: 0.55rem;
+    padding: 0;
+    border-radius: 9999px;
+    font-size: 0;
+    border: 2px solid #0f172a;
+}
+
+html.sidebar-is-collapsed #admin-sidebar .sidebar-section-divider {
+    display: block;
+}
+
+html.sidebar-is-collapsed #admin-sidebar nav a {
+    justify-content: center;
+    padding-inline: 0.25rem;
+}
+
+html.sidebar-is-collapsed #admin-sidebar .sidebar-header-box {
+    justify-content: center;
+    padding-inline: 0.5rem;
+}
+
+html.sidebar-is-collapsed #admin-sidebar .sidebar-user-card {
+    justify-content: center;
+    padding: 0.25rem;
+    background: transparent;
+    border-color: transparent;
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive tables: <table class="admin-table"> with td[data-label]  */
+/* Below 768px each row becomes a stacked card.                        */
+/* ------------------------------------------------------------------ */
+@media (max-width: 767.98px) {
+    .admin-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    .admin-table,
+    .admin-table tbody,
+    .admin-table tr,
+    .admin-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .admin-table tbody > tr {
+        padding: 0.75rem 1rem;
+    }
+
+    .admin-table tbody > tr > td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.4rem 0;
+        text-align: start;
+        white-space: normal;
+    }
+
+    .admin-table tbody > tr > td[data-label]::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: rgb(148 163 184);
+    }
+
+    .admin-table tbody > tr > td[data-label=""]::before,
+    .admin-table tbody > tr > td.admin-table-empty::before {
+        content: none;
+    }
+
+    .admin-table tbody > tr > td.admin-table-empty {
+        justify-content: center;
+    }
+}
