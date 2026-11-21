@@ -1,0 +1,61 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\ServiceCategory;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * Pages that combine an inline "add" form with an "edit" modal validate the
+ * edit form into the `edit` error bag, so old input and errors stay with the
+ * form that was submitted.
+ */
+class AdminFormStateTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+    }
+
+    public function test_failed_category_edit_reopens_modal_without_leaking_into_add_form(): void
+    {
+        $category = ServiceCategory::factory()->create(['name' => 'صنف أصلي']);
+
+        $page = $this->actingAs($this->admin)
+            ->from(route('admin.service-categories.index'))
+            ->followingRedirects()
+            ->put(route('admin.service-categories.update', $category), [
+                '_bag' => 'edit',
+                '_edit_id' => $category->id,
+                'name' => '',
+                'description' => 'وصف تم إدخاله في نافذة التعديل',
+            ]);
+
+        $page->assertOk()
+            // The edit modal opens on load, pointing at the right category.
+            ->assertSee('openOnLoad: true', false)
+            ->assertSee(route('admin.service-categories.update', $category), false)
+            // Its field shows the error from the edit bag...
+            ->assertSee('id="edit-field-name-error"', false)
+            ->assertSee('اسم صنف الخدمة مطلوب')
+            // ...while the add form neither shows that error nor reuses the edit input.
+            ->assertDontSee('id="field-name-error"', false);
+
+        // The add form's description input (no bag prefix) must not carry the edit input...
+        $html = $page->getContent();
+        $addDescription = substr($html, strpos($html, 'id="field-description"'));
+        $this->assertStringNotContainsString('وصف تم إدخاله', strstr($addDescription, '>', true));
+
+        // ...while the edit modal's input keeps it.
+        $editDescription = substr($html, strpos($html, 'id="edit-field-description"'));
+        $this->assertStringContainsString('وصف تم إدخاله في نافذة التعديل', strstr($editDescription, '>', true));
+    }
+}

@@ -2,272 +2,163 @@
 
 @section('page_title', 'إدارة أصناف الخدمات')
 
+@section('breadcrumbs')
+    <x-admin.crumb :href="route('admin.services.index')">الخدمات</x-admin.crumb>
+@endsection
+
 @section('content')
+
+    @php
+        $categoryIcons = [
+            'key' => 'مفتاح عام (Key)',
+            'car-key' => 'مفتاح سيارة (Car Key)',
+            'lock-open' => 'قفل مفتوح (Lockout)',
+            'cpu-chip' => 'أقفال ذكية (Smart Locks)',
+            'shield-check' => 'خزنة وتجوري (Safe / Security)',
+            'truck' => 'ورشة متنقلة (Mobile)',
+        ];
+
+        $editPayload = fn ($category) => [
+            'action' => route('admin.service-categories.update', $category),
+            'id' => $category->id,
+            'name' => $category->name,
+            'slug' => $category->slug,
+            'icon' => $category->icon ?: 'key',
+            'description' => $category->description ?? '',
+            'sort_order' => $category->sort_order,
+            'is_active' => (bool) $category->is_active,
+        ];
+
+        // Re-open the edit modal with the submitted values after a failed update.
+        $reopenEdit = old('_bag') === 'edit' && old('_edit_id');
+        $reopenPayload = $reopenEdit ? [
+            'action' => route('admin.service-categories.update', old('_edit_id')),
+            'id' => old('_edit_id'),
+            'name' => old('name', ''),
+            'slug' => old('slug', ''),
+            'icon' => old('icon', 'key'),
+            'description' => old('description', ''),
+            'sort_order' => old('sort_order', 0),
+            'is_active' => (bool) old('is_active'),
+        ] : [];
+    @endphp
 
     <div class="space-y-8">
 
-        <!-- Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <h2 class="text-xl font-black text-white">أصناف وتصنيفات الخدمات</h2>
-                <p class="text-xs text-slate-400">تقسيم وتنظيم خدمات المحل (مثل: مفاتيح السيارات، فتح الأبواب، الأقفال
-                    الذكية، الخزنات)</p>
-            </div>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('admin.services.index') }}"
-                    class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-750 text-white font-bold text-xs transition-colors">
-                    ← العودة لقائمة الخدمات
-                </a>
-            </div>
-        </div>
+        <x-admin.page-header title="أصناف وتصنيفات الخدمات"
+            subtitle="تقسيم وتنظيم خدمات المحل (مثل: مفاتيح السيارات، فتح الأبواب، الأقفال الذكية، الخزنات)">
+            <x-slot:actions>
+                <x-admin.button variant="ghost" icon="arrow-back" :href="route('admin.services.index')">العودة لقائمة الخدمات</x-admin.button>
+            </x-slot:actions>
+        </x-admin.page-header>
 
-        <!-- Add Category Form Card -->
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl">
-            <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                إضافة صنف خدمة جديد
-            </h3>
-
+        <!-- Add Category -->
+        <x-admin.card title="إضافة صنف خدمة جديد">
             <form action="{{ route('admin.service-categories.store') }}" method="POST" class="space-y-6">
                 @csrf
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                    <!-- Category Name -->
-                    <div class="space-y-1.5">
-                        <label for="name" class="block text-xs font-bold text-slate-300">اسم صنف الخدمة <span
-                                class="text-amber-400">*</span></label>
-                        <input type="text" id="name" name="name" value="{{ old('name') }}" required
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none"
-                            placeholder="مثال: أقفال الأبواب السكنية">
-                    </div>
-
-                    <!-- Icon -->
-                    <div class="space-y-1.5">
-                        <label for="icon" class="block text-xs font-bold text-slate-300">أيقونة الصنف</label>
-                        <select id="icon" name="icon"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none">
-                            <option value="key">مفتاح عام (Key)</option>
-                            <option value="car-key">مفتاح سيارة (Car Key)</option>
-                            <option value="lock-open">قفل مفتوح (Lockout)</option>
-                            <option value="cpu-chip">أقفال ذكية (Smart Locks)</option>
-                            <option value="shield-check">خزنة وتجوري (Safe / Security)</option>
-                            <option value="truck">ورشة متنقلة (Mobile)</option>
-                        </select>
-                    </div>
-
-                    <!-- Sort Order -->
-                    <div class="space-y-1.5">
-                        <label for="sort_order" class="block text-xs font-bold text-slate-300">ترتيب الظهور</label>
-                        <input type="number" id="sort_order" name="sort_order" value="{{ old('sort_order', 0) }}"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none">
-                    </div>
+                    <x-admin.form.input name="name" label="اسم صنف الخدمة" required placeholder="مثال: أقفال الأبواب السكنية" />
+                    <x-admin.form.select name="icon" label="أيقونة الصنف" :options="$categoryIcons" value="key" />
+                    <x-admin.form.input type="number" name="sort_order" label="ترتيب الظهور" :value="0" />
                 </div>
 
-                <!-- Description -->
-                <div class="space-y-1.5">
-                    <label for="description" class="block text-xs font-bold text-slate-300">وصف توضيحي لهذا الصنف
-                        (اختياري)</label>
-                    <input type="text" id="description" name="description" value="{{ old('description') }}"
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none"
-                        placeholder="شرح مختصر عن نوعية الخدمات التي تندرج تحت هذا الصنف">
-                </div>
+                <x-admin.form.input name="description" label="وصف توضيحي لهذا الصنف (اختياري)"
+                    placeholder="شرح مختصر عن نوعية الخدمات التي تندرج تحت هذا الصنف" />
 
-                <div class="flex items-center justify-between pt-2">
-                    <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" name="is_active" value="1" checked
-                            class="rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-400 w-5 h-5">
-                        <span class="text-xs font-bold text-slate-300">صنف نشط ومفعل</span>
-                    </label>
-
-                    <button type="submit"
-                        class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-black text-xs transition-colors shadow-lg shadow-amber-500/20">
-                        إضافة الصنف
-                    </button>
+                <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+                    <x-admin.form.checkbox name="is_active" label="صنف نشط ومفعل" :checked="true" />
+                    <x-admin.button icon="plus" loading-text="جاري الإضافة...">إضافة الصنف</x-admin.button>
                 </div>
             </form>
-        </div>
+        </x-admin.card>
 
         <!-- Categories Table -->
-        <div class="rounded-3xl bg-slate-900 border border-slate-800 overflow-hidden shadow-xl">
-            <div class="p-6 border-b border-slate-800 flex items-center justify-between">
-                <h3 class="text-base font-bold text-white">الأصناف الحالية ({{ $categories->count() }})</h3>
-            </div>
+        <x-admin.card :title="'الأصناف الحالية ('.$categories->count().')'" :padding="false">
+            @if($categories->isEmpty())
+                <x-admin.empty-state icon="folder" title="لا توجد أصناف مضافة حتى الآن"
+                    description="أضف صنفاً لتنظيم الخدمات وتسهيل تصفحها للزوار." />
+            @else
+                <x-admin.table>
+                    <x-slot:head>
+                        <th scope="col" class="px-6 py-4">اسم الصنف</th>
+                        <th scope="col" class="px-6 py-4">الرمز التعريفي (Slug)</th>
+                        <th scope="col" class="px-6 py-4">الوصف</th>
+                        <th scope="col" class="px-6 py-4 text-center">عدد الخدمات التابعة</th>
+                        <th scope="col" class="px-6 py-4">الحالة</th>
+                        <th scope="col" class="px-6 py-4 text-center">الترتيب</th>
+                        <th scope="col" class="px-6 py-4 text-center">إجراءات</th>
+                    </x-slot:head>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-right text-xs">
-                    <thead class="bg-slate-950/60 text-slate-400 font-bold border-b border-slate-800">
-                        <tr>
-                            <th class="px-6 py-4">اسم الصنف</th>
-                            <th class="px-6 py-4">الرمز التعريفي (Slug)</th>
-                            <th class="px-6 py-4">الوصف</th>
-                            <th class="px-6 py-4 text-center">عدد الخدمات التابعة</th>
-                            <th class="px-6 py-4">الحالة</th>
-                            <th class="px-6 py-4 text-center">الترتيب</th>
-                            <th class="px-6 py-4 text-center">إجراءات</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-800">
-                        @forelse($categories as $cat)
-                            <tr class="hover:bg-slate-800/40 transition-colors">
-                                <td class="px-6 py-4 font-bold text-white whitespace-nowrap">
-                                    <div class="flex items-center gap-2.5">
-                                        <div
-                                            class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center font-bold">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                                            </svg>
-                                        </div>
-                                        <span>{{ $cat->name }}</span>
+                    @foreach($categories as $cat)
+                        <tr class="hover:bg-slate-800/40 transition-colors">
+                            <td data-label="اسم الصنف" class="px-6 py-4 font-bold text-white whitespace-nowrap">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                                        <x-admin.icon name="key" />
                                     </div>
-                                </td>
-                                <td class="px-6 py-4 font-mono text-slate-400 whitespace-nowrap" dir="ltr">
-                                    {{ $cat->slug }}
-                                </td>
-                                <td class="px-6 py-4 text-slate-300 max-w-xs">
-                                    <span class="line-clamp-1">{{ $cat->description ?? '—' }}</span>
-                                </td>
-                                <td class="px-6 py-4 text-center whitespace-nowrap">
-                                    <span class="px-2.5 py-1 rounded-full bg-slate-800 text-amber-400 font-bold">
-                                        {{ $cat->services_count }} خدمات
-                                    </span>
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <x-badge :variant="$cat->is_active ? 'emerald' : 'slate'" size="xs">
-                                        {{ $cat->is_active ? 'نشط' : 'معطل' }}
-                                    </x-badge>
-                                </td>
-                                <td class="px-6 py-4 text-center font-mono text-slate-400 whitespace-nowrap">
-                                    {{ $cat->sort_order }}
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-center space-x-2 space-x-reverse">
-                                    <button type="button" onclick="openCategoryEditModal({{ json_encode($cat) }})"
-                                        class="p-2 rounded-lg bg-slate-800 hover:bg-slate-750 text-slate-300 hover:text-white transition-colors"
-                                        title="تعديل">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                        </svg>
-                                    </button>
+                                    <span>{{ $cat->name }}</span>
+                                </div>
+                            </td>
+                            <td data-label="Slug" class="px-6 py-4 font-mono text-slate-400 whitespace-nowrap" dir="ltr">{{ $cat->slug }}</td>
+                            <td data-label="الوصف" class="px-6 py-4 text-slate-300 max-w-xs">
+                                <span class="line-clamp-1">{{ $cat->description ?? '—' }}</span>
+                            </td>
+                            <td data-label="الخدمات" class="px-6 py-4 md:text-center whitespace-nowrap">
+                                <span class="px-2.5 py-1 rounded-full bg-slate-800 text-amber-400 font-bold">{{ $cat->services_count }} خدمات</span>
+                            </td>
+                            <td data-label="الحالة" class="px-6 py-4 whitespace-nowrap">
+                                <x-badge :variant="$cat->is_active ? 'emerald' : 'slate'" size="xs">{{ $cat->is_active ? 'نشط' : 'معطل' }}</x-badge>
+                            </td>
+                            <td data-label="الترتيب" class="px-6 py-4 md:text-center font-mono text-slate-400 whitespace-nowrap">{{ $cat->sort_order }}</td>
+                            <td data-label="" class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center justify-center gap-2">
+                                    <x-admin.icon-button icon="edit" label="تعديل الصنف {{ $cat->name }}"
+                                        x-data x-on:click="$dispatch('open-modal', { name: 'edit-category', payload: {{ \Illuminate\Support\Js::from($editPayload($cat)) }} })" />
                                     <form action="{{ route('admin.service-categories.destroy', $cat) }}" method="POST"
-                                        class="inline" data-confirm-title="تأكيد حذف صنف الخدمات"
-                                        data-item-name="{{ $cat->name }}"
-                                        data-confirm-message="هل أنت متأكد من رغبتك في حذف هذا الصنف؟ قد يؤثر ذلك على ترتيب الخدمات التابعة له.">
+                                        data-confirm-title="تأكيد حذف صنف الخدمات" data-item-name="{{ $cat->name }}"
+                                        data-confirm-message="{{ $cat->services_count > 0
+                                            ? 'سيتم حذف هذا الصنف وإزالة ارتباط '.$cat->services_count.' خدمة به (ستبقى الخدمات بدون صنف). هل أنت متأكد؟'
+                                            : 'هل أنت متأكد من رغبتك في حذف هذا الصنف؟' }}">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn-delete p-2 rounded-lg transition-all"
-                                            title="حذف الصنف">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                            </svg>
-                                        </button>
+                                        <x-admin.icon-button type="submit" icon="trash" variant="danger" label="حذف الصنف {{ $cat->name }}" class="btn-delete" />
                                     </form>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="7" class="px-6 py-8 text-center text-slate-500">
-                                    لا توجد أصناف مضافة حتى الآن.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </x-admin.table>
+            @endif
+        </x-admin.card>
 
     </div>
 
     <!-- Edit Category Modal -->
-    <div id="edit-category-modal"
-        class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl space-y-6">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-                <h3 class="text-lg font-bold text-white">تعديل صنف الخدمة</h3>
-                <button type="button" onclick="document.getElementById('edit-category-modal').classList.add('hidden')"
-                    class="text-slate-400 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
+    <x-admin.modal name="edit-category" title="تعديل صنف الخدمة" :open-on-load="$reopenEdit" :payload="$reopenPayload">
+        <form :action="payload.action" method="POST" class="space-y-4">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="_bag" value="edit">
+            <input type="hidden" name="_edit_id" :value="payload.id">
+
+            <x-admin.form.input bag="edit" name="name" label="اسم صنف الخدمة" required x-model="payload.name" />
+            <x-admin.form.input bag="edit" name="slug" label="الرابط اللطيف (Slug)" dir="ltr" class="font-mono" x-model="payload.slug" />
+
+            <div class="grid grid-cols-2 gap-4">
+                <x-admin.form.select bag="edit" name="icon" label="الأيقونة" :options="$categoryIcons" x-model="payload.icon" />
+                <x-admin.form.input bag="edit" type="number" name="sort_order" label="ترتيب الظهور" x-model="payload.sort_order" />
             </div>
 
-            <form id="edit-category-form" method="POST" class="space-y-4">
-                @csrf
-                @method('PUT')
+            <x-admin.form.input bag="edit" name="description" label="الوصف" x-model="payload.description" />
 
-                <div class="space-y-1.5">
-                    <label class="block text-xs font-bold text-slate-300">اسم صنف الخدمة <span
-                            class="text-amber-400">*</span></label>
-                    <input type="text" id="edit_cat_name" name="name" required
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white text-sm focus:border-amber-400 focus:outline-none">
-                </div>
+            <x-admin.form.checkbox bag="edit" name="is_active" label="صنف نشط ومفعل" x-model="payload.is_active" />
 
-                <div class="space-y-1.5">
-                    <label class="block text-xs font-bold text-slate-300">الاسم اللطيف (Slug)</label>
-                    <input type="text" id="edit_cat_slug" name="slug" dir="ltr"
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white text-sm focus:border-amber-400 focus:outline-none text-left">
-                </div>
-
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="space-y-1.5">
-                        <label class="block text-xs font-bold text-slate-300">الأيقونة</label>
-                        <select id="edit_cat_icon" name="icon"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white text-sm focus:border-amber-400 focus:outline-none">
-                            <option value="key">مفتاح عام (Key)</option>
-                            <option value="car-key">مفتاح سيارة (Car Key)</option>
-                            <option value="lock-open">قفل مفتوح (Lockout)</option>
-                            <option value="cpu-chip">أقفال ذكية (Smart Locks)</option>
-                            <option value="shield-check">خزنة وتجوري (Safe)</option>
-                            <option value="truck">ورشة متنقلة (Mobile)</option>
-                        </select>
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label class="block text-xs font-bold text-slate-300">ترتيب الظهور</label>
-                        <input type="number" id="edit_cat_sort" name="sort_order"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white text-sm focus:border-amber-400 focus:outline-none">
-                    </div>
-                </div>
-
-                <div class="space-y-1.5">
-                    <label class="block text-xs font-bold text-slate-300">الوصف</label>
-                    <input type="text" id="edit_cat_desc" name="description"
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white text-sm focus:border-amber-400 focus:outline-none">
-                </div>
-
-                <div class="flex items-center gap-2 pt-2">
-                    <input type="checkbox" name="is_active" id="edit_cat_active" value="1"
-                        class="rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-400">
-                    <label for="edit_cat_active" class="text-xs font-bold text-slate-300 cursor-pointer">صنف نشط
-                        ومفعل</label>
-                </div>
-
-                <div class="pt-4 flex justify-end gap-3 border-t border-slate-800">
-                    <button type="button" onclick="document.getElementById('edit-category-modal').classList.add('hidden')"
-                        class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-750 text-white font-bold text-xs">إلغاء</button>
-                    <button type="submit"
-                        class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-black text-xs shadow-lg shadow-amber-500/20">حفظ
-                        التعديلات</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <script>
-        function openCategoryEditModal(cat) {
-            const form = document.getElementById('edit-category-form');
-            form.action = `/admin/service-categories/${cat.id}`;
-            document.getElementById('edit_cat_name').value = cat.name;
-            document.getElementById('edit_cat_slug').value = cat.slug;
-            document.getElementById('edit_cat_icon').value = cat.icon || 'key';
-            document.getElementById('edit_cat_desc').value = cat.description || '';
-            document.getElementById('edit_cat_sort').value = cat.sort_order;
-            document.getElementById('edit_cat_active').checked = !!cat.is_active;
-
-            document.getElementById('edit-category-modal').classList.remove('hidden');
-        }
-    </script>
+            <div class="pt-4 flex justify-end gap-3 border-t border-slate-800">
+                <x-admin.button type="button" variant="secondary" x-on:click="hide()">إلغاء</x-admin.button>
+                <x-admin.button icon="check" loading-text="جاري الحفظ...">حفظ التعديلات</x-admin.button>
+            </div>
+        </form>
+    </x-admin.modal>
 
 @endsection

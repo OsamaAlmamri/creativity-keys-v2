@@ -49,7 +49,7 @@ class ServiceCategoryController extends Controller
 
     public function update(Request $request, ServiceCategory $serviceCategory): RedirectResponse
     {
-        $validated = $request->validate([
+        $validated = $request->validateWithBag('edit', [
             'name' => 'required|string|max:100',
             'slug' => 'nullable|string|max:100|unique:service_categories,slug,'.$serviceCategory->id,
             'icon' => 'nullable|string|max:50',
@@ -58,6 +58,7 @@ class ServiceCategoryController extends Controller
             'is_active' => 'nullable|boolean',
         ], [
             'name.required' => 'اسم صنف الخدمة مطلوب',
+            'slug.unique' => 'الاسم اللطيف (slug) مستخدم مسبقاً',
         ]);
 
         $serviceCategory->name = $validated['name'];
