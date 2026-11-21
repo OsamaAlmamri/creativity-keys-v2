@@ -13,8 +13,11 @@
         $adminLogo = \App\Models\Setting::get('site_logo');
         $adminSiteName = \App\Models\Setting::get('site_name', 'مفتاح الإبداع');
         $adminUser = auth()->user();
-        $adminRoleLabel = $adminUser->role === 'admin' ? 'مدير النظام (Admin)' : 'مشرف (Manager)';
+        $adminRoleLabel = $adminUser->role === 'admin' ? 'مدير النظام' : 'مشرف فرع';
         $unreadMessagesCount = \App\Models\ContactMessage::unreadCount();
+        $latestUnread = $unreadMessagesCount > 0
+            ? \App\Models\ContactMessage::where('is_read', false)->latest()->take(5)->get(['id', 'name', 'service_needed', 'is_emergency', 'created_at'])
+            : collect();
     @endphp
 
     @if(!empty($siteFavicon))
@@ -48,226 +51,176 @@
         تخطي إلى المحتوى
     </a>
 
-    <!-- ======================================================== -->
-    <!-- 1. MOBILE SIDEBAR DRAWER (OVERLAY & OFF-CANVAS)           -->
-    <!-- ======================================================== -->
-    <div class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 lg:hidden transition-opacity duration-300"
+    <!-- ======================== MOBILE DRAWER ======================== -->
+    <div class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 lg:hidden transition-opacity duration-300"
         :class="$store.sidebar.mobileOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'"
         x-on:click="$store.sidebar.closeMobile()" aria-hidden="true">
     </div>
 
     <aside id="mobile-sidebar"
-        class="fixed top-0 bottom-0 start-0 w-72 max-w-[85vw] bg-slate-900 border-e border-slate-800 z-50 flex flex-col duration-300 ease-in-out lg:hidden shadow-2xl"
+        class="admin-aside fixed top-0 bottom-0 start-0 w-72 max-w-[85vw] bg-surface border-e border-line z-50 flex flex-col duration-300 ease-in-out lg:hidden shadow-(--admin-shadow-pop)"
         :class="$store.sidebar.mobileOpen ? 'translate-x-0 transition-transform' : 'translate-x-full invisible transition-[transform,visibility]'"
         x-trap.inert="$store.sidebar.mobileOpen"
         x-on:keydown.escape.window="$store.sidebar.closeMobile()"
         role="dialog" aria-modal="true" aria-label="القائمة الرئيسية">
-
-        <!-- Mobile Drawer Header -->
-        <div class="h-16 px-5 border-b border-slate-800 flex items-center justify-between shrink-0">
-            <div class="flex items-center gap-3">
-                @if(!empty($adminLogo))
-                    <div
-                        class="w-9 h-9 rounded-xl bg-slate-950 p-1 border border-slate-800 flex items-center justify-center shrink-0 shadow-md">
-                        <img src="{{ $adminLogo }}" alt="{{ $adminSiteName }}" class="max-h-full max-w-full object-contain">
-                    </div>
-                @else
-                    <div
-                        class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-300 text-white flex items-center justify-center font-black shadow-md shadow-amber-500/20 shrink-0">
-                        <x-admin.icon name="key" class="w-5 h-5" />
-                    </div>
-                @endif
-                <div>
-                    <span class="text-sm font-black text-white block">لوحة الإدارة</span>
-                    <span class="text-xs text-amber-400 font-bold block">{{ $adminSiteName }}</span>
-                </div>
-            </div>
-            <x-admin.icon-button icon="close" label="إغلاق القائمة" class="p-2 rounded-xl"
-                x-on:click="$store.sidebar.closeMobile()" />
-        </div>
-
-        <!-- Mobile Navigation Links -->
-        <nav class="flex-1 p-3.5 space-y-4 overflow-y-auto admin-scrollbar" aria-label="روابط لوحة التحكم">
-            @include('admin.partials.sidebar-nav')
-        </nav>
-
-        <!-- Mobile Drawer Bottom Profile -->
-        <div class="p-4 border-t border-slate-800 bg-slate-950/60">
-            <div class="flex items-center gap-3 mb-3">
-                <div
-                    class="relative w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-400 text-white font-black flex items-center justify-center shadow-md">
-                    {{ mb_substr($adminUser->name, 0, 1) }}
-                    <span
-                        class="absolute -bottom-0.5 -end-0.5 w-3 h-3 bg-emerald-500 border-2 border-slate-900 rounded-full"></span>
-                </div>
-                <div class="overflow-hidden flex-1">
-                    <a href="{{ route('admin.profile.edit') }}" class="block text-xs font-bold text-white truncate hover:text-amber-400" title="حسابي وكلمة المرور">{{ $adminUser->name }}</a>
-                    <div class="text-xs text-amber-400 font-bold">{{ $adminRoleLabel }}</div>
-                </div>
-            </div>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('home') }}" target="_blank" rel="noopener"
-                    class="flex-1 text-center py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition-colors">
-                    معاينة الموقع
-                </a>
-                <form action="{{ route('admin.logout') }}" method="POST" class="inline">
-                    @csrf
-                    <x-admin.icon-button type="submit" icon="logout" label="تسجيل الخروج" variant="danger" />
-                </form>
-            </div>
-        </div>
+        @include('admin.partials.sidebar', ['mobile' => true])
     </aside>
 
-    <!-- ======================================================== -->
-    <!-- 2. DESKTOP STICKY SIDEBAR (COLLAPSIBLE)                   -->
-    <!-- ======================================================== -->
+    <!-- ======================== DESKTOP SIDEBAR ======================== -->
     <aside id="admin-sidebar"
-        class="hidden lg:flex flex-col sticky top-0 h-screen bg-slate-900 border-e border-slate-800 transition-all duration-300 ease-in-out z-40 shrink-0 w-64 shadow-xl">
-
-        <!-- Brand Header -->
-        <div class="h-16 px-4 border-b border-slate-800 flex items-center shrink-0 sidebar-header-box overflow-hidden">
-            <a href="{{ route('admin.dashboard') }}"
-                class="flex items-center gap-3 overflow-hidden sidebar-logo-link w-full"
-                title="لوحة الإدارة - {{ $adminSiteName }}">
-                @if(!empty($adminLogo))
-                    <div
-                        class="w-10 h-10 rounded-2xl bg-slate-950 p-1 border border-slate-800 flex items-center justify-center shrink-0 shadow-lg mx-auto lg:mx-0">
-                        <img src="{{ $adminLogo }}" alt="{{ $adminSiteName }}" class="max-h-full max-w-full object-contain">
-                    </div>
-                @else
-                    <div
-                        class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-300 text-white flex items-center justify-center font-black shadow-lg shadow-amber-500/20 shrink-0 mx-auto lg:mx-0">
-                        <x-admin.icon name="key" class="w-5 h-5" />
-                    </div>
-                @endif
-                <div class="sidebar-text truncate">
-                    <span class="text-sm font-black text-white block tracking-tight">لوحة الإدارة</span>
-                    <span class="text-xs text-amber-400 font-bold flex items-center gap-1">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
-                        {{ $adminSiteName }}
-                    </span>
-                </div>
-            </a>
-        </div>
-
-        <!-- Scrollable Navigation Groups -->
-        <nav class="flex-1 p-3 space-y-4 overflow-y-auto admin-scrollbar" aria-label="روابط لوحة التحكم">
-            @include('admin.partials.sidebar-nav')
-        </nav>
-
-        <!-- Bottom User Profile Card -->
-        <div class="p-3 border-t border-slate-800 bg-slate-950/60 shrink-0">
-            <div
-                class="flex items-center gap-3 p-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 mb-2 sidebar-user-card">
-                <div class="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-400 text-white font-black flex items-center justify-center shadow-md shrink-0 mx-auto"
-                    title="{{ $adminUser->name }}">
-                    {{ mb_substr($adminUser->name, 0, 1) }}
-                    <span
-                        class="absolute -bottom-0.5 -end-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-slate-900 rounded-full"
-                        aria-hidden="true"></span>
-                </div>
-                <div class="sidebar-text overflow-hidden flex-1">
-                    <a href="{{ route('admin.profile.edit') }}" class="block text-xs font-bold text-white truncate hover:text-amber-400" title="حسابي وكلمة المرور">{{ $adminUser->name }}</a>
-                    <div class="text-xs text-amber-400 font-bold">{{ $adminRoleLabel }}</div>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <a href="{{ route('home') }}" target="_blank" rel="noopener"
-                    class="sidebar-text flex-1 text-center py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-750 text-xs font-bold text-slate-300 hover:text-white transition-colors truncate">
-                    معاينة الموقع
-                </a>
-                <form action="{{ route('admin.logout') }}" method="POST" class="w-full lg:w-auto">
-                    @csrf
-                    <x-admin.icon-button type="submit" icon="logout" label="تسجيل الخروج" variant="danger" class="w-full" />
-                </form>
-            </div>
-        </div>
+        class="admin-aside hidden lg:flex flex-col sticky top-0 h-screen bg-surface border-e border-line transition-[width] duration-300 ease-in-out z-40 shrink-0 w-64">
+        @include('admin.partials.sidebar', ['mobile' => false])
     </aside>
 
-    <!-- ======================================================== -->
-    <!-- 3. MAIN CONTENT WRAPPER & APP BAR                         -->
-    <!-- ======================================================== -->
+    <!-- ======================== MAIN ======================== -->
     <div class="flex-1 flex flex-col min-w-0">
 
-        <header
-            class="admin-header h-16 bg-slate-900/80 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-8 flex items-center justify-between sticky top-0 z-30">
+        <header class="admin-header h-16 bg-surface/80 backdrop-blur-md border-b border-line px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-30">
 
-            <!-- Sidebar toggle & breadcrumbs -->
-            <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+            <!-- Toggle + breadcrumbs -->
+            <div class="flex items-center gap-3 min-w-0">
                 <button type="button" x-on:click="$store.sidebar.toggle()"
-                    class="p-2 sm:p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-amber-400 transition-all border border-slate-700/60 cursor-pointer flex items-center justify-center shrink-0"
+                    class="inline-flex items-center justify-center h-9 w-9 rounded-xl border border-line bg-surface text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors shrink-0"
                     title="طي / توسيع القائمة الجانبية (Ctrl+B)" aria-label="تبديل القائمة الجانبية"
                     aria-controls="mobile-sidebar admin-sidebar"
                     :aria-expanded="(window.innerWidth < 1024 ? $store.sidebar.mobileOpen : ! $store.sidebar.collapsed).toString()">
-                    <x-admin.icon name="panel" class="w-5 h-5" />
+                    <x-admin.icon name="panel" class="w-[18px] h-[18px]" />
                 </button>
-
-                <div class="h-5 w-px bg-slate-800 hidden sm:block" aria-hidden="true"></div>
 
                 <div class="flex items-center gap-2 text-xs font-bold min-w-0">
                     <nav class="admin-breadcrumb flex items-center gap-2 shrink-0" aria-label="مسار التصفح">
-                        <a href="{{ route('admin.dashboard') }}"
-                            class="text-slate-400 hover:text-amber-500 transition-colors hidden sm:inline-flex items-center gap-1.5">
-                            <x-admin.icon name="home" class="w-4 h-4 text-amber-500 shrink-0" />
-                            <span>لوحة الإدارة</span>
+                        <a href="{{ route('admin.dashboard') }}" class="text-ink-muted hover:text-amber-500 transition-colors hidden sm:inline-flex items-center gap-1.5">
+                            <x-admin.icon name="home" class="w-4 h-4" />
+                            <span>الرئيسية</span>
                         </a>
-                        <span class="text-slate-600 hidden sm:inline" aria-hidden="true">/</span>
+                        <span class="text-ink-subtle hidden sm:inline" aria-hidden="true">/</span>
                         @yield('breadcrumbs')
                     </nav>
-                    <h1 class="text-xs sm:text-sm font-black text-white truncate">
-                        @yield('page_title', 'لوحة التحكم')
-                    </h1>
+                    <h1 class="text-sm font-black text-ink truncate">@yield('page_title', 'لوحة التحكم')</h1>
                 </div>
             </div>
 
             <!-- Actions -->
-            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                <a href="{{ route('admin.messages.index') }}"
-                    class="relative p-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 hover:text-white transition-colors border border-slate-700/60"
-                    aria-label="الرسائل وطلبات العملاء{{ $unreadMessagesCount > 0 ? ' ('.$unreadMessagesCount.' غير مقروءة)' : '' }}"
-                    title="الرسائل وطلبات العملاء">
-                    <x-admin.icon name="bell" />
-                    @if($unreadMessagesCount > 0)
-                        <span aria-hidden="true"
-                            class="absolute -top-1 -end-1 min-w-4 h-4 px-1 bg-red-500 text-white rounded-full text-[10px] font-black flex items-center justify-center">
-                            {{ $unreadMessagesCount > 99 ? '99+' : $unreadMessagesCount }}
-                        </span>
-                    @endif
-                </a>
+            <div class="flex items-center gap-2 shrink-0">
+                @yield('header_search')
 
+                <!-- Quick add -->
+                <x-admin.dropdown label="إضافة سريعة" width="w-56" class="hidden sm:inline-flex px-3 gap-1.5 !bg-amber-500 !text-white !border-amber-500 hover:!bg-amber-600">
+                    <x-slot:trigger>
+                        <x-admin.icon name="plus" />
+                        <span class="text-xs font-bold">إضافة</span>
+                    </x-slot:trigger>
+                    <div class="p-1.5 text-sm">
+                        @foreach([
+                            ['admin.services.create', 'خدمة جديدة', 'key'],
+                            ['admin.articles.create', 'مقال جديد', 'document'],
+                            ['admin.gallery.index', 'صورة للمعرض', 'image'],
+                            ['admin.reviews.index', 'تقييم عميل', 'star'],
+                        ] as [$route, $label, $icon])
+                            <a href="{{ route($route) }}" class="flex items-center gap-2.5 px-3 h-9 rounded-lg text-ink hover:bg-surface-hover">
+                                <x-admin.icon :name="$icon" class="w-4 h-4 text-ink-subtle" /> {{ $label }}
+                            </a>
+                        @endforeach
+                        @if($adminUser->isAdmin())
+                            <a href="{{ route('admin.users.index') }}" class="flex items-center gap-2.5 px-3 h-9 rounded-lg text-ink hover:bg-surface-hover">
+                                <x-admin.icon name="users" class="w-4 h-4 text-ink-subtle" /> مستخدم جديد
+                            </a>
+                        @endif
+                    </div>
+                </x-admin.dropdown>
+
+                <!-- Notifications -->
+                <x-admin.dropdown :label="'الطلبات غير المقروءة'.($unreadMessagesCount ? ' ('.$unreadMessagesCount.')' : '')" width="w-80">
+                    <x-slot:trigger>
+                        <x-admin.icon name="bell" class="w-[18px] h-[18px]" />
+                        @if($unreadMessagesCount > 0)
+                            <span class="absolute -top-1 -end-1 min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-black flex items-center justify-center" aria-hidden="true">
+                                {{ $unreadMessagesCount > 99 ? '99+' : $unreadMessagesCount }}
+                            </span>
+                        @endif
+                    </x-slot:trigger>
+                    <div class="px-4 py-3 border-b border-line flex items-center justify-between">
+                        <span class="text-sm font-bold text-ink">الطلبات الجديدة</span>
+                        <span class="text-xs text-ink-muted">{{ $unreadMessagesCount }} غير مقروءة</span>
+                    </div>
+                    <div class="max-h-80 overflow-y-auto divide-y divide-line">
+                        @forelse($latestUnread as $notice)
+                            <a href="{{ route('admin.messages.show', $notice) }}" class="flex items-start gap-3 px-4 py-3 hover:bg-surface-hover">
+                                <span class="mt-1 w-2 h-2 rounded-full shrink-0 {{ $notice->is_emergency ? 'bg-red-500' : 'bg-amber-500' }}" aria-hidden="true"></span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block text-sm font-bold text-ink truncate">
+                                        {{ $notice->name }}
+                                        @if($notice->is_emergency)<span class="text-xs text-red-500">• طوارئ</span>@endif
+                                    </span>
+                                    <span class="block text-xs text-ink-muted truncate">{{ $notice->service_needed ?: 'طلب عام' }}</span>
+                                </span>
+                                <time class="text-[11px] text-ink-subtle shrink-0" datetime="{{ $notice->created_at->toIso8601String() }}">{{ $notice->created_at->diffForHumans() }}</time>
+                            </a>
+                        @empty
+                            <p class="px-4 py-8 text-center text-xs text-ink-muted">لا توجد طلبات جديدة. أحسنت! 🎉</p>
+                        @endforelse
+                    </div>
+                    <a href="{{ route('admin.messages.index') }}" class="block px-4 py-2.5 border-t border-line text-center text-xs font-bold text-amber-500 hover:bg-surface-hover">عرض كل الطلبات</a>
+                </x-admin.dropdown>
+
+                <!-- Theme -->
                 <button type="button" x-on:click="window.toggleSiteTheme()"
-                    class="p-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 hover:text-white transition-colors cursor-pointer border border-slate-700/60"
+                    class="inline-flex items-center justify-center h-9 w-9 rounded-xl border border-line bg-surface text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors"
                     title="تبديل المظهر النهاري / الليلي" aria-label="تبديل المظهر النهاري / الليلي">
-                    <x-admin.icon name="sun" class="w-4 h-4 theme-icon-sun text-amber-400" />
-                    <x-admin.icon name="moon" class="w-4 h-4 theme-icon-moon text-blue-400" style="display: none;" />
+                    <x-admin.icon name="sun" class="w-[18px] h-[18px] theme-icon-sun text-amber-500" />
+                    <x-admin.icon name="moon" class="w-[18px] h-[18px] theme-icon-moon" style="display: none;" />
                 </button>
 
-                <a href="{{ route('home') }}" target="_blank" rel="noopener"
-                    class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500 text-amber-400 hover:text-white border border-amber-500/30 transition-all"
-                    aria-label="معاينة الموقع في نافذة جديدة">
-                    <x-admin.icon name="external" class="w-3.5 h-3.5" />
-                    <span class="hidden sm:inline">معاينة الموقع</span>
-                </a>
+                <!-- User menu -->
+                <x-admin.dropdown label="قائمة الحساب" width="w-64" class="!h-9 !min-w-0 ps-1 pe-1 sm:pe-2.5 gap-2">
+                    <x-slot:trigger>
+                        <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-sm font-black flex items-center justify-center" aria-hidden="true">{{ mb_substr($adminUser->name, 0, 1) }}</span>
+                        <span class="hidden sm:block text-xs font-bold text-ink max-w-28 truncate">{{ $adminUser->name }}</span>
+                        <x-admin.icon name="chevron-down" class="hidden sm:block w-3.5 h-3.5" />
+                    </x-slot:trigger>
+                    <div class="px-4 py-3 border-b border-line">
+                        <p class="text-sm font-bold text-ink truncate">{{ $adminUser->name }}</p>
+                        <p class="text-xs text-ink-muted truncate" dir="ltr">{{ $adminUser->email }}</p>
+                        <span class="inline-block mt-2 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-500">{{ $adminRoleLabel }}</span>
+                    </div>
+                    <div class="p-1.5 text-sm">
+                        <a href="{{ route('admin.profile.edit') }}" class="flex items-center gap-2.5 px-3 h-9 rounded-lg text-ink hover:bg-surface-hover">
+                            <x-admin.icon name="user" class="w-4 h-4 text-ink-subtle" /> حسابي وكلمة المرور
+                        </a>
+                        <a href="{{ route('home') }}" target="_blank" rel="noopener" class="flex items-center gap-2.5 px-3 h-9 rounded-lg text-ink hover:bg-surface-hover">
+                            <x-admin.icon name="external" class="w-4 h-4 text-ink-subtle" /> معاينة الموقع
+                        </a>
+                    </div>
+                    <form method="POST" action="{{ route('admin.logout') }}" class="p-1.5 border-t border-line">
+                        @csrf
+                        <button type="submit" class="w-full flex items-center gap-2.5 px-3 h-9 rounded-lg text-sm text-red-500 hover:bg-red-500/10">
+                            <x-admin.icon name="logout" class="w-4 h-4" /> تسجيل الخروج
+                        </button>
+                    </form>
+                </x-admin.dropdown>
             </div>
         </header>
 
         {{-- Validation summary (field errors are also shown next to each field). Flash messages appear as toasts. --}}
         @if($errors->any())
             <div class="px-4 sm:px-8 pt-6">
-                <x-admin.alert variant="danger">
-                    <strong class="font-bold block mb-1">يرجى مراجعة الأخطاء التالية وتصحيحها:</strong>
-                    <ul class="list-disc list-inside space-y-0.5 text-xs">
-                        @foreach($errors->all() as $err)
-                            <li>{{ $err }}</li>
-                        @endforeach
-                    </ul>
-                </x-admin.alert>
+                <div class="mx-auto max-w-[1440px]">
+                    <x-admin.alert variant="danger">
+                        <strong class="font-bold block mb-1">يرجى مراجعة الأخطاء التالية وتصحيحها:</strong>
+                        <ul class="list-disc list-inside space-y-0.5 text-xs">
+                            @foreach($errors->all() as $err)
+                                <li>{{ $err }}</li>
+                            @endforeach
+                        </ul>
+                    </x-admin.alert>
+                </div>
             </div>
         @endif
 
-        <main id="admin-main" tabindex="-1" class="flex-1 p-4 sm:p-8 focus:outline-none">
-            @yield('content')
+        <main id="admin-main" tabindex="-1" class="flex-1 px-4 sm:px-8 py-6 sm:py-8 focus:outline-none">
+            <div class="mx-auto w-full max-w-[1440px]">
+                @yield('content')
+            </div>
         </main>
     </div>
 

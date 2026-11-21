@@ -102,13 +102,29 @@ class AdminAuthAndDashboardTest extends TestCase
         $response->assertSee('aria-current="page"', false);
         $response->assertDontSee('طوارئ 24/7 نشط', false);
 
-        // Check theme style includes admin breadcrumb styling
-        $response->assertSee('html.theme-light .admin-header', false);
-        $response->assertSee('html.theme-light .admin-breadcrumb', false);
+        // The shell is built on design tokens (light mode via admin.css), and the
+        // public header light-mode rules no longer reach the admin header.
+        $response->assertSee('bg-surface/80', false);
+        $response->assertSee('html.theme-light header:not(.admin-header) nav a', false);
+        $response->assertSee('admin-aside', false);
 
         // Global confirmation dialog and toast stack are included
         $response->assertSee('x-data="confirmDialog"', false);
         $response->assertSee('role="alertdialog"', false);
         $response->assertSee('$store.toasts.items', false);
+    }
+
+    public function test_top_bar_shows_unread_requests_and_account_menu(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true, 'email' => 'owner@example.com']);
+        \App\Models\ContactMessage::factory()->create(['name' => 'عميل ينتظر الرد', 'is_read' => false, 'is_emergency' => true]);
+
+        $this->actingAs($admin)->get(route('admin.messages.index'))
+            ->assertOk()
+            ->assertSee('الطلبات غير المقروءة (1)')
+            ->assertSee('عميل ينتظر الرد')
+            ->assertSee('owner@example.com')
+            ->assertSee(route('admin.profile.edit'), false)
+            ->assertSee('إضافة سريعة');
     }
 }

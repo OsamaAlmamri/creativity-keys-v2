@@ -418,19 +418,19 @@
     }
 
     /* 6. Navigation Bar & Header in Light Mode */
-    html.theme-light header {
+    html.theme-light header:not(.admin-header) {
         background-color: rgba(255, 255, 255, 0.95) !important;
         border-bottom-color: #e2e8f0 !important;
         box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05) !important;
     }
 
-    html.theme-light header a > span.text-white {
+    html.theme-light header:not(.admin-header) a > span.text-white {
         color: #0f172a !important;
     }
 
   
 
-    html.theme-light header nav a {
+    html.theme-light header:not(.admin-header) nav a {
         background-color: transparent !important;
         border: none !important;
         box-shadow: none !important;
@@ -438,47 +438,11 @@
         font-weight: 600 !important;
     }
 
-    html.theme-light header nav a:hover {
+    html.theme-light header:not(.admin-header) nav a:hover {
         color: #0f172a !important;
         background-color: #ffffff !important;
         border: none !important;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
-    }
-
-    /* Admin Navigation & Breadcrumb in Light Mode */
-    html.theme-light .admin-header {
-        background-color: rgba(255, 255, 255, 0.95) !important;
-        border-bottom-color: #e2e8f0 !important;
-    }
-
-    html.theme-light .admin-header nav,
-    html.theme-light nav.admin-breadcrumb {
-        background-color: transparent !important;
-        background: transparent !important;
-        border: none !important;
-        border-color: transparent !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-    }
-
-    html.theme-light .admin-header nav a,
-    html.theme-light nav.admin-breadcrumb a {
-        background-color: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-        color: #64748b !important;
-        font-weight: 700 !important;
-    }
-
-    html.theme-light .admin-header nav a:hover,
-    html.theme-light nav.admin-breadcrumb a:hover {
-        color: #0f172a !important;
-        background-color: transparent !important;
-        box-shadow: none !important;
-    }
-
-    html.theme-light .admin-breadcrumb h1 {
-        color: #0f172a !important;
     }
 
     /* Mobile Dropdown Menu in Light Mode */
@@ -721,71 +685,61 @@
 
     /* 11. ADMIN PANEL COMPLETE LIGHT MODE STYLING */
     /* Admin Sidebar */
-    html.theme-light aside {
+    html.theme-light aside:not(.admin-aside) {
         background-color: #ffffff !important;
         border-left-color: #e2e8f0 !important;
         box-shadow: 1px 0 3px 0 rgba(0, 0, 0, 0.03) !important;
     }
 
-    html.theme-light aside .border-b,
-    html.theme-light aside .border-t {
+    html.theme-light aside:not(.admin-aside) .border-b,
+    html.theme-light aside:not(.admin-aside) .border-t {
         border-color: #e2e8f0 !important;
     }
 
-    html.theme-light aside .sidebar-section-title {
+    html.theme-light aside:not(.admin-aside) .sidebar-section-title {
         color: #64748b !important;
     }
 
-    html.theme-light aside .sidebar-section-divider {
+    html.theme-light aside:not(.admin-aside) .sidebar-section-divider {
         background-color: #e2e8f0 !important;
     }
 
-    html.theme-light aside nav a:not([class*="bg-amber-500"]) {
+    html.theme-light aside:not(.admin-aside) nav a:not([class*="bg-amber-500"]) {
         color: #475569 !important;
     }
 
-    html.theme-light aside nav a:not([class*="bg-amber-500"]):hover {
+    html.theme-light aside:not(.admin-aside) nav a:not([class*="bg-amber-500"]):hover {
         background-color: #f1f5f9 !important;
         color: #0f172a !important;
     }
 
-    html.theme-light aside nav a:not([class*="bg-amber-500"]) .bg-slate-800\/60 {
+    html.theme-light aside:not(.admin-aside) nav a:not([class*="bg-amber-500"]) .bg-slate-800\/60 {
         background-color: #f1f5f9 !important;
         color: #64748b !important;
     }
 
-    html.theme-light aside nav a:not([class*="bg-amber-500"]):hover .bg-slate-800\/60 {
+    html.theme-light aside:not(.admin-aside) nav a:not([class*="bg-amber-500"]):hover .bg-slate-800\/60 {
         background-color: #e2e8f0 !important;
         color: #0f172a !important;
     }
 
-    html.theme-light aside .bg-slate-950\/60,
-    html.theme-light aside .bg-slate-950\/40 {
+    html.theme-light aside:not(.admin-aside) .bg-slate-950\/60,
+    html.theme-light aside:not(.admin-aside) .bg-slate-950\/40 {
         background-color: #f8fafc !important;
     }
 
-    html.theme-light aside .bg-slate-900\/80 {
+    html.theme-light aside:not(.admin-aside) .bg-slate-900\/80 {
         background-color: #ffffff !important;
         border-color: #e2e8f0 !important;
     }
 
-    html.theme-light aside .sidebar-text span.text-white,
-    html.theme-light aside .sidebar-text div.text-white {
+    html.theme-light aside:not(.admin-aside) .sidebar-text span.text-white,
+    html.theme-light aside:not(.admin-aside) .sidebar-text div.text-white {
         color: #0f172a !important;
     }
 
-    html.theme-light aside .sidebar-toggle-arrow {
+    html.theme-light aside:not(.admin-aside) .sidebar-toggle-arrow {
         color: #64748b !important;
-    }
-
-    /* Admin Topbar */
-    html.theme-light div.flex-1 > header.h-16 {
-        background-color: rgba(255, 255, 255, 0.95) !important;
-        border-bottom-color: #e2e8f0 !important;
-    }
-
-    html.theme-light div.flex-1 > header.h-16 h1 {
-        color: #0f172a !important;
     }
 
     /* Admin Tables */

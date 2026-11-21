@@ -174,7 +174,7 @@ class ThemeManagementTest extends TestCase
         $response->assertSee('html.theme-light body', false);
         $response->assertSee('html.theme-light .bg-emerald-600', false);
         $response->assertSee('html.theme-light h1', false);
-        $response->assertSee('html.theme-light header nav a', false);
+        $response->assertSee('html.theme-light header:not(.admin-header) nav a', false);
         $response->assertSee('html.theme-light aside', false);
     }
 

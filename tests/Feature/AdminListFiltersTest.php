@@ -52,6 +52,7 @@ class AdminListFiltersTest extends TestCase
         Review::factory()->create(['client_name' => 'عميل معتمد', 'is_approved' => true]);
         Review::factory()->create(['client_name' => 'عميل بانتظار', 'is_approved' => false]);
         User::factory()->create(['name' => 'مشرف الفرع', 'role' => 'manager']);
+        $otherAdmin = User::factory()->create(['role' => 'admin']);
 
         $this->actingAs($this->admin)->get(route('admin.gallery.index', ['status' => 'hidden']))
             ->assertSee('صورة مخفية')->assertDontSee('صورة ظاهرة');
@@ -60,13 +61,14 @@ class AdminListFiltersTest extends TestCase
             ->assertSee('عميل بانتظار')->assertDontSee('عميل معتمد');
 
         $this->actingAs($this->admin)->get(route('admin.users.index', ['role' => 'manager']))
-            ->assertSee('مشرف الفرع')->assertDontSee($this->admin->email);
+            ->assertSee('مشرف الفرع')->assertDontSee($otherAdmin->email);
     }
 
     public function test_messages_can_be_searched_by_phone_and_date_range(): void
     {
-        ContactMessage::factory()->create(['name' => 'عميل قديم', 'phone' => '0501111111', 'created_at' => now()->subDays(10)]);
-        ContactMessage::factory()->create(['name' => 'عميل جديد', 'phone' => '0502222222', 'created_at' => now()]);
+        // Read, so they don't also appear in the header's unread notifications.
+        ContactMessage::factory()->create(['name' => 'عميل قديم', 'phone' => '0501111111', 'is_read' => true, 'created_at' => now()->subDays(10)]);
+        ContactMessage::factory()->create(['name' => 'عميل جديد', 'phone' => '0502222222', 'is_read' => true, 'created_at' => now()]);
 
         $this->actingAs($this->admin)->get(route('admin.messages.index', ['q' => '0502222222']))
             ->assertSee('عميل جديد')->assertDontSee('عميل قديم');
