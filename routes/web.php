@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\BulkActionController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\GalleryController;
+use App\Http\Controllers\Admin\GlobalSearchController;
 use App\Http\Controllers\Admin\PasswordResetController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\ReorderController;
@@ -86,6 +87,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     // مسارات لوحة التحكم المحمية
     Route::middleware(['auth', 'admin'])->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/search', GlobalSearchController::class)->middleware('throttle:60,1')->name('search');
 
         // الملف الشخصي للمستخدم الحالي
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

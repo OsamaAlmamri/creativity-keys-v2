@@ -63,6 +63,11 @@ html.theme-light {
     outline-offset: 2px;
 }
 
+/* The palette input sits in an obvious focused dialog; no extra ring. */
+.admin-shell .palette-input:focus-visible {
+    outline: none;
+}
+
 /* Visually hidden radio/checkbox cards: show focus on the card itself. */
 .admin-shell label:has(> input.sr-only:focus-visible),
 .admin-shell label:has(input.peer.sr-only:focus-visible) {

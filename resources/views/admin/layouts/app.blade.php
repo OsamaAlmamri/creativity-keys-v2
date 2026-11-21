@@ -102,7 +102,14 @@
 
             <!-- Actions -->
             <div class="flex items-center gap-2 shrink-0">
-                @yield('header_search')
+                <!-- Search (Ctrl+K) -->
+                <button type="button" x-on:click="$dispatch('open-palette')"
+                    class="inline-flex items-center gap-2 h-9 w-9 lg:w-64 justify-center lg:justify-start lg:px-3 rounded-xl border border-line bg-surface text-ink-subtle hover:text-ink-muted hover:bg-surface-hover transition-colors"
+                    aria-label="بحث في لوحة التحكم (Ctrl+K)" title="بحث (Ctrl+K)">
+                    <x-admin.icon name="search" class="w-[18px] h-[18px] shrink-0" />
+                    <span class="hidden lg:inline text-xs flex-1 text-start">بحث في لوحة التحكم...</span>
+                    <kbd class="hidden lg:inline text-[10px] font-mono border border-line rounded px-1.5 py-0.5">Ctrl K</kbd>
+                </button>
 
                 <!-- Quick add -->
                 <x-admin.dropdown label="إضافة سريعة" width="w-56" class="hidden sm:inline-flex px-3 gap-1.5 !bg-amber-500 !text-white !border-amber-500 hover:!bg-amber-600">
@@ -225,6 +232,8 @@
     </div>
 
     <x-admin.toast-stack />
+
+    @include('admin.partials.command-palette')
 
     @include('admin.partials.delete-modal')
 

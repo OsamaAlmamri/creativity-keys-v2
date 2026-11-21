@@ -530,6 +530,97 @@ Alpine.data('richEditor', (initialHtml = '') => {
 });
 
 /* ------------------------------------------------------------------ */
+/* Command palette (Ctrl/Cmd+K): jump to pages and search content.     */
+/* ------------------------------------------------------------------ */
+Alpine.data('commandPalette', ({ endpoint, pages = [] }) => ({
+    open: false,
+    query: '',
+    groups: [],
+    loading: false,
+    active: 0,
+    timer: null,
+    request: null,
+
+    init() {
+        document.addEventListener('keydown', (event) => {
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+                event.preventDefault();
+                this.open ? this.hide() : this.show();
+            }
+        });
+    },
+
+    show() {
+        this.open = true;
+        this.$nextTick(() => this.$refs.input?.focus());
+    },
+
+    hide() {
+        this.open = false;
+        this.query = '';
+        this.groups = [];
+        this.active = 0;
+    },
+
+    get pageMatches() {
+        const term = this.query.trim();
+        const list = term === '' ? pages : pages.filter((page) => page.title.includes(term) || (page.keywords ?? '').includes(term));
+        return list.slice(0, term === '' ? 8 : 5);
+    },
+
+    get items() {
+        return [...this.pageMatches, ...this.groups.flatMap((group) => group.items)];
+    },
+
+    indexOf(item) {
+        return this.items.indexOf(item);
+    },
+
+    search() {
+        clearTimeout(this.timer);
+        this.active = 0;
+        const term = this.query.trim();
+
+        if (term.length < 2) {
+            this.groups = [];
+            this.loading = false;
+            return;
+        }
+
+        this.loading = true;
+        this.timer = setTimeout(async () => {
+            this.request?.abort();
+            this.request = new AbortController();
+            try {
+                const response = await fetch(`${endpoint}?q=${encodeURIComponent(term)}`, {
+                    headers: { Accept: 'application/json' },
+                    signal: this.request.signal,
+                });
+                const data = await response.json();
+                this.groups = data.groups ?? [];
+                this.active = 0;
+            } catch (error) {
+                if (error.name !== 'AbortError') this.groups = [];
+            } finally {
+                this.loading = false;
+            }
+        }, 200);
+    },
+
+    move(step) {
+        const count = this.items.length;
+        if (count === 0) return;
+        this.active = (this.active + step + count) % count;
+        this.$nextTick(() => document.getElementById(`palette-item-${this.active}`)?.scrollIntoView({ block: 'nearest' }));
+    },
+
+    go(index = this.active) {
+        const item = this.items[index];
+        if (item) window.location.href = item.url;
+    },
+}));
+
+/* ------------------------------------------------------------------ */
 /* Settings page tabs with shareable URLs (/admin/settings/{tab}) and   */
 /* browser back/forward support.                                       */
 /* ------------------------------------------------------------------ */
