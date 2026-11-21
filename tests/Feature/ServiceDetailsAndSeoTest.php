@@ -101,6 +101,20 @@ class ServiceDetailsAndSeoTest extends TestCase
         $response->assertSee('<link rel="canonical" href="'.route('services.show', $service->slug).'">', false);
     }
 
+    public function test_service_schema_has_no_offer_without_a_price(): void
+    {
+        $service = Service::factory()->create(['is_active' => true, 'price_starting_at' => 'حسب الطلب']);
+
+        $this->get(route('services.show', $service->slug))
+            ->assertOk()
+            ->assertDontSee('"@type":"Offer"', false);
+
+        $service->update(['price_starting_at' => '150 - 300 ر.س']);
+
+        $this->get(route('services.show', $service->slug))
+            ->assertSee('"@type":"Offer","price":"150"', false);
+    }
+
     public function test_inactive_service_returns_404(): void
     {
         $service = Service::create([

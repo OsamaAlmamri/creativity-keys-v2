@@ -85,6 +85,20 @@ class Service extends Model
         return $this->hasMany(ServicePricingTier::class)->orderBy('sort_order')->orderBy('id');
     }
 
+    /**
+     * The first number in the free-text starting price ("يبدأ من 150 ر.س", "150 - 300", "١٥٠"),
+     * or null when the text has no number.
+     */
+    public function startingPriceAmount(): ?string
+    {
+        $text = strtr((string) $this->price_starting_at, [
+            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+            '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9', '٫' => '.',
+        ]);
+
+        return preg_match('/\d+(?:\.\d+)?/', $text, $match) ? $match[0] : null;
+    }
+
     public function getImageUrlAttribute(): string
     {
         $map = [

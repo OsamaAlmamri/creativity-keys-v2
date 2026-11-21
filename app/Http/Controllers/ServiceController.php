@@ -80,12 +80,16 @@ class ServiceController extends Controller
                 '@type' => 'City',
                 'name' => $cityName,
             ],
-            'offers' => [
-                '@type' => 'Offer',
-                'price' => $service->price_starting_at ? preg_replace('/[^0-9]/', '', $service->price_starting_at) : '100',
-                'priceCurrency' => 'SAR',
-            ],
         ];
+
+        // Only advertise a price the admin actually entered.
+        if (($price = $service->startingPriceAmount()) !== null) {
+            $serviceSchema['offers'] = [
+                '@type' => 'Offer',
+                'price' => $price,
+                'priceCurrency' => 'SAR',
+            ];
+        }
 
         // Structured Schema: FAQPage (if faqs exist)
         $faqSchema = null;
