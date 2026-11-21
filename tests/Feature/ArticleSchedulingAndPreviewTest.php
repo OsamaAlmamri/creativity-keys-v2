@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Article;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
@@ -26,9 +27,8 @@ class ArticleSchedulingAndPreviewTest extends TestCase
         $this->get(route('articles.show', $scheduled->slug))->assertOk();
     }
 
-    public function test_schedule_time_is_entered_in_the_display_timezone(): void
+    public function test_schedule_time_is_entered_in_riyadh_time(): void
     {
-        config(['app.display_timezone' => 'Asia/Riyadh']);
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
         $article = Article::factory()->create();
 
@@ -42,7 +42,7 @@ class ArticleSchedulingAndPreviewTest extends TestCase
         ])->assertSessionHasNoErrors();
 
         // The field is Riyadh time: 10:00 there is 07:00 UTC.
-        $this->assertTrue($article->fresh()->published_at->equalTo(\Illuminate\Support\Carbon::parse('2030-01-01 07:00', 'UTC')));
+        $this->assertTrue($article->fresh()->published_at->equalTo(Carbon::parse('2030-01-01 07:00', 'UTC')));
     }
 
     public function test_drafts_can_be_previewed_only_through_a_signed_link(): void

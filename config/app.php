@@ -77,13 +77,6 @@ return [
     'timezone' => 'Asia/Riyadh',
 
     /*
-    | Timezone the admins think in. Date/time inputs in the admin panel (e.g.
-    | scheduled publishing) are entered and shown in this zone and stored in
-    | the application timezone above.
-    */
-    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Asia/Riyadh'),
-
-    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------

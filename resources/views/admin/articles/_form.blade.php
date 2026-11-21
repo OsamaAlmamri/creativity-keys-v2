@@ -59,8 +59,8 @@
         activeBadge="منشور" inactiveBadge="مسودة" />
 
     <x-admin.form.input type="datetime-local" name="published_at" label="تاريخ ووقت النشر (اختياري)" dir="ltr" class="sm:max-w-xs"
-        :value="$article->published_at?->copy()->setTimezone(config('app.display_timezone'))->format('Y-m-d\TH:i')"
-        hint="اختر وقتاً مستقبلياً لجدولة النشر: يبقى المقال مخفياً عن الزوار حتى يحين الموعد (مع تفعيل حالة النشر)." />
+        :value="$article->published_at?->format('Y-m-d\TH:i')"
+        hint="بتوقيت الرياض. اختر وقتاً مستقبلياً لجدولة النشر: يبقى المقال مخفياً عن الزوار حتى يحين الموعد (مع تفعيل حالة النشر)." />
 
     <div class="pt-4 flex items-center justify-end gap-3 border-t border-slate-800">
         <x-admin.button variant="secondary" :href="route('admin.articles.index')">إلغاء</x-admin.button>

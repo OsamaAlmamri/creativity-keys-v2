@@ -44,7 +44,7 @@ class ActivityLogController extends Controller
         }
 
         return rescue(
-            fn () => Carbon::createFromFormat('Y-m-d', $value, config('app.display_timezone'))->startOfDay()->setTimezone(config('app.timezone')),
+            fn () => Carbon::createFromFormat('Y-m-d', $value)->startOfDay(),
             report: false
         );
     }

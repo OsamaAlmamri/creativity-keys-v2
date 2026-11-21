@@ -115,7 +115,7 @@
 
             @if($isPreview ?? false)
                 <div role="status" class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/40 text-amber-300 text-sm font-bold">
-                    معاينة خاصة: هذا المقال {{ $article->isScheduled() ? 'مجدول للنشر في '.$article->published_at->copy()->setTimezone(config('app.display_timezone'))->format('Y-m-d H:i') : 'غير منشور بعد' }} ولا يظهر للزوار.
+                    معاينة خاصة: هذا المقال {{ $article->isScheduled() ? 'مجدول للنشر في '.$article->published_at->format('Y-m-d H:i') : 'غير منشور بعد' }} ولا يظهر للزوار.
                 </div>
             @endif
 

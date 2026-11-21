@@ -136,7 +136,7 @@ class ArticleController extends Controller
     }
 
     /**
-     * The scheduling field is entered in the admins' timezone; store it in the app timezone.
+     * Parse the optional publish date/time field (local Riyadh time, like the app).
      *
      * @param  array<string, mixed>  $validated
      */
@@ -146,6 +146,6 @@ class ArticleController extends Controller
             return null;
         }
 
-        return Carbon::parse($validated['published_at'], config('app.display_timezone'))->setTimezone(config('app.timezone'));
+        return Carbon::parse($validated['published_at']);
     }
 }

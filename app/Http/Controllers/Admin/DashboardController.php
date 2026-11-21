@@ -66,18 +66,17 @@ class DashboardController extends Controller
     }
 
     /**
-     * Messages received per day over the last 30 days (days in the admins' timezone).
+     * Messages received per day over the last 30 days.
      *
      * @return Collection<int, array{date: string, label: string, count: int}>
      */
     private function messagesPerDay(): Collection
     {
-        $timezone = config('app.display_timezone');
-        $start = now($timezone)->startOfDay()->subDays(self::CHART_DAYS - 1);
+        $start = now()->startOfDay()->subDays(self::CHART_DAYS - 1);
 
-        $counts = ContactMessage::where('created_at', '>=', $start->copy()->setTimezone(config('app.timezone')))
+        $counts = ContactMessage::where('created_at', '>=', $start)
             ->pluck('created_at')
-            ->countBy(fn (Carbon $createdAt) => $createdAt->copy()->setTimezone($timezone)->toDateString());
+            ->countBy(fn (Carbon $createdAt) => $createdAt->toDateString());
 
         return collect(range(0, self::CHART_DAYS - 1))->map(function (int $offset) use ($start, $counts) {
             $day = $start->copy()->addDays($offset);

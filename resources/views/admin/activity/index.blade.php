@@ -54,7 +54,7 @@
                         <tr class="align-top hover:bg-slate-800/40 transition-colors">
                             <td data-label="الوقت" class="px-6 py-4 whitespace-nowrap text-slate-400">
                                 <time datetime="{{ $log->created_at->toIso8601String() }}"
-                                    title="{{ $log->created_at->copy()->setTimezone(config('app.display_timezone'))->format('Y-m-d H:i') }}">
+                                    title="{{ $log->created_at->format('Y-m-d H:i') }}">
                                     {{ $log->created_at->diffForHumans() }}
                                 </time>
                             </td>
