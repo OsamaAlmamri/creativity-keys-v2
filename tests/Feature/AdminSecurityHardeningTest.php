@@ -92,4 +92,40 @@ class AdminSecurityHardeningTest extends TestCase
 
         $this->assertGuest();
     }
+
+    public function test_contact_honeypot_silently_drops_spam(): void
+    {
+        $this->post(route('contact.store'), [
+            'name' => 'Spam Bot',
+            'phone' => '0500000000',
+            'message' => 'Buy now',
+            'website' => 'https://spam.example',
+        ])->assertRedirect();
+
+        $this->assertDatabaseCount('contact_messages', 0);
+    }
+
+    public function test_contact_json_response_does_not_echo_saved_record(): void
+    {
+        $this->postJson(route('contact.store'), [
+            'name' => 'عميل',
+            'phone' => '0500000000',
+            'message' => 'أحتاج نسخ مفتاح',
+        ])->assertOk()
+            ->assertJsonMissingPath('data')
+            ->assertJsonPath('success', true);
+
+        $this->assertSame(1, ContactMessage::count());
+    }
+
+    public function test_contact_form_is_rate_limited(): void
+    {
+        $payload = ['name' => 'عميل', 'phone' => '0500000000', 'message' => 'طلب'];
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->post(route('contact.store'), $payload)->assertRedirect();
+        }
+
+        $this->post(route('contact.store'), $payload)->assertTooManyRequests();
+    }
 }

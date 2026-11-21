@@ -9,8 +9,15 @@ use Illuminate\Http\Request;
 
 class ContactController extends Controller
 {
+    public const SUCCESS_MESSAGE = 'تم استلام طلبك بنجاح! سيتواصل معك أقرب فني متخصص خلال دقائق معدودة.';
+
     public function store(Request $request): RedirectResponse|JsonResponse
     {
+        // Honeypot: الحقل مخفي عن الزوار، تعبئته تعني أن المرسل روبوت سبام
+        if ($request->filled('website')) {
+            return $this->successResponse($request);
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:100',
             'phone' => 'required|string|max:20',
@@ -26,17 +33,21 @@ class ContactController extends Controller
 
         $validated['is_emergency'] = $request->boolean('is_emergency');
 
-        $contactMessage = ContactMessage::create($validated);
+        ContactMessage::create($validated);
 
+        return $this->successResponse($request);
+    }
+
+    protected function successResponse(Request $request): RedirectResponse|JsonResponse
+    {
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'تم استلام طلبك بنجاح! سيتواصل معك أقرب فني متخصص خلال دقائق.',
-                'data' => $contactMessage,
+                'message' => self::SUCCESS_MESSAGE,
             ]);
         }
 
         return redirect()->to(url()->previous().'#contact')
-            ->with('success', 'تم استلام طلبك بنجاح! سيتواصل معك أقرب فني متخصص خلال دقائق معدودة.');
+            ->with('success', self::SUCCESS_MESSAGE);
     }
 }

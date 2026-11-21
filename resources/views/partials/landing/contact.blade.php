@@ -88,6 +88,12 @@
             <form action="{{ route('contact.store') }}" method="POST" class="space-y-4">
                 @csrf
 
+                <!-- Honeypot: hidden from humans, bots that fill it are silently ignored -->
+                <div aria-hidden="true" class="absolute -start-[9999px] w-px h-px overflow-hidden">
+                    <label for="website">اترك هذا الحقل فارغاً</label>
+                    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+                </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <!-- Full Name -->
                     <div>
