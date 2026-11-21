@@ -4,274 +4,165 @@
 
 @section('content')
 
+    @php
+        $ratingOptions = [
+            5 => '★★★★★ (5 نجوم - ممتاز)',
+            4 => '★★★★☆ (4 نجوم - جيد جداً)',
+            3 => '★★★☆☆ (3 نجوم - جيد)',
+            2 => '★★☆☆☆ (نجمتان - مقبول)',
+            1 => '★☆☆☆☆ (نجمة واحدة - ضعيف)',
+        ];
+
+        $editPayload = fn ($review) => [
+            'action' => route('admin.reviews.update', $review),
+            'id' => $review->id,
+            'client_name' => $review->client_name,
+            'client_title' => $review->client_title ?? '',
+            'rating' => (string) $review->rating,
+            'service_rendered' => $review->service_rendered ?? '',
+            'comment' => $review->comment,
+            'is_approved' => (bool) $review->is_approved,
+        ];
+
+        $reopenEdit = old('_bag') === 'edit' && old('_edit_id');
+        $reopenPayload = $reopenEdit ? [
+            'action' => route('admin.reviews.update', old('_edit_id')),
+            'id' => old('_edit_id'),
+            'client_name' => old('client_name', ''),
+            'client_title' => old('client_title', ''),
+            'rating' => (string) old('rating', 5),
+            'service_rendered' => old('service_rendered', ''),
+            'comment' => old('comment', ''),
+            'is_approved' => (bool) old('is_approved'),
+        ] : [];
+    @endphp
+
     <div class="space-y-8">
 
-        <!-- Header -->
-        <div class="flex items-center justify-between">
-            <div>
-                <h2 class="text-xl font-black text-white">آراء وتقييمات العملاء</h2>
-                <p class="text-xs text-slate-400">إدارة التقييمات المعروضة في قسم "آراء العملاء" بالصفحة الرئيسية</p>
-            </div>
-        </div>
+        <x-admin.page-header title="آراء وتقييمات العملاء"
+            subtitle="إدارة التقييمات المعروضة في قسم «آراء العملاء» بالصفحة الرئيسية" />
 
-        <!-- Add Review Card -->
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl">
-            <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                إضافة تقييم جديد
-            </h3>
-
+        <!-- Add Review -->
+        <x-admin.card title="إضافة تقييم جديد">
             <form action="{{ route('admin.reviews.store') }}" method="POST" class="space-y-6">
                 @csrf
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                    <!-- Client Name -->
-                    <div class="space-y-1.5">
-                        <label for="client_name" class="block text-xs font-bold text-slate-300">اسم العميل <span
-                                class="text-amber-400">*</span></label>
-                        <input type="text" id="client_name" name="client_name" value="{{ old('client_name') }}" required
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none"
-                            placeholder="مثال: تركي الشمري">
-                    </div>
+                    <x-admin.form.input name="client_name" label="اسم العميل" required placeholder="مثال: تركي الشمري" />
+                    <x-admin.form.input name="client_title" label="المدينة أو الحي"
+                        :value="'حي الروضة، '.\App\Models\Setting::get('city_name', 'جدة')" />
+                    <x-admin.form.select name="rating" label="التقييم (النجوم)" :options="$ratingOptions" value="5" />
+                </div>
 
-                    <!-- Client Title / City -->
-                    <div class="space-y-1.5">
-                        <label for="client_title" class="block text-xs font-bold text-slate-300">المدينة أو الحي</label>
-                        <input type="text" id="client_title" name="client_title"
-                            value="{{ old('client_title', 'حي الروضة، ' . \App\Models\Setting::get('city_name', 'جدة')) }}"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none">
-                    </div>
-
-                    <!-- Rating Stars -->
-                    <div class="space-y-1.5">
-                        <label for="rating" class="block text-xs font-bold text-slate-300">التقييم (النجوم)</label>
-                        <select id="rating" name="rating"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none">
-                            <option value="5" selected>★★★★★ (5 نجوم - ممتاز)</option>
-                            <option value="4">★★★★☆ (4 نجوم - جيد جداً)</option>
-                            <option value="3">★★★☆☆ (3 نجوم - جيد)</option>
-                        </select>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-end">
+                    <x-admin.form.input name="service_rendered" label="نوع الخدمة المقدمة للعميل" placeholder="مثال: فتح باب شقة طوارئ" />
+                    <div class="pb-2.5">
+                        <x-admin.form.checkbox name="is_approved" label="اعتماد ونشر التقييم في الصفحة الرئيسية فوراً" :checked="true" />
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <!-- Service Rendered -->
-                    <div class="space-y-1.5">
-                        <label for="service_rendered" class="block text-xs font-bold text-slate-300">نوع الخدمة المقدمة
-                            للعميل</label>
-                        <input type="text" id="service_rendered" name="service_rendered"
-                            value="{{ old('service_rendered') }}"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none"
-                            placeholder="مثال: فتح باب شقة طوارئ">
-                    </div>
-
-                    <!-- Approval toggle -->
-                    <div class="flex items-center gap-3 pt-6">
-                        <input type="checkbox" id="is_approved" name="is_approved" value="1" checked
-                            class="w-5 h-5 rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-400">
-                        <label for="is_approved" class="text-xs font-bold text-slate-200 cursor-pointer">
-                            اعتماد ونشر التقييم في الصفحة الرئيسية فوراً
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Comment -->
-                <div class="space-y-1.5">
-                    <label for="comment" class="block text-xs font-bold text-slate-300">نص التقييم أو تجربة العميل <span
-                            class="text-amber-400">*</span></label>
-                    <textarea id="comment" name="comment" rows="3" required
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:border-amber-400 focus:outline-none"
-                        placeholder="أشيد بسرعة الاستجابة واحترافية الفني في قص وبرمجة مفتاح سيارتي...">{{ old('comment') }}</textarea>
-                </div>
+                <x-admin.form.textarea name="comment" label="نص التقييم أو تجربة العميل" rows="3" required
+                    placeholder="أشيد بسرعة الاستجابة واحترافية الفني في قص وبرمجة مفتاح سيارتي..." />
 
                 <div class="flex justify-end">
-                    <button type="submit"
-                        class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-black text-xs transition-colors shadow-lg shadow-amber-500/20">
-                        حفظ التقييم
-                    </button>
+                    <x-admin.button icon="plus" loading-text="جاري الحفظ...">حفظ التقييم</x-admin.button>
                 </div>
             </form>
-        </div>
+        </x-admin.card>
 
-        <!-- Reviews List Table -->
-        <div class="rounded-3xl bg-slate-900 border border-slate-800 overflow-hidden shadow-xl">
-            <div class="p-6 border-b border-slate-800">
-                <h3 class="text-base font-bold text-white">التقييمات المسجلة ({{ $reviews->total() }})</h3>
-            </div>
+        <!-- Reviews List -->
+        <x-admin.card :title="'التقييمات المسجلة ('.$reviews->total().')'" :padding="false">
+            @if($reviews->isEmpty())
+                <x-admin.empty-state icon="star" title="لا توجد تقييمات مسجلة بعد"
+                    description="أضف آراء عملائك لتظهر في قسم آراء العملاء بالصفحة الرئيسية." />
+            @else
+                <x-admin.table>
+                    <x-slot:head>
+                        <th scope="col" class="px-6 py-4">الحالة</th>
+                        <th scope="col" class="px-6 py-4">العميل</th>
+                        <th scope="col" class="px-6 py-4">التقييم</th>
+                        <th scope="col" class="px-6 py-4">الخدمة</th>
+                        <th scope="col" class="px-6 py-4">نص التقييم</th>
+                        <th scope="col" class="px-6 py-4 text-center">إجراءات</th>
+                    </x-slot:head>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-right text-xs">
-                    <thead class="bg-slate-950/60 text-slate-400 font-bold border-b border-slate-800">
-                        <tr>
-                            <th class="px-6 py-4">الحالة</th>
-                            <th class="px-6 py-4">العميل</th>
-                            <th class="px-6 py-4">التقييم</th>
-                            <th class="px-6 py-4">الخدمة</th>
-                            <th class="px-6 py-4">نص التقييم</th>
-                            <th class="px-6 py-4 text-center">إجراءات</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-800">
-                        @forelse($reviews as $rev)
-                            <tr class="hover:bg-slate-800/40 transition-colors">
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <form action="{{ route('admin.reviews.toggle', $rev) }}" method="POST">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit"
-                                            class="px-2.5 py-1 rounded-full text-xs font-bold transition-colors {{ $rev->is_approved ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20' : 'bg-slate-800 text-slate-400 hover:bg-slate-700' }}"
-                                            title="اضغط لتغيير الحالة">
-                                            {{ $rev->is_approved ? 'معتمد ومنشور' : 'مخفي' }}
-                                        </button>
-                                    </form>
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap font-bold text-white">
-                                    {{ $rev->client_name }}
-                                    <div class="text-[11px] text-slate-400 font-normal">{{ $rev->client_title }}</div>
-                                </td>
-                                <td class="px-6 py-4 text-amber-400 font-black whitespace-nowrap">
-                                    {{ str_repeat('★', $rev->rating) }}
-                                </td>
-                                <td class="px-6 py-4 text-slate-300 whitespace-nowrap">
-                                    {{ $rev->service_rendered ?? '—' }}
-                                </td>
-                                <td class="px-6 py-4 text-slate-300 max-w-xs">
-                                    <p class="line-clamp-2">{{ $rev->comment }}</p>
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-center space-x-2 space-x-reverse">
-                                    <button type="button" onclick="openReviewEditModal({{ json_encode($rev) }})"
-                                        class="p-2 rounded-lg bg-slate-800 hover:bg-slate-750 text-slate-300 hover:text-white transition-colors"
-                                        title="تعديل التقييم">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                        </svg>
+                    @foreach($reviews as $rev)
+                        <tr class="hover:bg-slate-800/40 transition-colors">
+                            <td data-label="الحالة" class="px-6 py-4 whitespace-nowrap">
+                                <form action="{{ route('admin.reviews.toggle', $rev) }}" method="POST">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit"
+                                        class="px-2.5 py-1 rounded-full text-xs font-bold transition-colors {{ $rev->is_approved ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20' : 'bg-slate-800 text-slate-400 hover:bg-slate-700' }}"
+                                        aria-label="{{ $rev->is_approved ? 'معتمد ومنشور، اضغط لإخفائه' : 'مخفي، اضغط لاعتماده ونشره' }}">
+                                        {{ $rev->is_approved ? 'معتمد ومنشور' : 'مخفي' }}
                                     </button>
-                                    <form action="{{ route('admin.reviews.destroy', $rev) }}" method="POST" class="inline"
+                                </form>
+                            </td>
+                            <td data-label="العميل" class="px-6 py-4 whitespace-nowrap font-bold text-white">
+                                {{ $rev->client_name }}
+                                <div class="text-xs text-slate-400 font-normal">{{ $rev->client_title }}</div>
+                            </td>
+                            <td data-label="التقييم" class="px-6 py-4 text-amber-400 font-black whitespace-nowrap">
+                                <span aria-label="{{ $rev->rating }} من 5 نجوم">{{ str_repeat('★', $rev->rating) }}<span class="text-slate-700">{{ str_repeat('★', 5 - $rev->rating) }}</span></span>
+                            </td>
+                            <td data-label="الخدمة" class="px-6 py-4 text-slate-300 whitespace-nowrap">{{ $rev->service_rendered ?? '—' }}</td>
+                            <td data-label="نص التقييم" class="px-6 py-4 text-slate-300 max-w-xs">
+                                <p class="line-clamp-2">{{ $rev->comment }}</p>
+                            </td>
+                            <td data-label="" class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center justify-center gap-2">
+                                    <x-admin.icon-button icon="edit" label="تعديل تقييم {{ $rev->client_name }}"
+                                        x-on:click="$dispatch('open-modal', { name: 'edit-review', payload: {{ \Illuminate\Support\Js::from($editPayload($rev)) }} })" />
+                                    <form action="{{ route('admin.reviews.destroy', $rev) }}" method="POST"
                                         data-confirm-title="تأكيد حذف التقييم"
                                         data-item-name="تقييم: {{ $rev->client_name }} ({{ $rev->rating }} نجوم)"
                                         data-confirm-message="هل أنت متأكد من حذف تقييم العميل؟ سيتم حذفه من الموقع بشكل نهائي.">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn-delete p-2 rounded-lg transition-all"
-                                            title="حذف التقييم">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                            </svg>
-                                        </button>
+                                        <x-admin.icon-button type="submit" icon="trash" variant="danger" label="حذف تقييم {{ $rev->client_name }}" class="btn-delete" />
                                     </form>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="px-6 py-8 text-center text-slate-500">
-                                    لا توجد تقييمات مسجلة بعد.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </x-admin.table>
 
-            <div class="p-6 border-t border-slate-800">
-                {{ $reviews->links() }}
-            </div>
-        </div>
+                @if($reviews->hasPages())
+                    <div class="p-6 border-t border-slate-800">{{ $reviews->links() }}</div>
+                @endif
+            @endif
+        </x-admin.card>
 
     </div>
 
     <!-- Edit Review Modal -->
-    <div id="edit-review-modal"
-        class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl space-y-6">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-                <h3 class="text-lg font-bold text-white">تعديل بيانات التقييم</h3>
-                <button type="button" onclick="document.getElementById('edit-review-modal').classList.add('hidden')"
-                    class="text-slate-400 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
+    <x-admin.modal name="edit-review" title="تعديل بيانات التقييم" :open-on-load="$reopenEdit" :payload="$reopenPayload">
+        <form :action="payload.action" method="POST" class="space-y-4">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="_bag" value="edit">
+            <input type="hidden" name="_edit_id" :value="payload.id">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <x-admin.form.input bag="edit" name="client_name" label="اسم العميل" required x-model="payload.client_name" />
+                <x-admin.form.input bag="edit" name="client_title" label="المدينة أو الحي" x-model="payload.client_title" />
             </div>
 
-            <form id="edit-review-form" method="POST" class="space-y-4">
-                @csrf
-                @method('PUT')
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <x-admin.form.select bag="edit" name="rating" label="التقييم بالنجوم" :options="$ratingOptions" x-model="payload.rating" />
+                <x-admin.form.input bag="edit" name="service_rendered" label="نوع الخدمة" x-model="payload.service_rendered" />
+            </div>
 
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="space-y-1.5">
-                        <label class="block text-xs font-bold text-slate-300">اسم العميل <span
-                                class="text-amber-400">*</span></label>
-                        <input type="text" id="edit_rev_name" name="client_name" required
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white text-sm focus:border-amber-400 focus:outline-none">
-                    </div>
+            <x-admin.form.textarea bag="edit" name="comment" label="نص التقييم" rows="3" required x-model="payload.comment" />
 
-                    <div class="space-y-1.5">
-                        <label class="block text-xs font-bold text-slate-300">المدينة أو الحي</label>
-                        <input type="text" id="edit_rev_title" name="client_title"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white text-sm focus:border-amber-400 focus:outline-none">
-                    </div>
-                </div>
+            <x-admin.form.checkbox bag="edit" name="is_approved" label="معتمد ومنشور على الموقع" x-model="payload.is_approved" />
 
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="space-y-1.5">
-                        <label class="block text-xs font-bold text-slate-300">التقييم بالنجوم</label>
-                        <select id="edit_rev_rating" name="rating"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white text-sm focus:border-amber-400 focus:outline-none">
-                            <option value="5">★★★★★ (5 نجوم)</option>
-                            <option value="4">★★★★☆ (4 نجوم)</option>
-                            <option value="3">★★★☆☆ (3 نجوم)</option>
-                            <option value="2">★★☆☆☆ (نجمتان)</option>
-                            <option value="1">★☆☆☆☆ (نجمة واحدة)</option>
-                        </select>
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label class="block text-xs font-bold text-slate-300">نوع الخدمة</label>
-                        <input type="text" id="edit_rev_service" name="service_rendered"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white text-sm focus:border-amber-400 focus:outline-none">
-                    </div>
-                </div>
-
-                <div class="space-y-1.5">
-                    <label class="block text-xs font-bold text-slate-300">نص التقييم <span
-                            class="text-amber-400">*</span></label>
-                    <textarea id="edit_rev_comment" name="comment" rows="3" required
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white text-sm focus:border-amber-400 focus:outline-none"></textarea>
-                </div>
-
-                <div class="flex items-center gap-2 pt-2">
-                    <input type="checkbox" name="is_approved" id="edit_rev_approved" value="1"
-                        class="rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-400">
-                    <label for="edit_rev_approved" class="text-xs font-bold text-slate-300 cursor-pointer">معتمد ومنشور على
-                        الموقع</label>
-                </div>
-
-                <div class="pt-4 flex justify-end gap-3 border-t border-slate-800">
-                    <button type="button" onclick="document.getElementById('edit-review-modal').classList.add('hidden')"
-                        class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-750 text-white font-bold text-xs">إلغاء</button>
-                    <button type="submit"
-                        class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-black text-xs shadow-lg shadow-amber-500/20">حفظ
-                        التعديلات</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <script>
-        function openReviewEditModal(rev) {
-            const form = document.getElementById('edit-review-form');
-            form.action = `/admin/reviews/${rev.id}`;
-            document.getElementById('edit_rev_name').value = rev.client_name;
-            document.getElementById('edit_rev_title').value = rev.client_title || '';
-            document.getElementById('edit_rev_rating').value = rev.rating;
-            document.getElementById('edit_rev_service').value = rev.service_rendered || '';
-            document.getElementById('edit_rev_comment').value = rev.comment;
-            document.getElementById('edit_rev_approved').checked = !!rev.is_approved;
-
-            document.getElementById('edit-review-modal').classList.remove('hidden');
-        }
-    </script>
+            <div class="pt-4 flex justify-end gap-3 border-t border-slate-800">
+                <x-admin.button type="button" variant="secondary" x-on:click="hide()">إلغاء</x-admin.button>
+                <x-admin.button icon="check" loading-text="جاري الحفظ...">حفظ التعديلات</x-admin.button>
+            </div>
+        </form>
+    </x-admin.modal>
 
 @endsection

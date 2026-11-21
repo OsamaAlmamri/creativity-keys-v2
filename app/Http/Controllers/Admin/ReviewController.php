@@ -43,7 +43,7 @@ class ReviewController extends Controller
 
     public function update(Request $request, Review $review): RedirectResponse
     {
-        $validated = $request->validate([
+        $validated = $request->validateWithBag('edit', [
             'client_name' => 'required|string|max:100',
             'client_title' => 'nullable|string|max:100',
             'rating' => 'required|integer|min:1|max:5',
