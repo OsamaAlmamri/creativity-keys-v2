@@ -49,7 +49,33 @@
 
 html {
     scroll-behavior: smooth;
+    /* Anchor jumps land below the sticky header instead of under it. */
+    scroll-padding-top: 6rem;
     font-family: var(--brand-font, 'Cairo', system-ui, -apple-system, sans-serif);
+}
+
+/* Visible keyboard focus everywhere (mouse clicks don't show it). */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--brand-400, #fbbf24);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .animate-ping,
+    .animate-pulse,
+    .animate-bounce {
+        animation: none;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+    }
 }
 
 /* Custom subtle scrollbar */
@@ -58,10 +84,10 @@ html {
     height: 8px;
 }
 ::-webkit-scrollbar-track {
-    background: #0f172a;
+    background: var(--ui-surface);
 }
 ::-webkit-scrollbar-thumb {
-    background: #334155;
+    background: var(--ui-line-strong);
     border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {

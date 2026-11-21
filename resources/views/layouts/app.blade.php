@@ -17,7 +17,11 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="bg-surface-raised text-ink font-sans antialiased selection:bg-amber-500 selection:text-white">
+<body class="bg-surface-raised text-ink font-sans antialiased">
+    <a href="#main"
+        class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[100] focus:rounded-full focus:bg-brand-primary focus:px-5 focus:py-2.5 focus:text-sm focus:font-bold focus:text-on-brand focus:shadow-lg">
+        تخطَّ إلى المحتوى
+    </a>
 
     @if(\App\Models\Setting::get('show_emergency_ticker', '1') == '1')
         <!-- Top Emergency Notification Bar -->
@@ -228,7 +232,7 @@
         </div>
     @endif
 
-    <main>
+    <main id="main" tabindex="-1" class="focus:outline-none">
         @yield('content')
     </main>
 
