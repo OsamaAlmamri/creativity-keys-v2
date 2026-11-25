@@ -1,3 +1,72 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project Overview
+
+Creativity Keys (مفتاح الإبداع) v2: an Arabic, RTL marketing site plus a custom admin panel for a key-cutting and locksmith business in Jeddah. It is a server-rendered Laravel 13 app (Blade + Tailwind v4 via Vite). There is no SPA, no API layer, and no admin package such as Filament or Nova. This is a rewrite of a v1 site, and `routes/web.php` keeps 301 redirects for the v1 URLs (`/blog`, `/article/{slug}`, `/category/*`, and so on) to preserve SEO. Don't remove them.
+
+User-facing strings, validation messages, and many code comments are in Arabic. Keep new UI copy in Arabic and keep layouts `dir="rtl"`.
+
+## Commands
+
+```bash
+composer setup            # first-time install: deps, .env, key, migrate, npm build
+composer dev              # runs `php artisan dev` (server + vite + logs)
+npm run build             # production asset build (needed if Vite manifest errors appear)
+composer test             # config:clear + full test suite
+php artisan test --compact tests/Feature/ThemeManagementTest.php
+php artisan test --compact --filter=test_method_name
+vendor/bin/pint --dirty --format agent
+php artisan db:seed       # seeders populate services, articles, reviews, gallery, settings
+```
+
+Local DB is SQLite (`database/database.sqlite`). Tests use in-memory SQLite and the array cache (see `phpunit.xml`). Production uses MySQL.
+
+## Architecture
+
+### Settings drive almost all content
+`App\Models\Setting` is a key/value table (`key`, `value`, `group`, `label`, `type`). `Setting::get()` caches each key forever under `setting_{key}`, and `Setting::set()` clears that key. Always write through `Setting::set()`. Direct `update()`/`create()` on the model leaves stale cached values. Phone numbers, city name, SEO meta, social links, map coordinates, trust stats, and theme options all live here, and `SettingSeeder` provides the defaults.
+
+Public controllers (`HomeController`, `ServiceController`, `ArticleController`) pass `$settings = Setting::all()->pluck('value', 'key')` to views, and Blade reads `$settings['key'] ?? 'fallback'`. Layouts and partials also call `\App\Models\Setting::get()` directly.
+
+The admin settings UI is split into tabs defined in `Admin\SettingController::TABS`. Each tab has a Blade component in `resources/views/components/admin/settings/*-tab.blade.php`, and `routes/web.php` derives the allowed tab names from `array_keys(SettingController::TABS)`. Adding a tab means updating `TABS` and adding its component.
+
+### Runtime theming (brand color via the `amber-*` utilities)
+`App\Services\ThemeService` resolves the active palette (a preset or a custom hex with generated 300–700 shades), font, and radius from settings. `resources/views/partials/theme-styles.blade.php` emits these as CSS variables (`--brand-300..700`, `--brand-rgb`, `--brand-font`). In `resources/css/app.css`, the `@theme` block remaps Tailwind's `amber-*` (and `yellow-300..500`) colors to those variables. **Use `amber-*` utilities to mean "brand color"**: they follow whatever theme the admin picks. Dark mode is class-based (`@custom-variant dark`), and the default mode and the visitor toggle are settings too. Only the selected Google Font family is loaded.
+
+### Domain models
+- `Service` belongs to `ServiceCategory` and has many `ServiceFeature`, `ServiceFaq`, and `ServicePricingTier` records (each ordered by `sort_order`). Services and articles are routed publicly by `slug`.
+- `Article`, `GalleryItem`, `Review`, and `ContactMessage` are standalone. Public queries filter on `is_active` / `is_published` / `is_approved` and order by `sort_order`.
+- `AppServiceProvider` attaches a view composer to `partials.seo` that supplies the review count and average rating for JSON-LD schema (with hardcoded fallbacks).
+- SEO matters for this site: `partials/seo.blade.php`, `SitemapController` (`/sitemap.xml`), and JSON-LD in `ServiceController` are covered by `SeoOptimizationTest` and `ServiceDetailsAndSeoTest`.
+
+### Admin panel
+Everything under `/admin` uses `admin.*` route names and the controllers in `App\Http\Controllers\Admin`, with session auth (`Admin\AuthController`). The `admin` middleware alias (`EnsureUserIsAdmin`) requires an authenticated, `is_active` user. `admin:admin` additionally requires `role === 'admin'` (user management only). Roles are a plain string column on `users` (`admin`, `manager`, ...). Uploads go to the `public` disk and are stored as `Storage::url()` paths.
+
+### Admin UI conventions
+- Admin pages load their own bundle (`resources/js/admin.js` + `resources/css/admin.css`, Alpine.js with the focus and sort plugins). Don't add inline `<script>` or `onclick=` to admin views; register an `Alpine.data(...)` factory in `admin.js` instead.
+- Colors come from design tokens (public site and admin): `bg-canvas`, `bg-surface`, `bg-surface-raised`, `bg-surface-hover`, `border-line`, `border-line-strong`, `text-ink`, `text-ink-muted`, `text-ink-subtle` and `text-accent` (readable brand text). Values (`--ui-*`, dark default + `html.theme-light`) live in `resources/css/tokens.css`. There is no light-mode override layer any more, so never use `slate-*`/`text-white` for surfaces or text; the only `slate-950/NN` left are dark overlays on photos and dialog backdrops. On brand backgrounds use `bg-brand`/`bg-brand-primary` with `text-on-brand` (white or near-black, computed from the brand colour by `ThemeService::readableTextOn`); use `bg-brand`/`border-brand` (real Tailwind colours) for variants such as `hover:`/`aria-pressed:`. Card corners: `rounded-card` / `rounded-tile` (follow the theme radius setting).
+- Public site building blocks: `$site` (`App\Support\SiteInfo`) for phone/WhatsApp links, city, arrival time, working hours (never hand-build `tel:`/`wa.me` links); `x-icon`, `x-section-header`, `x-cta-buttons`, `x-breadcrumbs` (emits BreadcrumbList), `x-star-rating`, `x-store-image` (responsive /images/store photos), `x-field-error`; header/footer/contact bar/toast in `partials/site/*` sharing `$navItems` from `layouts/app`. Page JS lives in `resources/js/public/*` (no inline scripts, no Alpine on the public site).
+- The shell is `admin/layouts/app` + `admin/partials/sidebar` (shared by desktop and mobile). The top bar has quick add, notifications, account menu and the Ctrl+K command palette (`admin/partials/command-palette`, backed by `GlobalSearchController`). Add new admin pages to the sidebar, to the palette's page list, and to `AdminPagesRenderTest`.
+- Build pages from the anonymous components in `resources/views/components/admin/`: `page-header`, `card`, `button`, `icon-button` (requires `label`), `icon`, `table` (give each `<td>` a `data-label` so it becomes a card on phones), `empty-state`, `filter-pill`, `modal`, `alert`, `crumb`, and `form.input|textarea|select|file-input|checkbox` (they render the field's own error, repopulate `old()`, and link label/error via aria attributes).
+- Pages that pair an inline "add" form with an "edit" modal validate the modal with `validateWithBag('edit')` (or `'create'`), the form posts a hidden `_bag` (and `_edit_id`), and the components receive `bag="edit"`. That keeps old input and errors with the form that was submitted and lets the modal reopen via `:open-on-load`.
+- Flash `success` / `error` / `info` messages render as toasts. Every DELETE form (or `.confirm-delete-form`) goes through the global confirm dialog configured with `data-confirm-*` attributes. Add `data-unsaved-warning` to long edit forms.
+- `tests/Feature/AdminPagesRenderTest.php` renders every admin page; add new admin pages to its data provider.
+- Validation lives in `app/Http/Requests/Admin/*` (base `AdminFormRequest` picks the `create`/`edit` error bag). The app runs in the Arabic locale (`lang/ar`), so plain rules already produce Arabic messages.
+- Uploads go through `App\Services\ImageUploadService` (WebP + resize, deletes replaced files, never touches `/images/...`). Article bodies go through `App\Support\ArticleContent` (sanitize on save, `render()` on display). Never echo article HTML without it.
+- List features are generic: `Searchable` model trait + `x-admin.filter-bar`; bulk actions via `BulkActionController::RESOURCES`; drag reorder via `ReorderController::RESOURCES` + `x-admin.table :sort-url`; inline toggles via `x-admin.status-toggle` with controllers returning `toggleResponse()`.
+- Permissions: an active `admin` passes every check via `Gate::before`. Other staff (e.g. `manager`) can view, create and edit content through `app/Policies` (`StaffContentPolicy`) but cannot delete it. Settings, SEO and theme sit behind the `manage-settings` gate, and bulk delete behind `delete-content`. New destroy actions must call `Gate::authorize('delete', $model)`, and views should wrap their delete forms in `@can`.
+- Activity log: add the `LogsActivity` trait to new admin-managed models. `Setting::set()` and auth events log themselves. `ActivityLog::$enabled = false` turns recording off, as the seeder does.
+- Public article queries must use `Article::published()` (respects scheduled `published_at`). The app timezone is Asia/Riyadh (hardcoded in `config/app.php`; stored timestamps are Riyadh wall time).
+
+### Maintenance routes
+`Admin\SystemController` (`/admin/system`, `admin:admin` only, POST + CSRF) runs a fixed allow-list of artisan commands (`SystemController::COMMANDS`: migrate, optimize:clear, config/route/view cache, storage:link) for shared hosting without shell access. Never accept arbitrary command names; add new commands to the allow-list instead. The old public `/migrate` and `/artisan/{command}` routes were removed on purpose.
+
+## Deployment
+
+Hosting is Namecheap shared hosting (cPanel), not Laravel Cloud. `.github/workflows/deploy.yml` runs on every push to `main`. It builds assets in CI, rsyncs over SSH (port 21098, excluding `.env`, `storage/app/public`, and the SQLite DB), then runs `migrate --force`, `optimize:clear`, and `config`/`route`/`view:cache` on the server. **Pushing to `main` deploys to production.** `deploy-ftp.yml` is a manual FTP fallback. Details are in `DEPLOYMENT_NAMECHEAP.md` and `PRODUCTION_DEPLOYMENT_GUIDE.md` (both in Arabic).
+
 <laravel-boost-guidelines>
 === foundation rules ===
 
