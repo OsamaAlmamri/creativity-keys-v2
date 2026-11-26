@@ -22,6 +22,12 @@ return [
     'admin_seed_password' => env('ADMIN_SEED_PASSWORD'),
 
     /*
+    | Email of the first admin account created by the
+    | create_initial_admin_user migration on an empty database.
+    */
+    'admin_seed_email' => env('ADMIN_SEED_EMAIL', 'admin@creativity-keys.com'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
